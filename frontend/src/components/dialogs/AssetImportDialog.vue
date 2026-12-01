@@ -33,7 +33,6 @@
           <li>{{ t('assets.assetImport.controllerColumn') }}</li>
           <li>{{ t('assets.assetImport.rackColumns') }}</li>
           <li>{{ t('assets.assetImport.lifecycleColumns') }}</li>
-          <li>{{ t('assets.assetImport.customColumns') }}</li>
         </ul>
         <p class="text-blue-600 mt-1">{{ t('assets.assetImport.blankNote') }}</p>
       </div>

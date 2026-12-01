@@ -538,8 +538,7 @@
     "controllerColumn": "controller: tag or name of the PLC or controller that runs the machine (the same site)",
     "rackColumns": "rack, rack_position, rack_face (front or rear), airflow: the place in a rack at the site of the device",
     "lifecycleColumns": "Lifecycle: safety relevance, owner, procurement, commissioning, warranty, AMC, support, licence and disposal",
-    "customColumns": "cf_<key>: a custom field of the device type, for example cf_voltage",
-    "blankNote": "A blank optional cell leaves the stored value as it is.",
+    "blankNote": "When a row updates an existing asset, a blank cell in the lifecycle, rack, controller or custom-field columns keeps the stored value. A blank cell in the other columns (serial number, model, firmware version, description, business criticality, physical access ease, installation date, Purdue level) clears it.",
     "extraColumns": "Other columns",
     "tip": "Tip",
     "tipText": "Download the template to see valid format examples."

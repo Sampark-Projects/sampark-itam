@@ -527,8 +527,7 @@
     "controllerColumn": "controller: tag o nome del PLC o controller che comanda la macchina (stesso sito)",
     "rackColumns": "rack, rack_position, rack_face (front o rear), airflow: la posizione in un rack del sito del dispositivo",
     "lifecycleColumns": "Ciclo di vita: rilevanza safety, responsabile, acquisto, messa in servizio, garanzia, AMC, supporto, licenza e dismissione",
-    "customColumns": "cf_<chiave>: un campo personalizzato del tipo di dispositivo, ad esempio cf_voltage",
-    "blankNote": "Una cella facoltativa vuota lascia invariato il valore salvato.",
+    "blankNote": "Quando una riga aggiorna un asset esistente, una cella vuota nelle colonne di ciclo di vita, rack, controller o campi personalizzati mantiene il valore salvato. Una cella vuota nelle altre colonne (numero di serie, modello, versione firmware, descrizione, criticità aziendale, facilità di accesso fisico, data di installazione, livello Purdue) lo cancella.",
     "extraColumns": "Altre colonne",
     "tip": "Suggerimento",
     "tipText": "Scarica il template per vedere esempi di formati validi."
