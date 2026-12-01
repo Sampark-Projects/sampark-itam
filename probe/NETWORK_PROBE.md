@@ -1,6 +1,6 @@
 # Network Probe — complete guide
 
-Distributed passive network discovery for **Industrace 2.1+**. Probes observe industrial traffic on a network segment and report metadata (devices, protocols, connections) to the Industrace backend — without storing full packet payloads.
+Distributed passive network discovery for **Sampark ITAM 2.1+**. Probes observe industrial traffic on a network segment and report metadata (devices, protocols, connections) to the Sampark ITAM backend — without storing full packet payloads.
 
 **Status:** Pilot-stable (v2.2). MVP shipped in v2.1.0; statistics/matches API and operational runbook completed for pilot deployments. See [RUNBOOK.md](RUNBOOK.md) for day-2 operations.
 
@@ -19,7 +19,7 @@ Distributed passive network discovery for **Industrace 2.1+**. Probes observe in
 
 ### Prerequisites
 
-- Industrace **2.1+** with migrations applied (`make migrate`)
+- Sampark ITAM **2.1+** with migrations applied (`make migrate`)
 - RBAC permission **`network_probes`** on user roles (`make update-roles`)
 - Probe host with access to the target interface (`CAP_NET_RAW` / `CAP_NET_ADMIN` via systemd or Docker `cap_add`)
 - Python 3.8+ or Docker (recommended for production)
@@ -43,7 +43,7 @@ Distributed passive network discovery for **Industrace 2.1+**. Probes observe in
 | `Dockerfile.probe` | Container image (`python:3.11-slim`, `tcpdump`, `libpcap-dev`; copies all `*.py` modules) |
 | `docker-compose.probes.yml` | Multi-probe compose example |
 | `SYSTEMD_NATIVE_SETUP.md` | Native systemd deployment guide |
-| `industrace-network-probe.service.example` | Example systemd unit |
+| `sampark-itam-network-probe.service.example` | Example systemd unit |
 | `requirements.probe.txt` | Python dependencies |
 | `tests/` | Client unit tests (`pytest`) |
 
@@ -51,7 +51,7 @@ Distributed passive network discovery for **Industrace 2.1+**. Probes observe in
 
 ## 2. Quick start
 
-### Server (Industrace)
+### Server (Sampark ITAM)
 
 1. Upgrade to 2.1+ and run `make migrate`.
 2. Run `make update-roles` so roles include `network_probes`.
@@ -64,7 +64,7 @@ Distributed passive network discovery for **Industrace 2.1+**. Probes observe in
 2. Build and run:
 
 ```bash
-docker build -f Dockerfile.probe -t industrace-probe .
+docker build -f Dockerfile.probe -t sampark-itam-probe .
 
 docker run -d \
   --name network-probe \
@@ -73,7 +73,7 @@ docker run -d \
   --cap-add NET_ADMIN \
   -v $(pwd)/probe.conf:/app/probe.conf:ro \
   -v $(pwd)/logs:/logs \
-  industrace-probe
+  sampark-itam-probe
 ```
 
 3. Confirm **active** status and recent heartbeat in the UI.
@@ -103,7 +103,7 @@ For production native deployments, prefer systemd with dedicated non-root user a
 [main]
 probe_id = 11111111-1111-1111-1111-111111111111
 api_key = your_api_key_here
-server_url = https://your-industrace.example.com
+server_url = https://your-sampark-itam.example.com
 
 [network]
 interface_name = eth0
@@ -165,7 +165,7 @@ See also [CONFIGURATION.md](../docs/CONFIGURATION.md) and `.env.example`.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                     Industrace Server (2.1+)                     │
+│                     Sampark ITAM Server (2.1+)                     │
 │  ┌──────────────┐  ┌──────────────┐  ┌────────────────────────┐ │
 │  │ API Routers  │  │ PostgreSQL   │  │ Vue UI                 │ │
 │  │ network_     │  │ network_     │  │ NetworkProbes.vue      │ │
@@ -285,7 +285,7 @@ See [API.md](../docs/API.md) for general REST conventions.
 1. Use TLS (`ssl_verify = true`) in production.
 2. Rotate API keys after de-authorize or compromise.
 3. Do not enable `payload_analysis` without authorization.
-4. Restrict outbound firewall to HTTPS to the Industrace server only.
+4. Restrict outbound firewall to HTTPS to the Sampark ITAM server only.
 5. Prefer least privilege: systemd `AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN` or Docker `--cap-add NET_RAW --cap-add NET_ADMIN`; use `--privileged` only as troubleshooting fallback.
 
 ---
@@ -405,7 +405,7 @@ Modbus (502), IEC 60870-5-104 / IEC 104 (2404), OPC-UA (4840), EtherNet/IP (4481
 ```bash
 ip link show
 sudo ip link set eth0 promisc on
-systemctl show industrace-network-probe -p AmbientCapabilities -p CapabilityBoundingSet
+systemctl show sampark-itam-network-probe -p AmbientCapabilities -p CapabilityBoundingSet
 ```
 
 ### Server connectivity
@@ -426,7 +426,7 @@ openssl s_client -connect your-server.com:443
 
 List interfaces with `ip link show` (Linux) or `ifconfig` (macOS). On macOS use patterns from `probe-test-macos.conf` in the repo.
 
-For general Industrace server issues see [troubleshooting.md](../docs/troubleshooting.md). For day-2 operations and incident response see [RUNBOOK.md](RUNBOOK.md).
+For general Sampark ITAM server issues see [troubleshooting.md](../docs/troubleshooting.md). For day-2 operations and incident response see [RUNBOOK.md](RUNBOOK.md).
 
 ---
 

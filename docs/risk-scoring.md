@@ -2,7 +2,7 @@
 
 ## At a glance
 
-Every asset in Industrace receives a **risk score from 0 to 10**. The higher the number, the greater the risk.
+Every asset in Sampark ITAM receives a **risk score from 0 to 10**. The higher the number, the greater the risk.
 
 ### Two scores, one purpose
 

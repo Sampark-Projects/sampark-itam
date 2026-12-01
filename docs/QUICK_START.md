@@ -1,8 +1,8 @@
-# Quick Start - Industrace
+# Quick Start - Sampark ITAM
 
-**Industrace** is an open-source industrial asset management system. This document will guide you through installation and initial setup in **less than 5 minutes**.
+**Sampark ITAM** is an open-source industrial asset management system. This document will guide you through installation and initial setup in **less than 5 minutes**.
 
-> **From Industrace 1.x?** v1 is frozen; install v2 as a new stack and migrate data manually — [MIGRATION.md](MIGRATION.md).  
+> **From Sampark ITAM 1.x?** v1 is frozen; install v2 as a new stack and migrate data manually — [MIGRATION.md](MIGRATION.md).  
 > **Full install options** (cloud, dev, custom certs): [INSTALLATION.md](INSTALLATION.md).
 
 ## Prerequisites
@@ -16,13 +16,13 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/industrace/industrace.git
-cd industrace
+git clone https://github.com/Sampark-Projects/sampark-itam.git
+cd sampark-itam
 ```
 
 ### 2. Choose Your Deployment Type
 
-Industrace supports two main deployment scenarios:
+Sampark ITAM supports two main deployment scenarios:
 
 #### **Production Local** (Recommended for first time)
 - **Frontend**: https://localhost (Nginx + self-signed certificates)
@@ -31,8 +31,8 @@ Industrace supports two main deployment scenarios:
 - **No configuration needed!**
 
 #### **Production Cloud** (HTTPS with Traefik)
-- **Frontend**: https://industrace.local (Traefik + Let's Encrypt)
-- **Backend**: https://industrace.local/api (Traefik proxy)
+- **Frontend**: https://sampark-itam.local (Traefik + Let's Encrypt)
+- **Backend**: https://sampark-itam.local/api (Traefik proxy)
 - **Features**: SSL certificates, optimized builds, production security
 - **Requires**: Domain configuration
 
@@ -80,7 +80,7 @@ Open your browser and go to:
 - **Backend API**: https://localhost/api/docs
 
 #### **Production Cloud**
-- **Application**: https://industrace.local
+- **Application**: https://sampark-itam.local
 - **Traefik Dashboard**: http://localhost:8080
 
 #### **Custom Certificates**
@@ -124,7 +124,7 @@ Open your browser and go to:
 ## Main File Structure
 
 ```
-industrace/
+sampark-itam/
 ├── Makefile                    # ← NEW: Simplified commands
 ├── docker-compose.yml          # ← Production (Traefik)
 ├── docker-compose.dev.yml      # ← Development
@@ -281,10 +281,10 @@ make restore
 ### Manual Database Operations
 ```bash
 # Backup (manual)
-docker-compose -f docker-compose.prod.yml exec db pg_dump -U industrace industrace > backup.sql
+docker-compose -f docker-compose.prod.yml exec db pg_dump -U sampark_itam_user sampark_itam > backup.sql
 
 # Restore (manual)
-docker-compose -f docker-compose.prod.yml exec -T db psql -U industrace industrace < backup.sql
+docker-compose -f docker-compose.prod.yml exec -T db psql -U sampark_itam_user sampark_itam < backup.sql
 ```
 
 ## Support
@@ -292,11 +292,11 @@ docker-compose -f docker-compose.prod.yml exec -T db psql -U industrace industra
 - **Documentation**: [docs/](docs/)
 - **Website**: https://besafe.it/industrace
 - **Email**: industrace@besafe.it
-- **GitHub**: https://github.com/industrace/industrace
+- **GitHub**: https://github.com/Sampark-Projects/sampark-itam
 
 ## License
 
-Industrace is distributed under AGPL v3.0 license - see [LICENSE](LICENSE) for details.
+Sampark ITAM is distributed under AGPL v3.0 license - see [LICENSE](LICENSE) for details.
 
 ---
 

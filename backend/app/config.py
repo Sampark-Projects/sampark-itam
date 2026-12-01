@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     )
-    JWT_ISSUER: str = os.getenv("JWT_ISSUER", "industrace-api")
-    JWT_AUDIENCE: str = os.getenv("JWT_AUDIENCE", "industrace-client")
+    JWT_ISSUER: str = os.getenv("JWT_ISSUER", "sampark-itam-api")
+    JWT_AUDIENCE: str = os.getenv("JWT_AUDIENCE", "sampark-itam-client")
 
     # Upload
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "uploads")

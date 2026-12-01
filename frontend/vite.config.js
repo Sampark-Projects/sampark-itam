@@ -29,7 +29,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    allowedHosts: ['industrace.local', 'www.industrace.local', 'localhost'],
+    allowedHosts: ['sampark-itam.local', 'www.sampark-itam.local', 'localhost'],
     hmr: false,
     // Bind mounts from Windows/OneDrive do not deliver file-change events into the
     // container, so Vite kept serving stale modules. Poll for changes instead.

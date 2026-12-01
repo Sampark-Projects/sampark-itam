@@ -1256,7 +1256,7 @@ export default {
     })
   },
 
-  // Network Probes (Industrace PRO)
+  // Network Probes (Sampark ITAM)
   getNetworkProbes(params = {}) {
     return api.get('/network-probes', { params })
   },

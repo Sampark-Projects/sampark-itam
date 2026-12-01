@@ -13,7 +13,7 @@ services:
       - backend
       - frontend
     networks:
-      - industrace-network
+      - sampark-itam-network
     restart: unless-stopped
     labels:
       - "traefik.enable=false"
@@ -24,19 +24,19 @@ services:
     profiles: ["local-db"]
     image: postgres:15
     environment:
-      POSTGRES_USER: industrace_user
+      POSTGRES_USER: sampark_itam_user
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: industrace
+      POSTGRES_DB: sampark_itam
     volumes:
-      - industrace_postgres_data:/var/lib/postgresql/data
+      - sampark_itam_postgres_data:/var/lib/postgresql/data
       - ./backend/init-db.sql:/docker-entrypoint-initdb.d/01-init-extensions.sql:ro
     networks:
-      - industrace-network
+      - sampark-itam-network
     expose:
       - "5432"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U industrace_user -d industrace"]
+      test: ["CMD-SHELL", "pg_isready -U sampark_itam_user -d sampark_itam"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -56,7 +56,7 @@ services:
       # plant time zone for day-based rules (expiry, due and overdue dates), e.g. Asia/Kolkata
       - APP_TIMEZONE=${APP_TIMEZONE:-UTC}
       - ACCESS_TOKEN_EXPIRE_MINUTES=30
-      - CORS_ORIGINS=https://localhost,https://127.0.0.1,https://industrace.local,http://localhost:4500,http://localhost:4400,https://itsmqa.samparkme.com,https://itsm.samparkme.com
+      - CORS_ORIGINS=https://localhost,https://127.0.0.1,https://sampark-itam.local,http://localhost:4500,http://localhost:4400,https://itsmqa.samparkme.com,https://itsm.samparkme.com
       - SSO_REDIRECT_URI=${SSO_REDIRECT_URI}
       - ENVIRONMENT=production
       - DEBUG=false
@@ -68,7 +68,7 @@ services:
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}
       - SETUP_TOKEN=${SETUP_TOKEN}
     networks:
-      - industrace-network
+      - sampark-itam-network
     expose:
       - "8000"
     restart: unless-stopped
@@ -92,14 +92,14 @@ services:
     depends_on:
       - backend
     networks:
-      - industrace-network
+      - sampark-itam-network
     expose:
       - "80"
     restart: unless-stopped
 
 volumes:
-  industrace_postgres_data:
+  sampark_itam_postgres_data:
 
 networks:
-  industrace-network:
+  sampark-itam-network:
     driver: bridge

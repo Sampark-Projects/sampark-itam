@@ -1,6 +1,6 @@
-# Industrace documentation
+# Sampark ITAM documentation
 
-**Industrace 2.x** is the current product line. **Industrace 1.x** (`v1.0.0`) is frozen — no new features. Moving from v1 to v2 is a **new installation**, not an in-place `git pull`. See [MIGRATION.md](MIGRATION.md).
+**Sampark ITAM 2.x** is the current product line. **Sampark ITAM 1.x** (`v1.0.0`) is frozen — no new features. Moving from v1 to v2 is a **new installation**, not an in-place `git pull`. See [MIGRATION.md](MIGRATION.md).
 
 Open-source CMDB for Industrial Control Systems. License: **AGPL-3.0**.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 | Guide | Description |
 |-------|-------------|
-| [QUICK_START.md](QUICK_START.md) | Run Industrace in ~5 minutes |
+| [QUICK_START.md](QUICK_START.md) | Run Sampark ITAM in ~5 minutes |
 | [INSTALLATION.md](INSTALLATION.md) | Full install: Docker, prod, dev, custom certs |
 | [PILOT_DEPLOYMENT_CHECKLIST.md](PILOT_DEPLOYMENT_CHECKLIST.md) | Hardening checklist for controlled production pilots |
 | [CONFIGURATION.md](CONFIGURATION.md) | Environment variables and optional modules |
@@ -77,8 +77,8 @@ Passive network discovery is documented under **[probe/](../probe/README.md)** �
 ## Quick install
 
 ```bash
-git clone https://github.com/industrace/industrace.git
-cd industrace
+git clone https://github.com/Sampark-Projects/sampark-itam.git
+cd sampark-itam
 make prod
 open https://localhost
 ```

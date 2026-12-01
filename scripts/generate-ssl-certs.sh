@@ -6,7 +6,7 @@
 set -e
 
 SSL_DIR="./nginx/ssl"
-DOMAIN="industrace.local"
+DOMAIN="sampark-itam.local"
 
 echo "🔐 Generating self-signed SSL certificates for $DOMAIN..."
 
@@ -19,7 +19,7 @@ openssl genrsa -out "$SSL_DIR/key.pem" 2048
 
 # Generate certificate signing request
 echo "📝 Generating certificate signing request..."
-openssl req -new -key "$SSL_DIR/key.pem" -out "$SSL_DIR/cert.csr" -subj "/C=IT/ST=Italy/L=Milan/O=Industrace/OU=IT/CN=$DOMAIN"
+openssl req -new -key "$SSL_DIR/key.pem" -out "$SSL_DIR/cert.csr" -subj "/C=IT/ST=Italy/L=Milan/O=Sampark ITAM/OU=IT/CN=$DOMAIN"
 
 # Generate self-signed certificate with proper key usage
 echo "📝 Generating self-signed certificate..."
@@ -34,7 +34,7 @@ prompt = no
 C = IT
 ST = Italy
 L = Milan
-O = Industrace
+O = Sampark ITAM
 OU = IT
 CN = $DOMAIN
 
@@ -47,7 +47,7 @@ subjectAltName = @alt_names
 [alt_names]
 DNS.1 = $DOMAIN
 DNS.2 = localhost
-DNS.3 = *.industrace.local
+DNS.3 = *.sampark-itam.local
 IP.1 = 127.0.0.1
 IP.2 = ::1
 EOF

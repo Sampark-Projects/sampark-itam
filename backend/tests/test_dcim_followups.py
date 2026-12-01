@@ -175,7 +175,7 @@ def test_a_cable_that_already_breaks_the_rule_can_still_be_edited(db):
 # --- the external API ---------------------------------------------------------------------------------
 
 def external_client(db, w):
-    key = SimpleNamespace(id=uuid.uuid4(), tenant_id=w.tenant.id, created_by=w.user({"assets": 1}).id, name="industrace",
+    key = SimpleNamespace(id=uuid.uuid4(), tenant_id=w.tenant.id, created_by=w.user({"assets": 1}).id, name="sampark-itam",
                           scopes=["read"], rate_limit="100000/hour")
     api = FastAPI()
     api.include_router(external_api.router)

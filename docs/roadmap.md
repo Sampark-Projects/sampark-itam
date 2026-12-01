@@ -2,7 +2,7 @@
 
 ## Overview
 
-This roadmap outlines the development path for Industrace, the Configuration Management Database for Industrial Control Systems. The focus is on stability, documentation, and community growth.
+This roadmap outlines the development path for Sampark ITAM, the Configuration Management Database for Industrial Control Systems. The focus is on stability, documentation, and community growth.
 
 **Current version:** v2.3.3 (September 2026) — **pilot recommended**; MFA/TOTP available for local users; Print System is ReportLab-only (v2.3.2); not validated for production OT environments without lab testing.
 
@@ -97,7 +97,7 @@ See [Release Notes](release-notes.md) and [CHANGELOG](../CHANGELOG.md) for full 
 
 **Admin guide:** [ADMINISTRATION.md](ADMINISTRATION.md#multi-factor-authentication-mfa--totp)
 
-> **Pilot note:** Enable MFA (Industrace TOTP for local users and/or IdP MFA for SSO) when compliance requires it. See [PILOT_DEPLOYMENT_CHECKLIST.md](PILOT_DEPLOYMENT_CHECKLIST.md).
+> **Pilot note:** Enable MFA (Sampark ITAM TOTP for local users and/or IdP MFA for SSO) when compliance requires it. See [PILOT_DEPLOYMENT_CHECKLIST.md](PILOT_DEPLOYMENT_CHECKLIST.md).
 
 ### Mobile Strategy — partial (~40%)
 
@@ -170,11 +170,11 @@ See [Release Notes](release-notes.md) and [CHANGELOG](../CHANGELOG.md) for full 
 
 ## Conclusion
 
-Industrace has delivered the core v2 feature set (CMDB ICS, IEC 62443, CVE intelligence, Network Probes, MFA/TOTP) and remains in a **pilot stability** phase through v2.3.3. The next wave targets **PWA**, complete user documentation, and incremental hardening — driven by pilot feedback rather than large new feature blocks.
+Sampark ITAM has delivered the core v2 feature set (CMDB ICS, IEC 62443, CVE intelligence, Network Probes, MFA/TOTP) and remains in a **pilot stability** phase through v2.3.3. The next wave targets **PWA**, complete user documentation, and incremental hardening — driven by pilot feedback rather than large new feature blocks.
 
 ---
 
-**Industrace** - Configuration Management Database for Industrial Control Systems  
+**Sampark ITAM** - Configuration Management Database for Industrial Control Systems  
 **Author**: Maurizio Bertaboni  
 **Website**: https://besafe.it/industrace  
 **Contact**: industrace@besafe.it

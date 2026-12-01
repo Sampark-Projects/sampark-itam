@@ -1,8 +1,8 @@
-# Contributing to Industrace
+# Contributing to Sampark ITAM
 
-Thank you for your interest in contributing to Industrace! 🎉
+Thank you for your interest in contributing to Sampark ITAM! 🎉
 
-This document provides guidelines for contributing to the Industrace project, a comprehensive industrial asset management system.
+This document provides guidelines for contributing to the Sampark ITAM project, a comprehensive industrial asset management system.
 
 ## 📋 Table of Contents
 
@@ -18,7 +18,7 @@ This document provides guidelines for contributing to the Industrace project, a 
 
 ## 🤝 How to Contribute
 
-There are many ways to contribute to Industrace:
+There are many ways to contribute to Sampark ITAM:
 
 - 🐛 **Bug Reports**: If you find a bug, report it!
 - 💡 **Feature Requests**: Suggest new features
@@ -40,8 +40,8 @@ There are many ways to contribute to Industrace:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/industrace/industrace.git
-   cd industrace
+   git clone https://github.com/Sampark-Projects/sampark-itam.git
+   cd sampark-itam
    ```
 
 2. **Start development environment**
@@ -92,7 +92,7 @@ make help          # Show all commands
 ## 📁 Project Structure
 
 ```
-industrace/
+sampark-itam/
 ├── backend/                 # FastAPI Backend
 │   ├── app/
 │   │   ├── models/         # SQLAlchemy Models
@@ -228,9 +228,9 @@ npm run build
 3. Add the upstream repository
 
 ```bash
-git clone https://github.com/your-username/industrace.git
-cd industrace
-git remote add upstream https://github.com/industrace/industrace.git
+git clone https://github.com/Sampark-Projects/sampark-itam.git
+cd sampark-itam
+git remote add upstream https://github.com/Sampark-Projects/sampark-itam.git
 ```
 
 ### 2. Create a Branch
@@ -343,7 +343,7 @@ Screenshots if applicable
 ## Environment
 - OS: [e.g. macOS 14.0]
 - Browser: [e.g. Chrome 120]
-- Industrace Version: [e.g. v1.0.0]
+- Sampark ITAM Version: [e.g. v1.0.0]
 
 ## Logs
 Error logs if available
@@ -406,17 +406,17 @@ git push origin feature/your-branch --force-with-lease
 
 ## 📞 Contact
 
-- **Repository**: https://github.com/industrace/industrace
-- **Issues**: https://github.com/industrace/industrace/issues
+- **Repository**: https://github.com/Sampark-Projects/sampark-itam
+- **Issues**: https://github.com/Sampark-Projects/sampark-itam/issues
 - **Email**: industrace@besafe.it
 - **Website**: https://besafe.it/industrace
 
 ## 📄 License
 
-By contributing to Industrace, you agree that your changes will be released under the [AGPL-3.0](LICENSE) license.
+By contributing to Sampark ITAM, you agree that your changes will be released under the [AGPL-3.0](LICENSE) license.
 
 ---
 
-Thank you for contributing to Industrace! 🚀
+Thank you for contributing to Sampark ITAM! 🚀
 
-Every contribution, big or small, is appreciated and helps make Industrace better for everyone.
+Every contribution, big or small, is appreciated and helps make Sampark ITAM better for everyone.

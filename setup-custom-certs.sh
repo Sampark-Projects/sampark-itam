@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # Setup script for custom certificates deployment
-# This script helps you configure Industrace with custom certificates
+# This script helps you configure Sampark ITAM with custom certificates
 
 set -e
 
-echo "🔐 Industrace Custom Certificates Setup"
+echo "🔐 Sampark ITAM Custom Certificates Setup"
 echo "======================================"
 
 # Check if custom-certs.env exists

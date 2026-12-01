@@ -647,6 +647,6 @@ async def health_check():
     """Health check of the external API"""
     return {
         "status": "healthy",
-        "service": "industrace-external-api",
+        "service": "sampark-itam-external-api",
         "version": "1.0.0",
     }

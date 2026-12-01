@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Industrace Backup Script
-Creates a complete backup of the Industrace system including:
+Sampark ITAM Backup Script
+Creates a complete backup of the Sampark ITAM system including:
 - Database dump
 - Uploaded files
 - Configuration files
@@ -27,20 +27,20 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-class IndustraceBackup:
+class SamparkItamBackup:
     def __init__(self, backup_dir="backups", include_logs=False):
         self.backup_dir = Path(backup_dir)
         self.include_logs = include_logs
         self.timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.backup_name = f"industrace_backup_{self.timestamp}"
+        self.backup_name = f"sampark_itam_backup_{self.timestamp}"
         self.backup_path = self.backup_dir / self.backup_name
         
         # Ensure backup directory exists
         self.backup_dir.mkdir(exist_ok=True)
         
     def create_backup(self):
-        """Create a complete backup of Industrace"""
-        logger.info(f"Starting Industrace backup: {self.backup_name}")
+        """Create a complete backup of Sampark ITAM"""
+        logger.info(f"Starting Sampark ITAM backup: {self.backup_name}")
         
         try:
             # Create backup directory
@@ -105,8 +105,8 @@ class IndustraceBackup:
                     cmd = [
                         "docker-compose", "-f", compose_file, "exec", "-T", "db",
                         "pg_dump",
-                        "-U", "industrace_user",
-                        "industrace",
+                        "-U", "sampark_itam_user",
+                        "sampark_itam",
                         "--clean",
                         "--if-exists"
                     ]
@@ -124,8 +124,8 @@ class IndustraceBackup:
             logger.info("Containers not running, trying direct connection...")
             db_host = os.getenv("DB_HOST", "localhost")
             db_port = os.getenv("DB_PORT", "5432")
-            db_name = os.getenv("DB_NAME", "industrace")
-            db_user = os.getenv("DB_USER", "industrace_user")
+            db_name = os.getenv("DB_NAME", "sampark_itam")
+            db_user = os.getenv("DB_USER", "sampark_itam_user")
             db_password = os.getenv("DB_PASSWORD")
             
             if not db_password:
@@ -262,7 +262,7 @@ class IndustraceBackup:
             logger.info("Temporary files cleaned up")
 
 def main():
-    parser = argparse.ArgumentParser(description="Industrace Backup Script")
+    parser = argparse.ArgumentParser(description="Sampark ITAM Backup Script")
     parser.add_argument(
         "--backup-dir", 
         default="backups", 
@@ -286,7 +286,7 @@ def main():
         return
     
     try:
-        backup = IndustraceBackup(args.backup_dir, args.include_logs)
+        backup = SamparkItamBackup(args.backup_dir, args.include_logs)
         backup_file = backup.create_backup()
         print(f"✅ Backup completed: {backup_file}")
         
@@ -303,7 +303,7 @@ def list_backups(backup_dir):
         return
     
     backups = []
-    for file_path in backup_path.glob("industrace_backup_*.tar.gz"):
+    for file_path in backup_path.glob("sampark_itam_backup_*.tar.gz"):
         stat = file_path.stat()
         backups.append({
             "name": file_path.name,

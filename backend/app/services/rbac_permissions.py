@@ -1,5 +1,5 @@
 """
-Definizione completa delle sezioni di permessi RBAC per Industrace
+Definizione completa delle sezioni di permessi RBAC per Sampark ITAM
 
 Questo modulo definisce tutte le sezioni di permessi disponibili nel sistema,
 incluse quelle per le nuove funzionalità: vulnerabilità, review asset, dipendenze,

@@ -1,5 +1,5 @@
 # Esempio per test locale (macOS/Linux).
-# Copia in probe.conf e compila probe_id + api_key dalla UI Industrace.
+# Copia in probe.conf e compila probe_id + api_key dalla UI Sampark ITAM.
 #
 #   cp probe.conf.local.example probe.conf
 #

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Industrace Restore Script
-Restores a complete backup of the Industrace system including:
+Sampark ITAM Restore Script
+Restores a complete backup of the Sampark ITAM system including:
 - Database restore
 - Uploaded files restore
 - Configuration files restore
@@ -25,7 +25,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-class IndustraceRestore:
+class SamparkItamRestore:
     def __init__(self, backup_file, restore_dir="restore_temp"):
         self.backup_file = Path(backup_file)
         self.restore_dir = Path(restore_dir)
@@ -35,8 +35,8 @@ class IndustraceRestore:
             raise FileNotFoundError(f"Backup file not found: {backup_file}")
     
     def restore(self, force=False):
-        """Restore Industrace from backup"""
-        logger.info(f"Starting Industrace restore from: {self.backup_file}")
+        """Restore Sampark ITAM from backup"""
+        logger.info(f"Starting Sampark ITAM restore from: {self.backup_file}")
         
         try:
             # 1. Extract backup
@@ -63,7 +63,7 @@ class IndustraceRestore:
             
             logger.info("Restore completed successfully")
             print("✅ Restore completed successfully!")
-            print("🚀 You can now start Industrace with: make prod")
+            print("🚀 You can now start Sampark ITAM with: make prod")
             
         except Exception as e:
             logger.error(f"Restore failed: {e}")
@@ -82,7 +82,7 @@ class IndustraceRestore:
             tar.extractall(self.restore_dir)
         
         # Find extracted directory
-        extracted_dirs = list(self.restore_dir.glob("industrace_backup_*"))
+        extracted_dirs = list(self.restore_dir.glob("sampark_itam_backup_*"))
         if not extracted_dirs:
             raise Exception("No backup directory found in archive")
         
@@ -176,16 +176,16 @@ class IndustraceRestore:
                     logger.info("Dropping existing database...")
                     drop_cmd = [
                         "docker-compose", "-f", compose_file, "exec", "-T", "db",
-                        "psql", "-U", "industrace_user", "-d", "postgres",
-                        "-c", "DROP DATABASE IF EXISTS industrace;"
+                        "psql", "-U", "sampark_itam_user", "-d", "postgres",
+                        "-c", "DROP DATABASE IF EXISTS sampark_itam;"
                     ]
                     subprocess.run(drop_cmd, check=True)
                     
                     logger.info("Creating new database...")
                     create_cmd = [
                         "docker-compose", "-f", compose_file, "exec", "-T", "db",
-                        "psql", "-U", "industrace_user", "-d", "postgres",
-                        "-c", "CREATE DATABASE industrace;"
+                        "psql", "-U", "sampark_itam_user", "-d", "postgres",
+                        "-c", "CREATE DATABASE sampark_itam;"
                     ]
                     subprocess.run(create_cmd, check=True)
                     
@@ -193,7 +193,7 @@ class IndustraceRestore:
                     with open(dump_file, 'r') as f:
                         restore_cmd = [
                             "docker-compose", "-f", compose_file, "exec", "-T", "db",
-                            "psql", "-U", "industrace_user", "-d", "industrace"
+                            "psql", "-U", "sampark_itam_user", "-d", "sampark_itam"
                         ]
                         subprocess.run(restore_cmd, stdin=f, check=True)
                     
@@ -204,8 +204,8 @@ class IndustraceRestore:
             logger.info("Containers not running, trying direct connection...")
             db_host = os.getenv("DB_HOST", "localhost")
             db_port = os.getenv("DB_PORT", "5432")
-            db_name = os.getenv("DB_NAME", "industrace")
-            db_user = os.getenv("DB_USER", "industrace_user")
+            db_name = os.getenv("DB_NAME", "sampark_itam")
+            db_user = os.getenv("DB_USER", "sampark_itam_user")
             db_password = os.getenv("DB_PASSWORD")
             
             if not db_password:
@@ -321,7 +321,7 @@ class IndustraceRestore:
             logger.info("Temporary files cleaned up")
 
 def main():
-    parser = argparse.ArgumentParser(description="Industrace Restore Script")
+    parser = argparse.ArgumentParser(description="Sampark ITAM Restore Script")
     parser.add_argument(
         "backup_file", 
         help="Backup file to restore from"
@@ -344,7 +344,7 @@ def main():
         return
     
     try:
-        restore = IndustraceRestore(args.backup_file)
+        restore = SamparkItamRestore(args.backup_file)
         restore.restore(force=args.force)
         
     except Exception as e:
@@ -360,7 +360,7 @@ def list_backups():
         return
     
     backups = []
-    for file_path in backup_path.glob("industrace_backup_*.tar.gz"):
+    for file_path in backup_path.glob("sampark_itam_backup_*.tar.gz"):
         stat = file_path.stat()
         backups.append({
             "name": file_path.name,

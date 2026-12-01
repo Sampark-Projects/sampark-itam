@@ -1,12 +1,12 @@
 # Network Probe Native Setup (systemd)
 
-This guide runs the Industrace Network Probe as a non-root service with only the Linux capabilities needed for packet capture (`CAP_NET_RAW`, `CAP_NET_ADMIN`).
+This guide runs the Sampark ITAM Network Probe as a non-root service with only the Linux capabilities needed for packet capture (`CAP_NET_RAW`, `CAP_NET_ADMIN`).
 
 ## 1) Prerequisites
 
 - Linux host (Debian/Ubuntu tested path)
 - Access to the target interface/VLAN (SPAN/mirror/tap as needed)
-- Probe created in Industrace UI (you already have `probe_id` and `api_key`)
+- Probe created in Sampark ITAM UI (you already have `probe_id` and `api_key`)
 
 ## 2) Install runtime dependencies
 
@@ -18,9 +18,9 @@ sudo apt-get install -y python3 python3-pip python3-venv libpcap-dev
 ## 3) Create probe user and directories
 
 ```bash
-sudo useradd --system --create-home --home-dir /var/lib/industrace-probe --shell /usr/sbin/nologin industrace-probe
-sudo mkdir -p /opt/industrace/probe /opt/industrace/probe/logs /etc/industrace /var/lib/industrace-probe
-sudo chown -R industrace-probe:industrace-probe /opt/industrace/probe /var/lib/industrace-probe
+sudo useradd --system --create-home --home-dir /var/lib/sampark-itam-probe --shell /usr/sbin/nologin sampark-itam-probe
+sudo mkdir -p /opt/sampark-itam/probe /opt/sampark-itam/probe/logs /etc/sampark-itam /var/lib/sampark-itam-probe
+sudo chown -R sampark-itam-probe:sampark-itam-probe /opt/sampark-itam/probe /var/lib/sampark-itam-probe
 ```
 
 ## 4) Deploy probe code and Python environment
@@ -28,8 +28,8 @@ sudo chown -R industrace-probe:industrace-probe /opt/industrace/probe /var/lib/i
 From this repository:
 
 ```bash
-sudo cp -r . /opt/industrace/probe
-cd /opt/industrace/probe
+sudo cp -r . /opt/sampark-itam/probe
+cd /opt/sampark-itam/probe
 sudo python3 -m venv .venv
 sudo .venv/bin/pip install -r requirements.probe.txt
 ```
@@ -37,15 +37,15 @@ sudo .venv/bin/pip install -r requirements.probe.txt
 Use either:
 
 - `ExecStart` with system Python (`/usr/bin/python3`) and requirements installed globally, or
-- `ExecStart` with venv Python (`/opt/industrace/probe/.venv/bin/python`) if you prefer isolated deps.
+- `ExecStart` with venv Python (`/opt/sampark-itam/probe/.venv/bin/python`) if you prefer isolated deps.
 
-The provided `industrace-network-probe.service.example` uses `/usr/bin/python3` for portability. Adjust it if you choose venv execution.
+The provided `sampark-itam-network-probe.service.example` uses `/usr/bin/python3` for portability. Adjust it if you choose venv execution.
 
 ## 5) Configure the probe
 
 ```bash
-sudo cp /opt/industrace/probe/probe.conf.example /etc/industrace/probe.conf
-sudo nano /etc/industrace/probe.conf
+sudo cp /opt/sampark-itam/probe/probe.conf.example /etc/sampark-itam/probe.conf
+sudo nano /etc/sampark-itam/probe.conf
 ```
 
 At minimum set:
@@ -63,23 +63,23 @@ Recommended:
 ## 6) Install and start the systemd unit
 
 ```bash
-sudo cp /opt/industrace/probe/industrace-network-probe.service.example /etc/systemd/system/industrace-network-probe.service
+sudo cp /opt/sampark-itam/probe/sampark-itam-network-probe.service.example /etc/systemd/system/sampark-itam-network-probe.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now industrace-network-probe
-sudo systemctl status industrace-network-probe
+sudo systemctl enable --now sampark-itam-network-probe
+sudo systemctl status sampark-itam-network-probe
 ```
 
 Logs:
 
 ```bash
-journalctl -u industrace-network-probe -f
+journalctl -u sampark-itam-network-probe -f
 ```
 
 ## 7) Security notes
 
 - Prefer systemd service capabilities over `setcap` on `/usr/bin/python3`; setting capabilities on the Python binary grants those caps to all Python programs started from that binary.
 - Keep `CapabilityBoundingSet` and `AmbientCapabilities` limited to `CAP_NET_RAW CAP_NET_ADMIN`.
-- Run the service as dedicated non-login user (`industrace-probe`).
+- Run the service as dedicated non-login user (`sampark-itam-probe`).
 
 ## 8) Troubleshooting
 
@@ -89,14 +89,14 @@ journalctl -u industrace-network-probe -f
 - Verify service capabilities:
 
 ```bash
-systemctl show industrace-network-probe -p AmbientCapabilities -p CapabilityBoundingSet
+systemctl show sampark-itam-network-probe -p AmbientCapabilities -p CapabilityBoundingSet
 ```
 
 - Ensure traffic visibility from network placement (SPAN/mirror/tap).
 
 ### Probe inactive in UI
 
-- Check `probe_id`, `api_key`, `server_url` in `/etc/industrace/probe.conf`.
+- Check `probe_id`, `api_key`, `server_url` in `/etc/sampark-itam/probe.conf`.
 - Verify connectivity to server:
 
 ```bash
@@ -106,6 +106,6 @@ curl -v https://your-server.example.com/api/health
 ### Restart after config changes
 
 ```bash
-sudo systemctl restart industrace-network-probe
-sudo systemctl status industrace-network-probe
+sudo systemctl restart sampark-itam-network-probe
+sudo systemctl status sampark-itam-network-probe
 ```
