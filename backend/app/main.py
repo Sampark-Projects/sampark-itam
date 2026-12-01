@@ -840,6 +840,53 @@ async def login(
     return response
 
 
+@app.post("/login/change-password")
+async def change_required_password(
+    email: str = Form(...),
+    current_password: str = Form(...),
+    new_password: str = Form(...),
+    db: Session = Depends(get_db),
+    request: Request = None,
+):
+    """Set a new password for a user whose login answered PASSWORD_CHANGE_REQUIRED.
+
+    The user is not signed in yet, so the current password proves who they are, with the same rate limit and
+    lockout as the login. Only a user flagged `password_change_required` can use it."""
+    from app.schemas.validators import validate_password_strength
+
+    if not check_rate_limit_strict(request, settings.RATE_LIMIT_STRICT):
+        log_rate_limit_exceeded(f"ip:{request.client.host if request.client else 'unknown'}", settings.RATE_LIMIT_STRICT, request)
+        raise ErrorCodeException(status_code=429, error_code="RATE_LIMIT_EXCEEDED")
+
+    user = db.query(User).filter(User.email == email).first()
+    if not user or user.deleted_at is not None or not user.password_hash or not user.is_active:
+        log_failed_login(email, request, "PASSWORD_CHANGE_DENIED")
+        raise ErrorCodeException(status_code=401, error_code="INVALID_CREDENTIALS")
+    if user.locked_until and user.locked_until > datetime.utcnow():
+        raise ErrorCodeException(status_code=403, error_code="ACCOUNT_LOCKED",
+                                 detail=f"Account locked until {user.locked_until.isoformat()}. Please try again later.")
+    if not verify_password(current_password, user.password_hash):
+        log_failed_login(email, request, "INVALID_PASSWORD")
+        user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
+        if user.failed_login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
+            user.locked_until = datetime.utcnow() + timedelta(minutes=settings.LOCKOUT_DURATION_MINUTES)
+        db.commit()
+        raise ErrorCodeException(status_code=401, error_code="INVALID_CREDENTIALS")
+    if not user.password_change_required:
+        raise ErrorCodeException(status_code=400, error_code="INVALID_CREDENTIALS",
+                                 detail="A password change is not required for this user.")
+    if new_password == current_password:
+        raise ErrorCodeException(status_code=400, error_code="INVALID_CREDENTIALS",
+                                 detail="The new password must be different from the current one.")
+    validate_password_strength(new_password, allow_weak=False)
+
+    user.password_hash = get_password_hash(new_password)
+    user.password_change_required = False
+    user.failed_login_attempts = 0
+    db.commit()
+    return {"detail": "Password updated successfully"}
+
+
 class MfaLoginBody(BaseModel):
     mfa_token: str
     code: str

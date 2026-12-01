@@ -105,6 +105,26 @@
       </div>
     </div>
 
+    <!-- Set a new password: the account was created with a temporary one -->
+    <Dialog v-model:visible="changeVisible" modal :closable="!changing" :header="$t('login.strings.changePasswordTitle')" :style="{ width: '440px' }">
+      <form class="change-form" @submit.prevent="submitNewPassword">
+        <p class="change-hint">{{ $t('login.strings.changePasswordHint') }}</p>
+        <label for="new_password">{{ $t('login.strings.newPassword') }}</label>
+        <div class="input-wrapper">
+          <Password id="new_password" v-model="newPassword" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
+          <div class="input-icon"><i class="pi pi-lock"></i></div>
+        </div>
+        <label for="confirm_password">{{ $t('login.strings.confirmPassword') }}</label>
+        <div class="input-wrapper">
+          <Password id="confirm_password" v-model="confirmPassword" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
+          <div class="input-icon"><i class="pi pi-lock"></i></div>
+        </div>
+        <small class="change-rules">{{ $t('login.strings.passwordRules') }}</small>
+        <small v-if="changeError" class="change-error">{{ changeError }}</small>
+        <Button type="submit" :label="$t('login.strings.changePasswordSubmit')" :loading="changing" class="w-full" />
+      </form>
+    </Dialog>
+
     <!-- Toast per notifiche -->
     <Toast position="top-right" />
   </div>
@@ -124,6 +144,40 @@ import Password from 'primevue/password'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Toast from 'primevue/toast'
+import Dialog from 'primevue/dialog'
+
+// forced password change: the login answers PASSWORD_CHANGE_REQUIRED for an account with a temporary password
+const changeVisible = ref(false)
+const changing = ref(false)
+const newPassword = ref('')
+const confirmPassword = ref('')
+const changeError = ref('')
+
+async function submitNewPassword() {
+  changeError.value = ''
+  if (newPassword.value !== confirmPassword.value) {
+    changeError.value = t('login.messages.passwordsDiffer')
+    return
+  }
+  changing.value = true
+  try {
+    await api.changeRequiredPassword(email.value, password.value, newPassword.value)
+    password.value = newPassword.value
+    newPassword.value = ''
+    confirmPassword.value = ''
+    changeVisible.value = false
+    toast.add({ severity: 'success', summary: t('common.messages.success'), detail: t('login.messages.passwordChanged'), life: 4000 })
+    await handleSubmit()  // sign in with the new password
+  } catch (error) {
+    const data = error.response?.data
+    const detail = Array.isArray(data?.detail) ? data.detail.map(d => d.msg || d.message).join(' ') : data?.detail
+    const code = data?.error_code
+    const translated = code ? t(`core.${code}`) : ''
+    changeError.value = (detail && detail !== code ? detail : (translated && translated !== `core.${code}` ? translated : t('login.messages.error')))
+  } finally {
+    changing.value = false
+  }
+}
 
 const email = ref('')
 const password = ref('')
@@ -246,6 +300,12 @@ const handleSubmit = async () => {
     const errorDetail = error.response?.data?.detail
     let message = t('login.messages.error')
 
+    if (errorCode === 'PASSWORD_CHANGE_REQUIRED') {
+      changeError.value = ''
+      changeVisible.value = true
+      return
+    }
+
     // Gestione specifica per SSO_REQUIRED
     if (errorCode === 'SSO_REQUIRED') {
       message = errorDetail || t('login.messages.ssoRequired')
@@ -300,6 +360,11 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
+.change-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.change-form label { font-weight: 600; font-size: 0.875rem; margin-top: 0.25rem; }
+.change-hint { margin: 0 0 0.5rem; color: #6b7a71; }
+.change-rules { color: #6b7a71; }
+.change-error { color: #c0392b; }
 /* Login: same look as the app (sage page, white rounded card, themed fields and buttons) */
 .login-container {
   min-height: 100vh;

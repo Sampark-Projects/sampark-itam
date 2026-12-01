@@ -11,7 +11,9 @@
         "error_password_required": "La password è obbligatoria",
         "error_success": "Accesso effettuato con successo",
         "ssoRequired": "Questo utente può accedere solo tramite SSO. Utilizza l'autenticazione Single Sign-On.",
-        "ssoRequiredTitle": "Login SSO Richiesto"
+        "ssoRequiredTitle": "Login SSO Richiesto",
+        "passwordsDiffer": "Le due password non coincidono",
+        "passwordChanged": "Password modificata"
     },
     "fields": {
         "fullName": "Nome completo",
@@ -46,9 +48,17 @@
         "loginWithMicrosoft": "Accedi con Microsoft",
         "loginWithGoogle": "Accedi con Google",
         "loginWithOkta": "Accedi con Okta",
-        "loginWithSSO": "Accedi con SSO"
+        "loginWithSSO": "Accedi con SSO",
+        "changePasswordTitle": "Imposta una nuova password",
+        "changePasswordHint": "L'account è stato creato con una password temporanea. Scegline una nuova per continuare.",
+        "newPassword": "Nuova password",
+        "confirmPassword": "Conferma nuova password",
+        "passwordRules": "Almeno 12 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale.",
+        "changePasswordSubmit": "Cambia password e accedi"
     },
     "messages": {
-        "ssoError": "Errore durante il login SSO"
+        "ssoError": "Errore durante il login SSO",
+        "passwordsDiffer": "Le due password non coincidono",
+        "passwordChanged": "Password modificata"
     }
 }

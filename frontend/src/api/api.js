@@ -42,6 +42,14 @@ export default {
     const response = await api.post('/login', formData)
     return response.data
   },
+  async changeRequiredPassword(email, currentPassword, newPassword) {
+    const formData = new FormData()
+    formData.append('email', email)
+    formData.append('current_password', currentPassword)
+    formData.append('new_password', newPassword)
+    const response = await api.post('/login/change-password', formData)
+    return response.data
+  },
   async verifyMfa(mfaToken, code) {
     const response = await api.post('/login/mfa', {
       mfa_token: mfaToken,
