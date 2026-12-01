@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional, Dict, Any
 import uuid
 from app.models import Role
+from app.models.role import without_admin_only
 from app.schemas.role import RoleCreate, RoleUpdate
 
 
@@ -12,6 +13,8 @@ def create_role(db: Session, role_in: RoleCreate | Dict[str, Any]) -> Role:
     else:
         role_data = role_in.model_dump()
     
+    # DCIM is for the admin role only: any other role is stored with 0
+    role_data = {**role_data, "permissions": without_admin_only(role_data.get("name"), role_data.get("permissions"))}
     role = Role(**role_data)
     db.add(role)
     db.commit()
@@ -134,6 +137,7 @@ def update_role(db: Session, role: Role, update_data: RoleUpdate) -> Role:
     """Update an existing role"""
     for key, value in update_data.model_dump(exclude_unset=True).items():
         setattr(role, key, value)
+    role.permissions = without_admin_only(role.name, role.permissions)  # DCIM is for the admin role only
     db.commit()
     db.refresh(role)
     return role

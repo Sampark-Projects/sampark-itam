@@ -34,7 +34,7 @@ class Evidence(Base):
     sr_assessment_id = Column(UUID(as_uuid=True), ForeignKey("sr_assessments.id", ondelete="SET NULL"), nullable=True)
     
     # Metadata
-    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
     

@@ -163,7 +163,7 @@ def test_addresses_are_private_to_the_tenant_and_need_write_rights(env, db):
     assert oc.post(f"/dcim/interfaces/{p.id}/macs", json={"mac_address": "00:00:00:00:00:09"}).status_code == 404
     assert oc.delete(f"/dcim/macs/{mac_id}").status_code == 404
     viewer = client_for(db, w.user(VIEWER_DEFAULT_PERMISSIONS, "viewer"))
-    assert viewer.get(f"/dcim/interfaces/{p.id}/macs").status_code == 200
+    assert viewer.get(f"/dcim/interfaces/{p.id}/macs").status_code == 403  # DCIM is for the admin role only
     assert viewer.post(f"/dcim/interfaces/{p.id}/macs", json={"mac_address": "00:00:00:00:00:09"}).status_code == 403
     assert viewer.delete(f"/dcim/macs/{mac_id}").status_code == 403
 

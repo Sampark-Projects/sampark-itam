@@ -303,7 +303,7 @@ EDITOR_DEFAULT_PERMISSIONS = {
     "reports": 2,
     "applications": 2,
     "ipam": 2,
-    "dcim": 2,
+    "dcim": 0,
 }
 
 # Permessi di default per ruolo viewer (solo lettura)
@@ -344,5 +344,5 @@ VIEWER_DEFAULT_PERMISSIONS = {
     "reports": 1,
     "applications": 1,
     "ipam": 1,
-    "dcim": 1,
+    "dcim": 0,
 }

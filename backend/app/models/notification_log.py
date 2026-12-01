@@ -14,7 +14,7 @@ class NotificationLog(Base):
     
     # Notification Info
     notification_type = Column(String(50), nullable=False)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     
     # Result
     status = Column(String(20), nullable=False)  # 'sent', 'failed', 'skipped'

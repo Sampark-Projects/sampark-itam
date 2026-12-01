@@ -46,7 +46,7 @@ class TenantSSOConfig(Base):
     # Metadata
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
-    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     last_test_at = Column(DateTime, nullable=True)
     last_test_status = Column(String(20), nullable=True)  # 'success', 'failed'
     last_test_error = Column(Text, nullable=True)

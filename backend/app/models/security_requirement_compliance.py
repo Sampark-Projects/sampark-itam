@@ -30,7 +30,7 @@ class SecurityRequirementCompliance(Base):
     compliance_percentage = Column(Integer, nullable=True)  # 0-100, for partial compliance
     
     # Assessment Details
-    assessed_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    assessed_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     assessment_date = Column(DateTime, default=func.now())
     assessment_notes = Column(Text, nullable=True)
     
