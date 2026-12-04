@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, Role
+from app.models import ApiKey, User, Role
 from app.schemas.user import UserCreate, UserUpdate, UserRead, PasswordChange
 from app.services.auth import get_current_user, get_password_hash
 from app.services.audit_decorator import audit_log_action
@@ -377,7 +377,19 @@ def delete_user(
     user = crud_users.get_user(db, user_id, current_user.tenant_id)
     if not user:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.USER_NOT_FOUND)
-    crud_users.delete_user(db, user)
+    keys = db.query(ApiKey).filter(ApiKey.created_by == user.id).count()
+    if keys:
+        # the keys belong to integrations: removing them silently would break those, so a person decides first
+        raise ErrorCodeException(
+            status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
+            detail=f"This user created {keys} API key(s). Delete those keys or deactivate the user instead.")
+    try:
+        crud_users.delete_user(db, user)
+    except IntegrityError:
+        db.rollback()
+        raise ErrorCodeException(
+            status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
+            detail="This user is still referenced by other records. Deactivate the user instead.")
     return None
 
 

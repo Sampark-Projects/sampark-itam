@@ -1,12 +1,12 @@
 # Migration and upgrades
 
-This guide explains how Industrace versions relate to each other, how to move from **Industrace 1.x** to **2.x**, and how to upgrade within the **2.x** line.
+This guide explains how Sampark ITAM versions relate to each other, how to move from **Sampark ITAM 1.x** to **2.x**, and how to upgrade within the **2.x** line.
 
 ---
 
 ## Version policy
 
-### Industrace 1.x — frozen
+### Sampark ITAM 1.x — frozen
 
 - **Last release line**: `v1.0.0` (Git tag).
 - **Status**: maintenance only; no new features.
@@ -14,21 +14,21 @@ This guide explains how Industrace versions relate to each other, how to move fr
 
 Do not expect v1 to receive IEC 62443, Network Probes, SSO, Vulnerability Intelligence, or other v2 capabilities.
 
-### Industrace 2.x — current product
+### Sampark ITAM 2.x — current product
 
 - **Current line**: 2.0.0, 2.1.0, …
 - **Scope**: multi-tenant CMDB with ISA/IEC 62443 (optional per tenant), vulnerabilities, notifications, SSO, Network Probes, extended RBAC, and more.
 
-**Important:** Moving from v1 to v2 is **not** a typical in-place upgrade (`git pull` on the same stack). Treat it as a **new installation** of Industrace 2, then bring over only what you can export manually from v1.
+**Important:** Moving from v1 to v2 is **not** a typical in-place upgrade (`git pull` on the same stack). Treat it as a **new installation** of Sampark ITAM 2, then bring over only what you can export manually from v1.
 
 ---
 
-## From Industrace 1 to 2 (recommended path)
+## From Sampark ITAM 1 to 2 (recommended path)
 
 ### 1. Plan a parallel or greenfield install
 
 1. **Back up v1** completely before any change (see [Backup and restore](#backup-and-restore) below).
-2. Install **Industrace 2** on a **new** host or Docker stack (see [INSTALLATION.md](INSTALLATION.md) and [QUICK_START.md](QUICK_START.md)).
+2. Install **Sampark ITAM 2** on a **new** host or Docker stack (see [INSTALLATION.md](INSTALLATION.md) and [QUICK_START.md](QUICK_START.md)).
 3. Run the setup wizard or initial tenant configuration on v2.
 4. Keep v1 running in parallel until v2 is validated (optional but recommended).
 
@@ -72,7 +72,7 @@ Running Alembic migrations on a **live v1 database** to reach v2 schema is **uns
 
 ---
 
-## Upgrading within Industrace 2.x (e.g. 2.0 → 2.1)
+## Upgrading within Sampark ITAM 2.x (e.g. 2.0 → 2.1)
 
 Minor and patch releases within 2.x use the standard Docker workflow.
 
@@ -151,12 +151,12 @@ make backup          # database + uploads + config
 make backup-full     # includes logs
 ```
 
-Backups are stored under `backups/` (e.g. `industrace_backup_YYYYMMDD_HHMMSS.tar.gz`).
+Backups are stored under `backups/` (e.g. `sampark_itam_backup_YYYYMMDD_HHMMSS.tar.gz`).
 
 ### Restore
 
 ```bash
-make restore BACKUP_FILE=backups/industrace_backup_YYYYMMDD_HHMMSS.tar.gz
+make restore BACKUP_FILE=backups/sampark_itam_backup_YYYYMMDD_HHMMSS.tar.gz
 ```
 
 ### Manual backup script

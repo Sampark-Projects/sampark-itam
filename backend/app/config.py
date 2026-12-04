@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     )
-    JWT_ISSUER: str = os.getenv("JWT_ISSUER", "industrace-api")
-    JWT_AUDIENCE: str = os.getenv("JWT_AUDIENCE", "industrace-client")
+    JWT_ISSUER: str = os.getenv("JWT_ISSUER", "sampark-itam-api")
+    JWT_AUDIENCE: str = os.getenv("JWT_AUDIENCE", "sampark-itam-client")
 
     # Upload
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "uploads")
@@ -39,6 +39,10 @@ class Settings(BaseSettings):
         "CORS_ORIGINS",
         "http://localhost:3000,http://localhost:8080,http://localhost:5173",
     )
+
+    # Copy of each new application to the vulnerability-assessment application (empty URL = switched off)
+    VAPT_SYNC_URL: str = os.getenv("VAPT_SYNC_URL", "").strip()
+    VAPT_SYNC_TOKEN: str = os.getenv("VAPT_SYNC_TOKEN", "").strip()  # optional, sent as a Bearer token
 
     # Environment
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")

@@ -80,7 +80,12 @@ export function useApi() {
            })
          } else {
           const errorCode = err.response?.data?.error_code
-          const message = errorCode ? (t(`core.${errorCode}`) !== `core.${errorCode}` ? t(`core.${errorCode}`) : t('core.generic')) : t('core.generic')
+          const translated = errorCode && t(`core.${errorCode}`) !== `core.${errorCode}` ? t(`core.${errorCode}`) : null
+          // a code the screen has no text for, or a conflict (a rule such as "role still has users"), shows the server's own message
+          const serverDetail = err.response?.data?.detail
+          const useServer = typeof serverDetail === 'string' && serverDetail && serverDetail !== errorCode &&
+            (!translated || err.response?.status === 409)
+          const message = useServer ? serverDetail : (translated || t('core.generic'))
           const fullMessage = errorContext ? `${errorContext}: ${message}` : message
           
           toast.add({

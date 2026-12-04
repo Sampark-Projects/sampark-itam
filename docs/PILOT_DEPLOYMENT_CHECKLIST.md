@@ -1,6 +1,6 @@
 # Pilot Deployment Checklist
 
-Use this checklist before deploying Industrace v2.2.x in a **controlled pilot** or **pre-production** environment (internal network, limited users, non-critical ICS data).
+Use this checklist before deploying Sampark ITAM v2.2.x in a **controlled pilot** or **pre-production** environment (internal network, limited users, non-critical ICS data).
 
 For full installation steps see [INSTALLATION.md](INSTALLATION.md). For all environment variables see [CONFIGURATION.md](CONFIGURATION.md).
 
@@ -18,8 +18,8 @@ For full installation steps see [INSTALLATION.md](INSTALLATION.md). For all envi
 ## 2. Deploy with `make prod`
 
 ```bash
-git clone https://github.com/industrace/industrace.git
-cd industrace
+git clone https://github.com/Sampark-Projects/sampark-itam.git
+cd sampark-itam
 make prod
 ```
 
@@ -41,7 +41,7 @@ Store `.env.prod` securely — **never commit it to version control**.
 ## 3. Security hardening (required)
 
 - [ ] **`CORS_ORIGINS`** set to your real frontend URL(s) in `.env.prod`  
-  Example: `CORS_ORIGINS=https://industrace.company.local`
+  Example: `CORS_ORIGINS=https://sampark-itam.company.local`
 - [ ] **`EXTERNAL_API_DOCS_ENABLED=false`** (default in `make prod`)
 - [ ] **`SETUP_TOKEN`** set and kept secret (default in `make prod`)
 - [ ] Complete initial setup **before** exposing the instance broadly
@@ -70,7 +70,7 @@ Store `.env.prod` securely — **never commit it to version control**.
   make backup
   ```
 - [ ] Verify backup file exists in `backups/`
-- [ ] Document restore procedure: `make restore BACKUP_FILE=backups/industrace_backup_*.tar.gz`
+- [ ] Document restore procedure: `make restore BACKUP_FILE=backups/sampark_itam_backup_*.tar.gz`
 - [ ] Schedule recurring backups (cron or external tool)
 
 ## 6. Post-deploy validation
@@ -91,7 +91,7 @@ Store `.env.prod` securely — **never commit it to version control**.
 
 ## 7. Operational monitoring
 
-- [ ] Monitor `logs/industrace.log` and `logs/security.log`
+- [ ] Monitor `logs/sampark-itam.log` and `logs/security.log`
 - [ ] Poll `/api/health` from your monitoring stack (database + optional Redis checks)
 - [ ] Configure tenant syslog forwarding if SIEM integration is required (optional)
 - [ ] Plan image rebuild after `git pull` in production:
@@ -127,10 +127,10 @@ If deploying Network Probes in the pilot:
 **No-Go** (wait for next release or restrict to admin-only lab) if:
 
 - Instance must be exposed to the public internet without WAF/VPN
-- Strict compliance requires MFA before any user access **and** neither Industrace TOTP (local users) nor IdP MFA (SSO) is configured
+- Strict compliance requires MFA before any user access **and** neither Sampark ITAM TOTP (local users) nor IdP MFA (SSO) is configured
 - Multi-tenant RBAC must be audited by a third party (run `make test` and internal pen test first)
 
 ---
 
 **Contact**: industrace@besafe.it  
-**Last updated**: July 2026 — Industrace v2.3.x (MFA)
+**Last updated**: July 2026 — Sampark ITAM v2.3.x (MFA)

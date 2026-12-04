@@ -11,7 +11,9 @@
     "error_password_required": "Password is required",
     "error_success": "Login successful",
     "ssoRequired": "This user can only login via SSO. Please use Single Sign-On authentication.",
-    "ssoRequiredTitle": "SSO Login Required"
+    "ssoRequiredTitle": "SSO Login Required",
+    "passwordsDiffer": "The two passwords do not match",
+    "passwordChanged": "Password changed"
   },
   "fields": {
     "fullName": "Full name",
@@ -47,6 +49,12 @@
     "loginWithMicrosoft": "Sign in with Microsoft",
     "loginWithGoogle": "Sign in with Google",
     "loginWithOkta": "Sign in with Okta",
-    "loginWithSSO": "Sign in with SSO"
+    "loginWithSSO": "Sign in with SSO",
+    "changePasswordTitle": "Set a new password",
+    "changePasswordHint": "Your account was created with a temporary password. Choose a new one to continue.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordRules": "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
+    "changePasswordSubmit": "Change password and sign in"
   }
 }

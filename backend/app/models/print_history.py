@@ -16,4 +16,4 @@ class PrintHistory(Base):
     file_size = Column(BigInteger)
     status = Column(String(50), default="completed")
     options = Column(JSON, default={})
-    generated_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    generated_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

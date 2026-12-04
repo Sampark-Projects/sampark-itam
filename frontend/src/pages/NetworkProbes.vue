@@ -497,7 +497,7 @@ const serverUrlForProbe = computed(() => {
 
 const probeContainerName = computed(() => {
   const id = createdProbeId.value ? String(createdProbeId.value).slice(0, 8) : 'unknown'
-  return `industrace-probe-${id}`
+  return `sampark-itam-probe-${id}`
 })
 
 const probeConfText = computed(() => {

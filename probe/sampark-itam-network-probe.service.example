@@ -1,15 +1,15 @@
 [Unit]
-Description=Industrace Network Probe
-Documentation=file:///opt/industrace/probe/SYSTEMD_NATIVE_SETUP.md
+Description=Sampark ITAM Network Probe
+Documentation=file:///opt/sampark-itam/probe/SYSTEMD_NATIVE_SETUP.md
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=industrace-probe
-Group=industrace-probe
-WorkingDirectory=/opt/industrace/probe
-ExecStart=/usr/bin/python3 /opt/industrace/probe/network_probe_client.py -c /etc/industrace/probe.conf
+User=sampark-itam-probe
+Group=sampark-itam-probe
+WorkingDirectory=/opt/sampark-itam/probe
+ExecStart=/usr/bin/python3 /opt/sampark-itam/probe/network_probe_client.py -c /etc/sampark-itam/probe.conf
 
 # Keep service-level privileges narrow: only packet capture and interface control.
 AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
@@ -20,7 +20,7 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/opt/industrace/probe/logs /var/lib/industrace-probe
+ReadWritePaths=/opt/sampark-itam/probe/logs /var/lib/sampark-itam-probe
 
 Restart=on-failure
 RestartSec=10

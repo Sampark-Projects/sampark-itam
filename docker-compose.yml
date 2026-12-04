@@ -14,7 +14,7 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
-      - "--certificatesresolvers.letsencrypt.acme.email=admin@industrace.local"
+      - "--certificatesresolvers.letsencrypt.acme.email=admin@sampark-itam.local"
       - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
     ports:
       - "80:80"
@@ -24,10 +24,10 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "./letsencrypt:/letsencrypt"
     networks:
-      - industrace-network
+      - sampark-itam-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`traefik.industrace.local`)"
+      - "traefik.http.routers.traefik.rule=Host(`traefik.sampark-itam.local`)"
       - "traefik.http.routers.traefik.entrypoints=web"
       - "traefik.http.services.traefik.loadbalancer.server.port=8080"
 
@@ -37,19 +37,19 @@ services:
     profiles: ["local-db"]
     image: postgres:15
     environment:
-      POSTGRES_USER: industrace_user
+      POSTGRES_USER: sampark_itam_user
       POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-      POSTGRES_DB: industrace
+      POSTGRES_DB: sampark_itam
     volumes:
-      - industrace_postgres_data:/var/lib/postgresql/data
+      - sampark_itam_postgres_data:/var/lib/postgresql/data
     networks:
-      - industrace-network
+      - sampark-itam-network
     labels:
       - "traefik.enable=false"
     expose:
       - "5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U industrace_user -d industrace"]
+      test: ["CMD-SHELL", "pg_isready -U sampark_itam_user -d sampark_itam"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -70,7 +70,7 @@ services:
       # plant time zone for day-based rules (expiry, due and overdue dates), e.g. Asia/Kolkata
       - APP_TIMEZONE=${APP_TIMEZONE:-UTC}
       - ACCESS_TOKEN_EXPIRE_MINUTES=30
-      - CORS_ORIGINS=http://industrace.local,https://industrace.local,http://localhost,https://localhost
+      - CORS_ORIGINS=http://sampark-itam.local,https://sampark-itam.local,http://localhost,https://localhost
       - SSO_REDIRECT_URI=${SSO_REDIRECT_URI}
       - ENVIRONMENT=development
       - DEBUG=true
@@ -79,7 +79,7 @@ services:
       # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
       # - ENCRYPTION_KEY=your-encryption-key-here
     networks:
-      - industrace-network
+      - sampark-itam-network
     labels:
       - "traefik.enable=true"
       # No Host() filter: lab/NAT access is often by IP; app API uses relative /api
@@ -110,7 +110,7 @@ services:
     depends_on:
       - backend
     networks:
-      - industrace-network
+      - sampark-itam-network
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
@@ -120,8 +120,8 @@ services:
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
 
 volumes:
-  industrace_postgres_data:
+  sampark_itam_postgres_data:
 
 networks:
-  industrace-network:
+  sampark-itam-network:
     driver: bridge

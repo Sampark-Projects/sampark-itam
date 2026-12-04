@@ -38,7 +38,7 @@ class SRAssessment(Base):
     
     # Assessment Details
     justification = Column(Text, nullable=True)
-    assessor_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    assessor_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     assessed_at = Column(DateTime, default=func.now())
     
     # Metadata

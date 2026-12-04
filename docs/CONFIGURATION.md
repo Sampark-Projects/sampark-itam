@@ -1,6 +1,6 @@
 # Configuration
 
-This guide explains how to configure Industrace 2.x for different environments and use cases. For installation, see [INSTALLATION.md](INSTALLATION.md).
+This guide explains how to configure Sampark ITAM 2.x for different environments and use cases. For installation, see [INSTALLATION.md](INSTALLATION.md).
 
 ## Optional modules (per tenant)
 
@@ -25,18 +25,18 @@ See [IEC62443.md](IEC62443.md) for scope and limits when the module is enabled.
 
 ### Deployment Types
 
-Industrace supports two main deployment scenarios with automatic configuration:
+Sampark ITAM supports two main deployment scenarios with automatic configuration:
 
 #### **Production Local** (Recommended for first time)
 - **Frontend**: https://localhost (Nginx + self-signed certificates)
 - **Backend**: https://localhost/api (Nginx proxy)
-- **CORS**: Configured for localhost and industrace.local
+- **CORS**: Configured for localhost and sampark-itam.local
 - **Cookies**: Secure, SameSite=strict
 - **Proxy**: Nginx + self-signed certificates
 
 #### **Production Cloud** (HTTPS with Traefik)
-- **Frontend**: https://industrace.local (Traefik)
-- **Backend**: https://industrace.local/api (Traefik proxy)
+- **Frontend**: https://sampark-itam.local (Traefik)
+- **Backend**: https://sampark-itam.local/api (Traefik proxy)
 - **CORS**: Configured for production domain
 - **Cookies**: Secure, SameSite=strict
 - **Proxy**: Traefik + Let's Encrypt
@@ -50,7 +50,7 @@ Industrace supports two main deployment scenarios with automatic configuration:
 
 ### Environment Variables
 
-Industrace uses environment variables for configuration. The system automatically manages these based on your deployment type:
+Sampark ITAM uses environment variables for configuration. The system automatically manages these based on your deployment type:
 
 ```bash
 # Show current configuration
@@ -65,7 +65,7 @@ make traefik
 #### Database Settings
 ```bash
 # PostgreSQL connection
-DATABASE_URL=postgresql://user:password@localhost/industrace
+DATABASE_URL=postgresql://user:password@localhost/sampark_itam
 
 # Database pool settings
 DB_POOL_SIZE=20
@@ -77,8 +77,8 @@ DB_POOL_TIMEOUT=30
 ```bash
 # JWT Configuration
 SECRET_KEY=your-very-secure-secret-key-here
-JWT_ISSUER=industrace-api
-JWT_AUDIENCE=industrace-client
+JWT_ISSUER=sampark-itam-api
+JWT_AUDIENCE=sampark-itam-client
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # Cookie Settings
@@ -90,7 +90,7 @@ MFA_PENDING_TOKEN_EXPIRE_MINUTES=5
 MFA_MAX_ATTEMPTS=5
 MFA_LOCKOUT_MINUTES=15
 MFA_BACKUP_CODES_COUNT=10
-MFA_ISSUER_NAME=Industrace
+MFA_ISSUER_NAME=Sampark ITAM
 
 # Required in production for SSO secrets and MFA TOTP secret encryption
 ENCRYPTION_KEY=  # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
@@ -165,10 +165,10 @@ LOG_LEVEL=DEBUG
 ### CORS Settings
 ```bash
 # Production Local CORS
-CORS_ORIGINS=https://localhost,https://127.0.0.1,https://industrace.local
+CORS_ORIGINS=https://localhost,https://127.0.0.1,https://sampark-itam.local
 
 # Production Cloud CORS
-CORS_ORIGINS=https://industrace.local,https://www.industrace.local
+CORS_ORIGINS=https://sampark-itam.local,https://www.sampark-itam.local
 ```
 
 ### Development CORS (Advanced)
@@ -210,7 +210,7 @@ MAX_FILE_SIZE=52428800  # 50MB
 ```bash
 # Logging
 LOG_LEVEL=INFO
-LOG_FILE=logs/industrace.log
+LOG_FILE=logs/sampark-itam.log
 LOG_MAX_SIZE=100MB
 LOG_BACKUP_COUNT=5
 
@@ -225,15 +225,15 @@ METRICS_PORT=9090
 ```bash
 # Docker-specific settings
 DOCKER_ENABLED=true
-DOCKER_NETWORK=industrace-network
-DOCKER_VOLUME_PREFIX=industrace_
+DOCKER_NETWORK=sampark-itam-network
+DOCKER_VOLUME_PREFIX=sampark_itam_
 ```
 
 ### Container Configuration
 ```yaml
 # docker-compose.yml environment section
 environment:
-  - DATABASE_URL=postgresql://postgres:${DB_PASSWORD}@db:5432/industrace
+  - DATABASE_URL=postgresql://postgres:${DB_PASSWORD}@db:5432/sampark_itam
   - SECRET_KEY=${SECRET_KEY}
   - CORS_ORIGINS=${CORS_ORIGINS}
   - DEBUG=${DEBUG}
@@ -270,7 +270,7 @@ PGBOUNCER_POOL_SIZE=20
 ```bash
 # Backup configuration
 BACKUP_ENABLED=true
-BACKUP_DIR=/backups/industrace
+BACKUP_DIR=/backups/sampark-itam
 BACKUP_RETENTION_DAYS=30
 BACKUP_COMPRESSION=true
 BACKUP_ENCRYPTION=false
@@ -279,10 +279,10 @@ BACKUP_ENCRYPTION=false
 ### Automated Backups
 ```bash
 # Cron job for daily backups
-0 2 * * * cd /path/to/industrace && python scripts/backup.py --backup-dir /backups/industrace
+0 2 * * * cd /path/to/sampark-itam && python scripts/backup.py --backup-dir /backups/sampark-itam
 
 # Cron job for weekly backups with logs
-0 2 * * 0 cd /path/to/industrace && python scripts/backup.py --backup-dir /backups/industrace --include-logs
+0 2 * * 0 cd /path/to/sampark-itam && python scripts/backup.py --backup-dir /backups/sampark-itam --include-logs
 ```
 
 ## Logging Configuration
@@ -343,7 +343,7 @@ ALERT_MEMORY_THRESHOLD=85
 ### Branding Configuration
 ```bash
 # Application branding
-APP_NAME=Industrace
+APP_NAME=Sampark ITAM
 APP_VERSION=2.1.0
 APP_DESCRIPTION=Configuration Management Database for Industrial Control Systems
 ```
@@ -413,7 +413,7 @@ chown -R 1000:1000 uploads/
 #### Environment Variables
 ```bash
 # Check environment variables
-env | grep INDUSTRACE
+env | grep SAMPARK ITAM
 
 # Validate required variables
 python scripts/check_env.py
@@ -427,7 +427,7 @@ export LOG_LEVEL=DEBUG
 
 # Check configuration at runtime
 curl https://localhost/api/health  # Production Local
-curl https://industrace.local/api/health  # Production Cloud
+curl https://sampark-itam.local/api/health  # Production Cloud
 ```
 
 ## Best Practices

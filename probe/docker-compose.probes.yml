@@ -22,8 +22,8 @@ services:
       - NET_ADMIN
       - NET_RAW
     labels:
-      - "industrace.probe.type=production"
-      - "industrace.probe.site=main-facility"
+      - "sampark-itam.probe.type=production"
+      - "sampark-itam.probe.site=main-facility"
     
   # Sonda per rete di backup
   network-probe-backup:
@@ -44,8 +44,8 @@ services:
       - NET_ADMIN
       - NET_RAW
     labels:
-      - "industrace.probe.type=backup"
-      - "industrace.probe.site=backup-facility"
+      - "sampark-itam.probe.type=backup"
+      - "sampark-itam.probe.site=backup-facility"
     
   # Sonda per rete wireless
   network-probe-wireless:
@@ -66,8 +66,8 @@ services:
       - NET_ADMIN
       - NET_RAW
     labels:
-      - "industrace.probe.type=wireless"
-      - "industrace.probe.site=wireless-network"
+      - "sampark-itam.probe.type=wireless"
+      - "sampark-itam.probe.site=wireless-network"
     
   # Sonda per rete industriale (PLC/SCADA)
   network-probe-industrial:
@@ -88,8 +88,8 @@ services:
       - NET_ADMIN
       - NET_RAW
     labels:
-      - "industrace.probe.type=industrial"
-      - "industrace.probe.site=plc-network"
+      - "sampark-itam.probe.type=industrial"
+      - "sampark-itam.probe.site=plc-network"
 
   # Monitor opzionale rimosso: richiedeva ./monitor/ e nginx.conf non presenti nel repo.
   # Per monitoraggio usare log container (`docker logs network-probe-prod`) o integrazione esterna.

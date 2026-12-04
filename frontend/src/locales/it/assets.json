@@ -115,6 +115,8 @@
     "exportAllHint": "Esporta tutti i dispositivi",
     "exportFilteredHint": "Esporta i {count} dispositivi che corrispondono ai filtri attuali",
     "filterbyLocation": "Filtra per posizione",
+    "filterbyManufacturer": "Filtra per produttore",
+    "filterbySupplier": "Filtra per fornitore",
     "advancedFilters": "Filtri avanzati",
     "networkInterfacesSummary": "Interfacce di Rete ({count})",
     "networkConnection": "Connessione di Rete",
@@ -519,8 +521,14 @@
     "assetTypeRequired": "Tipo di dispositivo",
     "validFormats": "Formati Validati",
     "ipFormat": "Indirizzo IP: formato standard valido",
-    "dateFormat": "Data: formato dd/mm/yyyy",
+    "dateFormat": "Data: AAAA-MM-GG",
     "purdueFormat": "Livello Purdue: formato 1-5",
+    "optionalColumns": "Colonne facoltative",
+    "controllerColumn": "controller: tag o nome del PLC o controller che comanda la macchina (stesso sito)",
+    "rackColumns": "rack, rack_position, rack_face (front o rear), airflow: la posizione in un rack del sito del dispositivo",
+    "lifecycleColumns": "Ciclo di vita: rilevanza safety, responsabile, acquisto, messa in servizio, garanzia, AMC, supporto, licenza e dismissione",
+    "blankNote": "Quando una riga aggiorna un asset esistente, una cella vuota nelle colonne di ciclo di vita, rack, controller o campi personalizzati mantiene il valore salvato. Una cella vuota nelle altre colonne (numero di serie, modello, versione firmware, descrizione, criticità aziendale, facilità di accesso fisico, data di installazione, livello Purdue) lo cancella.",
+    "extraColumns": "Altre colonne",
     "tip": "Suggerimento",
     "tipText": "Scarica il template per vedere esempi di formati validi."
   },
@@ -560,6 +568,8 @@
       "componentOfNone": "Non è un componente",
       "componentOfSearch": "Cerca asset per nome, tag o seriale",
       "componentOfEmpty": "Nessun asset trovato",
+      "controlledBy": "Controllato da (PLC / controller)",
+      "controlledByNone": "Nessun controller",
       "disposalMethod": "Modalità di smaltimento",
       "disposalDate": "Data di smaltimento / reso",
       "disposalReference": "N. certificato, RMA o trasferimento"
@@ -568,6 +578,8 @@
       "title": "Componenti",
       "partOf": "Componente di",
       "hasComponents": "Componenti",
+      "controlledBy": "Controllato da",
+      "controls": "Controlla ({count})",
       "none": "Nessun asset padre o componente"
     },
     "safety": {

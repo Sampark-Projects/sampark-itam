@@ -1,6 +1,6 @@
 # Administration
 
-Users, roles, SSO, and security policies for Industrace 2.x.
+Users, roles, SSO, and security policies for Sampark ITAM 2.x.
 
 ---
 
@@ -9,7 +9,7 @@ Users, roles, SSO, and security policies for Industrace 2.x.
 
 ## Overview
 
-Industrace's RBAC (Role-Based Access Control) system has been expanded to include all new features added to the system. This document describes the available permission sections and access levels for each.
+Sampark ITAM's RBAC (Role-Based Access Control) system has been expanded to include all new features added to the system. This document describes the available permission sections and access levels for each.
 
 ## Permission Structure
 
@@ -295,12 +295,12 @@ This script automatically updates all roles (admin, editor, viewer) for all tena
 # SSO with Azure AD
 
 
-This guide will help you configure Single Sign-On (SSO) authentication between Industrace and Azure AD (Microsoft 365 / Entra ID).
+This guide will help you configure Single Sign-On (SSO) authentication between Sampark ITAM and Azure AD (Microsoft 365 / Entra ID).
 
 ## Prerequisites
 
 - Administrator access to Microsoft Azure Portal
-- Administrator access to Industrace
+- Administrator access to Sampark ITAM
 - Active Microsoft 365 / Azure AD tenant
 
 ## Step 1: Register the Application in Azure AD
@@ -316,7 +316,7 @@ This guide will help you configure Single Sign-On (SSO) authentication between I
 1. In the left menu, select **App registrations**
 2. Click **+ New registration**
 3. Fill in the form:
-   - **Name**: `Industrace SSO` (or a name of your choice)
+   - **Name**: `Sampark ITAM SSO` (or a name of your choice)
    - **Supported account types**:
      - Select **Accounts in this organizational directory only** for maximum security
      - Or **Accounts in any organizational directory** if you need to support multiple tenants
@@ -324,8 +324,8 @@ This guide will help you configure Single Sign-On (SSO) authentication between I
      - Platform: **Web**
      - URI: `https://yourdomain.com/api/auth/sso/azure_ad/callback`
      - ⚠️ **IMPORTANT**: Replace `yourdomain.com` with your actual domain
-     - Example: `https://industrace.local/api/auth/sso/azure_ad/callback` (for local development)
-     - Example: `https://app.industrace.com/api/auth/sso/azure_ad/callback` (for production)
+     - Example: `https://sampark-itam.local/api/auth/sso/azure_ad/callback` (for local development)
+     - Example: `https://app.sampark-itam.com/api/auth/sso/azure_ad/callback` (for production)
 4. Click **Register**
 
 ### 1.3 Note the Application Information
@@ -370,17 +370,17 @@ After registration, note the following:
 1. Go to **Certificates & secrets**
 2. Under **Client secrets**, click **+ New client secret**
 3. Fill in:
-   - **Description**: `Industrace SSO Secret` (or a descriptive name)
+   - **Description**: `Sampark ITAM SSO Secret` (or a descriptive name)
    - **Expires**: Choose an expiry (recommended: 24 months for production)
 4. Click **Add**
 5. ⚠️ **IMPORTANT**: Copy the **Value** of the secret immediately (you will only see it once!)
    - This is your `Client Secret`
 
-## Step 4: Configure Industrace
+## Step 4: Configure Sampark ITAM
 
 ### 4.1 Access SSO Configuration
 
-1. Log in to Industrace as an administrator
+1. Log in to Sampark ITAM as an administrator
 2. Go to **SSO Config**
 3. If no configuration exists yet, click **Start Setup**
 
@@ -401,7 +401,7 @@ Fill in the following fields:
   - Example: `https://yourdomain.com/api/auth/sso/azure_ad/callback`
 - **Auto-Provisioning**:
   - ⚠️ **Recommended: DISABLED** for maximum security
-  - If disabled, only users who already exist in Industrace can sign in
+  - If disabled, only users who already exist in Sampark ITAM can sign in
   - Existing users are linked automatically if the email matches
 - **Domain Restriction** (optional):
   - Example: `contoso.com` to allow only users from this domain
@@ -433,7 +433,7 @@ Fill in the following fields:
 
 ### 5.2 Verify Imported Users
 
-1. Go to **Users** in Industrace
+1. Go to **Users** in Sampark ITAM
 2. Verify that the users were created correctly
 3. Imported users will have:
    - Email matching the one in Azure AD
@@ -444,12 +444,12 @@ Fill in the following fields:
 
 ### 6.1 Test Login
 
-1. Log out of Industrace
+1. Log out of Sampark ITAM
 2. Go to the login page
 3. You should see a **"Sign in with Microsoft"** button (or similar)
 4. Click the button
 5. You will be redirected to Microsoft for authentication
-6. After authentication, you will be redirected back to Industrace automatically
+6. After authentication, you will be redirected back to Sampark ITAM automatically
 
 ### 6.2 Verify User Linking
 
@@ -462,10 +462,10 @@ Fill in the following fields:
 
 ### Issue: "Invalid redirect URI"
 
-**Cause**: The Redirect URI in Industrace does not match the one configured in Azure AD.
+**Cause**: The Redirect URI in Sampark ITAM does not match the one configured in Azure AD.
 
 **Solution**:
-- Verify that the Redirect URI in Industrace matches exactly the one in Azure AD
+- Verify that the Redirect URI in Sampark ITAM matches exactly the one in Azure AD
 - Check for extra spaces or special characters
 - Ensure the protocol is correct (http vs https)
 
@@ -475,11 +475,11 @@ Fill in the following fields:
 
 **Solution**:
 - Generate a new Client Secret in Azure AD
-- Update the configuration in Industrace with the new secret
+- Update the configuration in Sampark ITAM with the new secret
 
 ### Issue: "User not found" during login
 
-**Cause**: The user does not exist in Industrace and auto-provisioning is disabled.
+**Cause**: The user does not exist in Sampark ITAM and auto-provisioning is disabled.
 
 **Solution**:
 - Import the user manually via the "Import Users" feature
@@ -537,7 +537,7 @@ Fill in the following fields:
 
 For issues or questions:
 - See Azure AD documentation: [https://docs.microsoft.com/azure/active-directory/](https://docs.microsoft.com/azure/active-directory/)
-- Contact Industrace support
+- Contact Sampark ITAM support
 
 ---
 
@@ -548,7 +548,7 @@ For issues or questions:
 
 ### ⚠️ Important: Password Security Changes
 
-Starting from this version, Industrace implements stricter security requirements for user passwords, in line with industrial security best practices and ISA/IEC 62443 standards.
+Starting from this version, Sampark ITAM implements stricter security requirements for user passwords, in line with industrial security best practices and ISA/IEC 62443 standards.
 
 ---
 
@@ -564,7 +564,7 @@ Starting from this version, Industrace implements stricter security requirements
 4. Confirm with a 6-digit code
 5. Save the **recovery codes** shown once
 
-At the next login, after the password step, Industrace asks for the authenticator code (or a recovery code).
+At the next login, after the password step, Sampark ITAM asks for the authenticator code (or a recovery code).
 
 ### Tenant policy (SSO Config page)
 
@@ -576,7 +576,7 @@ At the next login, after the password step, Industrace asks for the authenticato
 
 Grace period defaults to **7 days** (`mfa_enrollment_deadline_days`). After the deadline, login returns `MFA_SETUP_REQUIRED` until enrollment completes.
 
-**SSO-only users** are not forced through Industrace TOTP — use IdP MFA (e.g. Azure AD Conditional Access). That satisfies pilot MFA requirements when configured.
+**SSO-only users** are not forced through Sampark ITAM TOTP — use IdP MFA (e.g. Azure AD Conditional Access). That satisfies pilot MFA requirements when configured.
 
 ### Admin reset
 
@@ -601,7 +601,7 @@ All **new passwords** must meet the following requirements:
 
 **Examples of valid passwords:**
 - `MySecure@Pass2024!`
-- `Industrace#2024Secure`
+- `Sampark ITAM#2024Secure`
 - `Admin@123456!`
 
 ---
@@ -664,7 +664,7 @@ Subject: Important Update - New Password Security Policy
 
 Dear User,
 
-The Industrace system has been updated with enhanced security measures.
+The Sampark ITAM system has been updated with enhanced security measures.
 
 On your next login, you will be required to change your password to meet the new security requirements:
 
@@ -679,7 +679,7 @@ Your current password will continue to work until the password change.
 
 Thank you for your cooperation.
 
-The Industrace Team
+The Sampark ITAM Team
 ```
 
 ---
@@ -756,4 +756,4 @@ docker-compose -f docker-compose.prod.yml exec backend alembic downgrade -1
 
 - [ISA/IEC 62443-3-3](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards) - Security Requirements
 - [NIST Password Guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html)
-- [Industrace Security Documentation](../SECURITY.md)
+- [Sampark ITAM Security Documentation](../SECURITY.md)

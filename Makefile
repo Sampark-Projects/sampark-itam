@@ -1,19 +1,19 @@
-# Industrace Development Makefile
+# Sampark ITAM Development Makefile
 # ===============================
 
 .PHONY: help clean clean-all demo prod prod-cloud logs logs-backend logs-frontend stop build rebuild rebuild-backend status shell migrate migration reset-db restart info config traefik create-tenant create-tenant-default custom-certs-setup custom-certs-start custom-certs-stop custom-certs-logs reset-admin-password list-tenants list-admins reset-security-requirements update-roles backup backup-full backup-list restore
 
 # Resolve compose file + env for the stack currently running (Traefik cloud vs Nginx prod).
-# Override with: INDUSTRACE_STACK=cloud|prod make status
+# Override with: SAMPARK_ITAM_STACK=cloud|prod make status
 # Usage: $(COMPOSE) ps | logs | build …
 define resolve_compose
-	if [ "$$INDUSTRACE_STACK" = "cloud" ]; then \
+	if [ "$$SAMPARK_ITAM_STACK" = "cloud" ]; then \
 		if [ -f .env.prod-cloud ]; then \
 			echo "docker-compose -f docker-compose.yml --env-file .env.prod-cloud"; \
 		else \
 			echo "docker-compose -f docker-compose.yml"; \
 		fi; \
-	elif [ "$$INDUSTRACE_STACK" = "prod" ]; then \
+	elif [ "$$SAMPARK_ITAM_STACK" = "prod" ]; then \
 		if [ -f .env.prod ]; then \
 			echo "docker-compose -f docker-compose.prod.yml --env-file .env.prod"; \
 		else \
@@ -44,7 +44,7 @@ endef
 
 # Default target
 help:
-	@echo "🏭 Industrace Development Commands"
+	@echo "🏭 Sampark ITAM Development Commands"
 	@echo "=================================="
 	@echo ""
 	@echo "📋 Available commands:"
@@ -92,7 +92,7 @@ help:
 	@echo "  make backup - Create system backup (database + uploads + config)"
 	@echo "  make backup-full - Create full backup (including logs)"
 	@echo "  make backup-list - List available backups"
-	@echo "  make restore BACKUP_FILE=backups/industrace_backup_YYYYMMDD_HHMMSS.tar.gz - Restore from backup"
+	@echo "  make restore BACKUP_FILE=backups/sampark_itam_backup_YYYYMMDD_HHMMSS.tar.gz - Restore from backup"
 	@echo ""
 
 
@@ -108,11 +108,11 @@ demo:
 
 # Clean system completely
 clean:
-	@echo "🧹 Cleaning Industrace system..."
+	@echo "🧹 Cleaning Sampark ITAM system..."
 	docker-compose -f docker-compose.prod.yml down -v
 	docker-compose down -v
 	@echo "🧹 Removing database volume (ensures fresh DB after make prod)..."
-	-docker volume rm industrace_industrace_postgres_data 2>/dev/null || true
+	-docker volume rm sampark-itam_sampark_itam_postgres_data 2>/dev/null || true
 	docker system prune -f
 	@echo "🧹 Cleaning temporary files..."
 	@rm -f .env.prod .env.prod-cloud .env.custom
@@ -148,7 +148,7 @@ prod:
 		else \
 			echo "DB_PASSWORD=$$DB_PASSWORD" > .env.prod; \
 		fi; \
-		echo "CORS_ORIGINS=https://localhost,https://127.0.0.1,https://industrace.local" >> .env.prod; \
+		echo "CORS_ORIGINS=https://localhost,https://127.0.0.1,https://sampark-itam.local" >> .env.prod; \
 		echo "SSO_REDIRECT_URI=https://localhost/auth/sso/callback" >> .env.prod; \
 		echo "SECURE_COOKIES=true" >> .env.prod; \
 		echo "SAME_SITE_COOKIES=strict" >> .env.prod; \
@@ -177,7 +177,7 @@ prod:
 	@echo "   (Migrations and initialization are automatic on first startup)"
 	sleep 20
 	@echo "✅ Production environment started!"
-	@echo "🌐 Access your application at: https://localhost or https://industrace.local"
+	@echo "🌐 Access your application at: https://localhost or https://sampark-itam.local"
 	@echo "⚠️  Note: You'll see a security warning due to self-signed certificates"
 	@echo "   This is normal for local development. Click 'Advanced' and 'Proceed'"
 	@echo ""
@@ -208,8 +208,8 @@ prod-cloud:
 		else \
 			echo "DB_PASSWORD=$$DB_PASSWORD" > .env.prod-cloud; \
 		fi; \
-		echo "CORS_ORIGINS=https://industrace.local,https://www.industrace.local" >> .env.prod-cloud; \
-		echo "SSO_REDIRECT_URI=https://industrace.local/auth/sso/callback" >> .env.prod-cloud; \
+		echo "CORS_ORIGINS=https://sampark-itam.local,https://www.sampark-itam.local" >> .env.prod-cloud; \
+		echo "SSO_REDIRECT_URI=https://sampark-itam.local/auth/sso/callback" >> .env.prod-cloud; \
 		echo "SECURE_COOKIES=true" >> .env.prod-cloud; \
 		echo "SAME_SITE_COOKIES=strict" >> .env.prod-cloud; \
 		echo "SECRET_KEY=prod-$$(openssl rand -hex 32)" >> .env.prod-cloud; \
@@ -227,7 +227,7 @@ prod-cloud:
 	fi
 	docker-compose -f docker-compose.yml --env-file .env.prod-cloud up -d
 	@echo "✅ Cloud production environment started!"
-	@echo "🌐 Access your application at: https://industrace.local"
+	@echo "🌐 Access your application at: https://sampark-itam.local"
 	@echo "🦌 Traefik dashboard: http://localhost:8080"
 
 
@@ -323,7 +323,7 @@ migration:
 reset-db:
 	@echo "🔄 Resetting database..."
 	docker-compose -f docker-compose.prod.yml down
-	docker volume rm industrace_industrace_postgres_data || true
+	docker volume rm sampark-itam_sampark_itam_postgres_data || true
 	docker-compose -f docker-compose.prod.yml up -d db
 	sleep 10
 	docker-compose -f docker-compose.prod.yml up -d backend
@@ -357,15 +357,15 @@ config:
 	@echo "============================="
 	@echo ""
 	@echo "🚀 Production Local (make prod):"
-	@echo "  - CORS: https://localhost, https://127.0.0.1, https://industrace.local"
+	@echo "  - CORS: https://localhost, https://127.0.0.1, https://sampark-itam.local"
 	@echo "  - API URL: https://localhost/api (via Nginx)"
 	@echo "  - Cookies: Secure, SameSite=strict"
 	@echo "  - Proxy: Nginx + Self-signed certificates"
-	@echo "  - Access: https://localhost or https://industrace.local"
+	@echo "  - Access: https://localhost or https://sampark-itam.local"
 	@echo ""
 	@echo "☁️  Production Cloud (make prod-cloud):"
-	@echo "  - CORS: https://industrace.local, https://www.industrace.local"
-	@echo "  - API URL: https://industrace.local/api (via Traefik)"
+	@echo "  - CORS: https://sampark-itam.local, https://www.sampark-itam.local"
+	@echo "  - API URL: https://sampark-itam.local/api (via Traefik)"
 	@echo "  - Cookies: Secure, SameSite=strict"
 	@echo "  - Proxy: Traefik + Let's Encrypt"
 	@echo "  - Dashboard: http://localhost:8080"
@@ -454,7 +454,7 @@ custom-certs-start:
 	@echo "🔒 Running security checks..."
 	@./scripts/check-secrets.sh || (echo ""; echo "❌ Security check failed. Please fix the issues above before starting production."; exit 1)
 	@echo ""
-	@echo "🚀 Starting Industrace with custom certificates..."
+	@echo "🚀 Starting Sampark ITAM with custom certificates..."
 	@if [ ! -f "custom-certs.env" ]; then \
 		echo "❌ custom-certs.env not found!"; \
 		echo "📋 Please run 'make custom-certs-setup' first"; \
@@ -557,13 +557,13 @@ update-roles:
 
 # Backup system
 backup:
-	@echo "💾 Creating Industrace backup..."
+	@echo "💾 Creating Sampark ITAM backup..."
 	@python3 scripts/backup.py --backup-dir backups
 	@echo "✅ Backup completed!"
 
 # Backup with logs
 backup-full:
-	@echo "💾 Creating full Industrace backup (including logs)..."
+	@echo "💾 Creating full Sampark ITAM backup (including logs)..."
 	@python3 scripts/backup.py --backup-dir backups --include-logs
 	@echo "✅ Full backup completed!"
 
@@ -575,10 +575,10 @@ backup-list:
 # Restore from backup
 restore:
 	@echo "⚠️  Restore will stop services and restore from backup"
-	@echo "Usage: make restore BACKUP_FILE=backups/industrace_backup_YYYYMMDD_HHMMSS.tar.gz"
+	@echo "Usage: make restore BACKUP_FILE=backups/sampark_itam_backup_YYYYMMDD_HHMMSS.tar.gz"
 	@if [ -z "$(BACKUP_FILE)" ]; then \
 		echo "❌ Please specify BACKUP_FILE"; \
-		echo "Example: make restore BACKUP_FILE=backups/industrace_backup_20240101_120000.tar.gz"; \
+		echo "Example: make restore BACKUP_FILE=backups/sampark_itam_backup_20240101_120000.tar.gz"; \
 		echo ""; \
 		echo "Available backups:"; \
 		python3 scripts/backup.py --list; \
@@ -587,4 +587,4 @@ restore:
 	@echo "🔄 Restoring from $(BACKUP_FILE)..."
 	@python3 scripts/restore.py "$(BACKUP_FILE)"
 	@echo "✅ Restore completed!"
-	@echo "🚀 You can now start Industrace with: make prod"
+	@echo "🚀 You can now start Sampark ITAM with: make prod"

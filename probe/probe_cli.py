@@ -120,11 +120,11 @@ def main():
     """Probe CLI entrypoint."""
     from network_probe_client import NetworkProbe  # local import avoids circulars
 
-    parser = argparse.ArgumentParser(description="Network Probe Client for IndustracePRO")
+    parser = argparse.ArgumentParser(description="Network Probe Client for Sampark ITAM")
     parser.add_argument("-c", "--config", default="probe.conf", help="Configuration file")
     parser.add_argument("--create-config", action="store_true", help="Create default configuration file")
     parser.add_argument("--interface", help="Network interface to monitor")
-    parser.add_argument("--server", help="IndustracePRO server URL")
+    parser.add_argument("--server", help="Sampark ITAM server URL")
     parser.add_argument("--api-key", help="API key for authentication")
     parser.add_argument("--probe-id", help="Unique probe ID")
     args = parser.parse_args()

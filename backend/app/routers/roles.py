@@ -149,8 +149,9 @@ def delete_role(
     try:
         crud_roles.delete_role(db, role)
     except ValueError as e:
+        # the reason (still assigned to users, has child roles) goes to the screen
         raise ErrorCodeException(
-            status_code=400, error_code=ErrorCode.ROLE_DELETE_CONSTRAINT
+            status_code=400, error_code=ErrorCode.ROLE_DELETE_CONSTRAINT, detail=str(e)
         )
     
     return

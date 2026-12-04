@@ -3,7 +3,7 @@
 # Required: UUID format expected by backend API contract
 probe_id = 11111111-1111-1111-1111-111111111111
 api_key = your_api_key_here
-server_url = https://your-industrace-server.com
+server_url = https://your-sampark-itam-server.com
 
 [network]
 # Configurazione interfaccia di rete

@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-This guide provides solutions for common issues encountered when using Industrace.
+This guide provides solutions for common issues encountered when using Sampark ITAM.
 
 ## Quick Commands Reference
 
@@ -53,11 +53,11 @@ make status
 
 # Check system health
 curl https://localhost/api/health  # Production Local
-curl https://industrace.local/api/health  # Production Cloud
+curl https://sampark-itam.local/api/health  # Production Cloud
 
 # Check setup status
 curl https://localhost/api/setup/status  # Production Local
-curl https://industrace.local/api/setup/status  # Production Cloud
+curl https://sampark-itam.local/api/setup/status  # Production Cloud
 ```
 
 ### Log Analysis
@@ -113,7 +113,7 @@ sudo systemctl stop postgresql
 
 **Solution**:
 ```bash
-# Fix bind-mounted directories (run from the Industrace repo root)
+# Fix bind-mounted directories (run from the Sampark ITAM repo root)
 sudo chown -R 1000:1000 uploads/ logs/
 sudo chmod -R 755 uploads/ logs/
 
@@ -155,8 +155,8 @@ docker-compose restart db
 make restart
 ```
 
-#### Password authentication failed for user "industrace_user"
-**Symptoms**: `FATAL: password authentication failed for user "industrace_user"` (SQLAlchemy/psycopg2)
+#### Password authentication failed for user "sampark_itam_user"
+**Symptoms**: `FATAL: password authentication failed for user "sampark_itam_user"` (SQLAlchemy/psycopg2)
 
 **Cause**: PostgreSQL sets the user password only when the data directory is created (first run). If you later change `DB_PASSWORD` in `.env` or `.env.prod`, the backend uses the new value but the database still has the old one. This often happened when `make prod` regenerated `.env.prod` on every run (fixed: existing `.env.prod` is now reused).
 
@@ -167,7 +167,7 @@ make restart
    ```bash
    set -a && . ./.env.prod && set +a
    docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db \
-     psql -U industrace_user -d industrace -c "ALTER USER industrace_user WITH PASSWORD '${DB_PASSWORD}';"
+     psql -U sampark_itam_user -d sampark_itam -c "ALTER USER sampark_itam_user WITH PASSWORD '${DB_PASSWORD}';"
    docker compose -f docker-compose.prod.yml --env-file .env.prod restart backend
    ```
 
@@ -183,12 +183,12 @@ make restart
    # Stop services
    docker-compose down
    # Remove the Postgres data volume so the DB is re-created with the password from .env
-   docker volume rm industrace_industrace_postgres_data
+   docker volume rm sampark-itam_sampark_itam_postgres_data
    # Start again (ensure .env has the desired DB_PASSWORD)
    docker-compose up -d
    make migrate
    ```
-   The volume name is usually `industrace_industrace_postgres_data` (project name + volume name). To list volumes: `docker volume ls | grep postgres`. For other compose files use the same steps with that file and the corresponding volume name.
+   The volume name is usually `sampark-itam_sampark_itam_postgres_data` (project name + volume name). To list volumes: `docker volume ls | grep postgres`. For other compose files use the same steps with that file and the corresponding volume name.
 
 #### Database Migration Issues
 **Symptoms**: `Migration failed` or `Database schema error`
@@ -244,7 +244,7 @@ providerName=docker
    docker-compose -f docker-compose.yml --env-file .env.prod-cloud up -d traefik
    ```
 3. Confirm the provider error is gone (`make logs` / Traefik logs) and that routers appear at http://localhost:8080/api/http/routers.
-4. Access the app (IP or https://industrace.local). Optional: `./scripts/diagnose-prod-cloud.sh`.
+4. Access the app (IP or https://sampark-itam.local). Optional: `./scripts/diagnose-prod-cloud.sh`.
 
 Alternatively, temporarily downgrade the host Docker Engine to 28.x.
 
@@ -337,11 +337,11 @@ docker-compose -f docker-compose.custom-certs.yml restart nginx
 make custom-certs-start
 
 # Verify the fix works
-curl -k -I https://industrace.local/assets
+curl -k -I https://sampark-itam.local/assets
 # Should return: Content-Type: text/html (not application/json)
 
 # Test API calls still work
-curl -k -H "Accept: application/json" -I https://industrace.local/assets
+curl -k -H "Accept: application/json" -I https://sampark-itam.local/assets
 # Should return: Content-Type: application/json
 ```
 
@@ -431,7 +431,7 @@ make restart
 ls -la test-certs/
 
 # Check certificate validity
-openssl x509 -in test-certs/industrace.local.crt -text -noout
+openssl x509 -in test-certs/sampark-itam.local.crt -text -noout
 
 # Regenerate certificates
 make custom-certs-setup
@@ -476,7 +476,7 @@ docker-compose down -v
 make prod
 
 # Or restore from backup
-python scripts/restore.py backups/industrace-backup-*.tar.gz
+python scripts/restore.py backups/sampark-itam-backup-*.tar.gz
 ```
 
 ### Configuration Recovery
@@ -590,7 +590,7 @@ See **[probe/NETWORK_PROBE.md](../probe/NETWORK_PROBE.md)** for deploy, configur
 
 ## Conclusion
 
-This troubleshooting guide covers the most common issues encountered when using Industrace. If you encounter an issue not covered here, please:
+This troubleshooting guide covers the most common issues encountered when using Sampark ITAM. If you encounter an issue not covered here, please:
 
 1. Check the logs: `make logs`
 2. Check the configuration: `make config`
@@ -601,4 +601,4 @@ This troubleshooting guide covers the most common issues encountered when using 
 For additional support, please contact:
 - **Email**: industrace@besafe.it
 - **Website**: https://besafe.it/industrace
-- **GitHub**: https://github.com/industrace/industrace
+- **GitHub**: https://github.com/Sampark-Projects/sampark-itam

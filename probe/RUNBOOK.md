@@ -1,6 +1,6 @@
 # Network Probe — Operational Runbook
 
-Operational procedures for **Industrace Network Probes** in pilot deployments. For architecture, API reference, and configuration see [NETWORK_PROBE.md](NETWORK_PROBE.md).
+Operational procedures for **Sampark ITAM Network Probes** in pilot deployments. For architecture, API reference, and configuration see [NETWORK_PROBE.md](NETWORK_PROBE.md).
 
 **Audience:** platform operators, OT/IT admins running a pilot.
 
@@ -60,7 +60,7 @@ flowchart TD
 
 ### 3.1 Probe shows `inactive`
 
-1. Confirm container/process: `docker ps` or `systemctl status industrace-probe`
+1. Confirm container/process: `docker ps` or `systemctl status sampark-itam-probe`
 2. Inspect logs: `docker logs network-probe` or `tail -f network_probe.log`
 3. Validate `probe.conf`: `server_url`, `probe_id` (UUID), `api_key`
 4. Test connectivity: `curl -v $SERVER/api/health`
@@ -107,7 +107,7 @@ flowchart TD
 |-----------|----------|
 | Probe client (native) | `./network_probe.log` (10 MB × 5 rotations) |
 | Probe client (Docker) | `docker logs <container>`; mount `/logs` if configured |
-| Industrace backend | Container stdout / configured log path |
+| Sampark ITAM backend | Container stdout / configured log path |
 | Auth failures | Backend logs (API keys redacted via `log_sanitizer`) |
 
 Useful log patterns:
@@ -177,7 +177,7 @@ Before handing to pilot users:
 - [NETWORK_PROBE.md](NETWORK_PROBE.md) — full guide
 - [SYSTEMD_NATIVE_SETUP.md](SYSTEMD_NATIVE_SETUP.md) — native systemd deployment
 - [PILOT_DEPLOYMENT_CHECKLIST.md](../docs/PILOT_DEPLOYMENT_CHECKLIST.md) — server pilot checklist
-- [troubleshooting.md](../docs/troubleshooting.md) — general Industrace server issues
+- [troubleshooting.md](../docs/troubleshooting.md) — general Sampark ITAM server issues
 - [CONFIGURATION.md](../docs/CONFIGURATION.md) — `PROBE_*` environment variables
 
 ---

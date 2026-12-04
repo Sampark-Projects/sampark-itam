@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Network probe runtime orchestrator for Industrace.
+Network probe runtime orchestrator for Sampark ITAM.
 
 This module intentionally keeps orchestration/lifecycle logic while heavy
 concerns are delegated to dedicated modules:

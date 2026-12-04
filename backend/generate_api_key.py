@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 """
-Script to generate API keys for external APIs of Industrace
+Script to generate API keys for external APIs of Sampark ITAM
 
 Usage:
   python generate_api_key.py create <name> <email> [scopes] [rate_limit] [expires_days]

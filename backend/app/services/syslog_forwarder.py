@@ -26,12 +26,12 @@ def _syslog_priority(facility: int, severity: int) -> int:
 def _format_bsd_message(facility: int, tag: str, message: str) -> bytes:
     """
     Formato BSD syslog: <PRI>timestamp hostname tag: message
-    Es: <134>Feb 12 10:00:00 industrace audit: {"action":"create",...}
+    Es: <134>Feb 12 10:00:00 sampark-itam audit: {"action":"create",...}
     """
     pri = _syslog_priority(facility, SEVERITY_INFO)
     # Timestamp in formato BSD: Mmm dd HH:MM:SS
     ts = datetime.now(timezone.utc).strftime("%b %d %H:%M:%S")
-    hostname = "industrace"
+    hostname = "sampark-itam"
     # Il messaggio viene troncato/sanitizzato per evitare newline nel frame
     msg_line = message.replace("\n", " ").strip()
     if len(msg_line) > 8192:
@@ -112,7 +112,7 @@ def forward_audit_entry_to_syslog(db: Session, audit_entry: AuditLog) -> None:
         if not config:
             return
         message = _audit_entry_to_message(audit_entry)
-        data = _format_bsd_message(config.facility, "industrace-audit", message)
+        data = _format_bsd_message(config.facility, "sampark-itam-audit", message)
         if config.protocol == "tcp":
             _send_tcp(config.host, config.port, data)
         else:

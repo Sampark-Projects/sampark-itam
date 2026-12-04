@@ -1,8 +1,8 @@
 # API reference
 
-REST API for Industrace 2.x: authenticated application API and optional external integration API.
+REST API for Sampark ITAM 2.x: authenticated application API and optional external integration API.
 
-Industrace provides a REST API built with FastAPI and OpenAPI. **OpenAPI at `/docs` is the source of truth** for request/response schemas; this page is an overview.
+Sampark ITAM provides a REST API built with FastAPI and OpenAPI. **OpenAPI at `/docs` is the source of truth** for request/response schemas; this page is an overview.
 
 ## API Overview
 
@@ -13,9 +13,9 @@ Industrace provides a REST API built with FastAPI and OpenAPI. **OpenAPI at `/do
 - **OpenAPI JSON**: `http://localhost:8000/openapi.json`
 
 ### Production Environment
-- **Base URL**: `https://industrace.local/api`
+- **Base URL**: `https://sampark-itam.local/api`
 - **OpenAPI / ReDoc**: off by default (`EXTERNAL_API_DOCS_ENABLED=false` in production). Enable explicitly if you need `/api/docs`.
-- **OpenAPI JSON**: `https://industrace.local/api/openapi.json` (same flag)
+- **OpenAPI JSON**: `https://sampark-itam.local/api/openapi.json` (same flag)
 
 ### Custom Certificates Environment
 - **Base URL**: `https://yourdomain.com/api`
@@ -352,9 +352,9 @@ assets = session.get('http://localhost:8000/assets').json()
 
 ### Python Client Example
 ```python
-from industrace_client import IndustraceClient
+from sampark_itam_client import SamparkItamClient
 
-client = IndustraceClient('http://localhost:8000')
+client = SamparkItamClient('http://localhost:8000')
 client.login('admin@example.com', 'password123')
 
 assets = client.get_assets(limit=10)
@@ -382,7 +382,7 @@ For API support:
 
 The external API is **optional**. Set `EXTERNAL_API_ENABLED=true` to mount `/external/v1/*`. In production, `/docs` is off unless `EXTERNAL_API_DOCS_ENABLED=true`. See [CONFIGURATION.md](CONFIGURATION.md).
 
-Industrace provides a tenant-scoped HTTP API for third-party integrations, authenticated with API keys (not the user cookie).
+Sampark ITAM provides a tenant-scoped HTTP API for third-party integrations, authenticated with API keys (not the user cookie).
 
 ## Security Features
 
@@ -407,7 +407,7 @@ Industrace provides a tenant-scoped HTTP API for third-party integrations, authe
 - API Key usage monitoring
 
 ### Multi-Deployment Support
-- **Production**: https://industrace.local/api
+- **Production**: https://sampark-itam.local/api
 - **Custom Certificates**: https://yourdomain.com/api
 
 ## Configuration
@@ -450,7 +450,7 @@ Always include the `X-API-Key` header in requests:
 
 ```bash
 curl -H "X-API-Key: ind_abc123..." \
-     https://industrace.local/api/external/v1/assets
+     https://sampark-itam.local/api/external/v1/assets
 ```
 
 ### Available Endpoints

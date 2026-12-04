@@ -15,7 +15,7 @@ services:
       - backend
       - frontend
     networks:
-      - industrace-network
+      - sampark-itam-network
     restart: unless-stopped
 
   db:
@@ -24,18 +24,18 @@ services:
     profiles: ["local-db"]
     image: postgres:15
     environment:
-      POSTGRES_USER: industrace_user
+      POSTGRES_USER: sampark_itam_user
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: industrace
+      POSTGRES_DB: sampark_itam
     volumes:
-      - industrace_postgres_data:/var/lib/postgresql/data
+      - sampark_itam_postgres_data:/var/lib/postgresql/data
     networks:
-      - industrace-network
+      - sampark-itam-network
     expose:
       - "5432"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U industrace_user -d industrace"]
+      test: ["CMD-SHELL", "pg_isready -U sampark_itam_user -d sampark_itam"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -67,7 +67,7 @@ services:
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}
       - SETUP_TOKEN=${SETUP_TOKEN}
     networks:
-      - industrace-network
+      - sampark-itam-network
     restart: unless-stopped
     healthcheck:
       test:
@@ -96,12 +96,12 @@ services:
     depends_on:
       - backend
     networks:
-      - industrace-network
+      - sampark-itam-network
     restart: unless-stopped
 
 volumes:
-  industrace_postgres_data:
+  sampark_itam_postgres_data:
 
 networks:
-  industrace-network:
+  sampark-itam-network:
     driver: bridge

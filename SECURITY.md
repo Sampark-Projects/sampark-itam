@@ -17,7 +17,7 @@ For production deployments, see [Pilot Deployment Checklist](docs/PILOT_DEPLOYME
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability in Industrace, please report it to us as described below.
+We take security vulnerabilities seriously. If you discover a security vulnerability in Sampark ITAM, please report it to us as described below.
 
 ### How to Report
 
@@ -169,7 +169,7 @@ Security advisories are published on:
 
 - **Security Email**: industrace@besafe.it
 - **Documentation**: [Project Documentation](docs/)
-- **Issues**: [GitHub Issues](https://github.com/Industrace/industrace/issues)
+- **Issues**: [GitHub Issues](https://github.com/Sampark-Projects/sampark-itam/issues)
 
 ## Acknowledgments
 

@@ -1,6 +1,6 @@
 # Applications module: plan and status
 
-Source: "Application Fields" and "How to configure Application in Industrace and Create connection (topology)".
+Source: "Application Fields" and "How to configure Application in Sampark ITAM and Create connection (topology)".
 Branch: `feature/applications` (from `feature/ot-lifecycle`). Database: schema `assets_applications`, a full copy of `assets_lifecycle`.
 
 ## Approach

@@ -42,9 +42,9 @@ code_ip=$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/ || true)
 echo "https://127.0.0.1/ -> HTTP $code_ip"
 
 echo ""
-echo "=== Probe with Host: industrace.local ==="
-code_host=$(curl -sk -o /dev/null -w '%{http_code}' -H 'Host: industrace.local' https://127.0.0.1/ || true)
-echo "Host industrace.local -> HTTP $code_host"
+echo "=== Probe with Host: sampark-itam.local ==="
+code_host=$(curl -sk -o /dev/null -w '%{http_code}' -H 'Host: sampark-itam.local' https://127.0.0.1/ || true)
+echo "Host sampark-itam.local -> HTTP $code_host"
 
 echo ""
 echo "=== Frontend container direct (bypass Traefik) ==="

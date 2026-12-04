@@ -1,8 +1,8 @@
 # Installation and deployment
 
-Complete guide to installing Industrace 2.x. For a 5-minute path, see [QUICK_START.md](QUICK_START.md).
+Complete guide to installing Sampark ITAM 2.x. For a 5-minute path, see [QUICK_START.md](QUICK_START.md).
 
-If you are on **Industrace 1.x**, read [MIGRATION.md](MIGRATION.md) first — v2 is a new installation, not an in-place upgrade.
+If you are on **Sampark ITAM 1.x**, read [MIGRATION.md](MIGRATION.md) first — v2 is a new installation, not an in-place upgrade.
 
 ---
 
@@ -21,8 +21,8 @@ If you are on **Industrace 1.x**, read [MIGRATION.md](MIGRATION.md) first — v2
 ## Quick install (Docker + Make)
 
 ```bash
-git clone https://github.com/industrace/industrace.git
-cd industrace
+git clone https://github.com/Sampark-Projects/sampark-itam.git
+cd sampark-itam
 ```
 
 ### Production local (first-time, self-signed HTTPS)
@@ -49,7 +49,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 make prod-cloud
 ```
 
-- Application: https://industrace.local (configure DNS)  
+- Application: https://sampark-itam.local (configure DNS)  
 - Traefik dashboard: http://localhost:8080
 
 ### Development
@@ -141,7 +141,7 @@ docker compose -f docker-compose.dev.yml up -d
 cd backend
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-export DATABASE_URL="postgresql+psycopg://user:pass@localhost/industrace"
+export DATABASE_URL="postgresql+psycopg://user:pass@localhost/sampark_itam"
 alembic upgrade head
 uvicorn app.main:app --reload
 ```

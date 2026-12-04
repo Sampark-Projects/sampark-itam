@@ -69,7 +69,7 @@ def setup_logging():
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": log_level,
                 "formatter": "detailed",
-                "filename": f"{log_dir}/industrace.log",
+                "filename": f"{log_dir}/sampark-itam.log",
                 "maxBytes": 10485760,  # 10MB
                 "backupCount": 5,
             },

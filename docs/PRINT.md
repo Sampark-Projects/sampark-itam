@@ -1,6 +1,6 @@
 # Print System
 
-Industrace generates PDF documents **server-side with ReportLab**. There is no browser/Vue print layout path.
+Sampark ITAM generates PDF documents **server-side with ReportLab**. There is no browser/Vue print layout path.
 
 ## What you can print
 

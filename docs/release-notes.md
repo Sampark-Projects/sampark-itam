@@ -15,7 +15,7 @@
 
 ### Overview
 
-Industrace v2.3.3 is a hardening patch on top of the Print System work in 2.3.2: tenant binding on asset type/status create, English as the UI default language, and `libpcap-dev` in the probe image.
+Sampark ITAM v2.3.3 is a hardening patch on top of the Print System work in 2.3.2: tenant binding on asset type/status create, English as the UI default language, and `libpcap-dev` in the probe image.
 
 There is **no published `v2.3.2` tag**. Operators on **2.3.1** should treat this release as 2.3.1 → 2.3.3 and apply the 2.3.2 print migration as well.
 
@@ -52,7 +52,7 @@ See [CHANGELOG.md](../CHANGELOG.md) for the full list.
 
 ### Overview
 
-Industrace v2.3.2 hardens the Print System: PDFs are generated server-side with ReportLab only, template keys are unique per tenant, and kit downloads are tenant-scoped. This version was merged to `main` but **not tagged**; it ships together with [v2.3.3](#version-233).
+Sampark ITAM v2.3.2 hardens the Print System: PDFs are generated server-side with ReportLab only, template keys are unique per tenant, and kit downloads are tenant-scoped. This version was merged to `main` but **not tagged**; it ships together with [v2.3.3](#version-233).
 
 ### Key Features
 
@@ -81,7 +81,7 @@ Prefer upgrading directly to **2.3.3** (see above). If you apply this changeset 
 
 ### Overview
 
-Industrace v2.3.1 focuses on operational hardening and probe data hygiene: bulk cleanup for discovered devices and a least-privilege deployment path for Network Probes.
+Sampark ITAM v2.3.1 focuses on operational hardening and probe data hygiene: bulk cleanup for discovered devices and a least-privilege deployment path for Network Probes.
 
 ### Key Features
 
@@ -91,7 +91,7 @@ Industrace v2.3.1 focuses on operational hardening and probe data hygiene: bulk 
 
 #### Network Probe Operations
 - Native deployment guide: [probe/SYSTEMD_NATIVE_SETUP.md](../probe/SYSTEMD_NATIVE_SETUP.md)
-- Example unit file: [probe/industrace-network-probe.service.example](../probe/industrace-network-probe.service.example)
+- Example unit file: [probe/sampark-itam-network-probe.service.example](../probe/sampark-itam-network-probe.service.example)
 - Docker examples updated to use `cap_add` (`NET_RAW`, `NET_ADMIN`) with `--privileged` as troubleshooting fallback only
 
 ### Upgrade notes (2.3.0 -> 2.3.1)
@@ -108,7 +108,7 @@ Industrace v2.3.1 focuses on operational hardening and probe data hygiene: bulk 
 
 ### Overview
 
-Industrace v2.3.0 delivers **MFA/TOTP** for local password users — a key requirement for controlled pilots with strict authentication policies. Also includes a Network Probe deletion fix.
+Sampark ITAM v2.3.0 delivers **MFA/TOTP** for local password users — a key requirement for controlled pilots with strict authentication policies. Also includes a Network Probe deletion fix.
 
 ### Key Features
 
@@ -139,7 +139,7 @@ See [CHANGELOG.md](../CHANGELOG.md) and [ADMINISTRATION.md](ADMINISTRATION.md) f
 
 ### Overview
 
-Industrace v2.2.0 focuses on **pilot stability**: completing v2 UI/backend gaps, operational observability, and Network Probes hardening. Recommended upgrade from v2.1.1 for teams running controlled pilots.
+Sampark ITAM v2.2.0 focuses on **pilot stability**: completing v2 UI/backend gaps, operational observability, and Network Probes hardening. Recommended upgrade from v2.1.1 for teams running controlled pilots.
 
 ### Key Features
 
@@ -177,7 +177,7 @@ See [CHANGELOG.md](../CHANGELOG.md) for full details.
 
 ### Overview
 
-Industrace v2.1.0 adds **Network Probes** (distributed network discovery), **external syslog forwarding**, **IEC 62443 RE-level assessments** with audit export, and **optional IEC 62443 per tenant** (Setup). It fixes IEC 62443 legacy API usage in the UI, aligns the compliance dashboard with the SL-A engine, and hardens SSO (no JWT in URL query string).
+Sampark ITAM v2.1.0 adds **Network Probes** (distributed network discovery), **external syslog forwarding**, **IEC 62443 RE-level assessments** with audit export, and **optional IEC 62443 per tenant** (Setup). It fixes IEC 62443 legacy API usage in the UI, aligns the compliance dashboard with the SL-A engine, and hardens SSO (no JWT in URL query string).
 
 ### Key Features
 
@@ -224,7 +224,7 @@ Full policy and manual data recovery: **[MIGRATION.md](MIGRATION.md)**.
 
 ### Overview
 
-Industrace v2.0.0 is a major release introducing ISA/IEC 62443 compliance, Security Zones, Vulnerability Intelligence, Asset Dependencies and Review, a full Notification system, Single Sign-On (Azure AD), and extended RBAC with a stronger password policy. The Asset Detail page has been redesigned with a new layout and additional tabs.
+Sampark ITAM v2.0.0 is a major release introducing ISA/IEC 62443 compliance, Security Zones, Vulnerability Intelligence, Asset Dependencies and Review, a full Notification system, Single Sign-On (Azure AD), and extended RBAC with a stronger password policy. The Asset Detail page has been redesigned with a new layout and additional tabs.
 
 **From v1.x:** treat v2 as a **new installation** and recover exportable data manually — see [MIGRATION.md](MIGRATION.md), not in-place Alembic-only upgrade as the primary path.
 
@@ -297,7 +297,7 @@ Consolidated user guides (2026): [README.md](README.md) — [INSTALLATION.md](IN
 
 ### Overview
 
-Industrace v1.0.0 represents the first stable release of the Configuration Management Database for Industrial Control Systems. This release provides a comprehensive solution for managing industrial assets, network analysis, and risk assessment.
+Sampark ITAM v1.0.0 represents the first stable release of the Configuration Management Database for Industrial Control Systems. This release provides a comprehensive solution for managing industrial assets, network analysis, and risk assessment.
 
 ### Key Features
 
@@ -416,7 +416,7 @@ Industrace v1.0.0 represents the first stable release of the Configuration Manag
 ```bash
 # Clone repository
 git clone <repository-url>
-cd industrace
+cd sampark-itam
 
 # Start application
 make prod
@@ -562,7 +562,7 @@ Thanks to all contributors and the open-source community for making this release
 
 ---
 
-**Industrace** - Configuration Management Database for Industrial Control Systems  
+**Sampark ITAM** - Configuration Management Database for Industrial Control Systems  
 **Author**: Maurizio Bertaboni
 **Website**: https://besafe.it/industrace  
 **Contact**: industrace@besafe.it 

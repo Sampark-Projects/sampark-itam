@@ -96,13 +96,13 @@ python -m pytest tests/ -q
 Docker packaging smoke check (`Dockerfile.probe` includes `libpcap-dev` so Scapy can capture):
 
 ```bash
-docker build -f Dockerfile.probe -t industrace-probe .
-docker run --rm industrace-probe python -c "import network_probe_client; print('ok')"
+docker build -f Dockerfile.probe -t sampark-itam-probe .
+docker run --rm sampark-itam-probe python -c "import network_probe_client; print('ok')"
 ```
 
 # Network Probe
 
-Distributed passive network discovery for **Industrace 2.1+**. Probes observe industrial traffic on a network segment and report metadata (devices, protocols, connections) to the Industrace backend — without storing full packet payloads.
+Distributed passive network discovery for **Sampark ITAM 2.1+**. Probes observe industrial traffic on a network segment and report metadata (devices, protocols, connections) to the Sampark ITAM backend — without storing full packet payloads.
 
 **v2.3.3:** the Docker image (`Dockerfile.probe`) installs `libpcap-dev` so Scapy can capture packets. Native installs should include the same package — see [SYSTEMD_NATIVE_SETUP.md](SYSTEMD_NATIVE_SETUP.md).
 
@@ -113,15 +113,15 @@ Distributed passive network discovery for **Industrace 2.1+**. Probes observe in
 
 ## Quick start
 
-1. In Industrace UI: **Network Probes** → create probe → copy **API key** (shown once).
+1. In Sampark ITAM UI: **Network Probes** → create probe → copy **API key** (shown once).
 2. Copy `probe.conf.example` → `probe.conf` and set `server_url`, `probe_id`, `api_key`.
 3. Run:
 
 ```bash
-docker build -f Dockerfile.probe -t industrace-probe .
+docker build -f Dockerfile.probe -t sampark-itam-probe .
 docker run -d --name network-probe --network host \
   --cap-add NET_RAW --cap-add NET_ADMIN \
-  -v $(pwd)/probe.conf:/app/probe.conf:ro industrace-probe
+  -v $(pwd)/probe.conf:/app/probe.conf:ro sampark-itam-probe
 ```
 
 If capture fails in your environment, temporarily test with `--privileged` and then tighten back to `--cap-add` once validated.
@@ -138,13 +138,13 @@ If capture fails in your environment, temporarily test with `--privileged` and t
 | `Dockerfile.probe` | Container image (`python:3.11-slim`, `libpcap-dev`, non-root `probe` user) |
 | `docker-compose.probes.yml` | Multi-probe compose example |
 | `SYSTEMD_NATIVE_SETUP.md` | Native systemd deployment quickstart |
-| `industrace-network-probe.service.example` | Example systemd unit |
+| `sampark-itam-network-probe.service.example` | Example systemd unit |
 | `tests/` | Client unit tests |
 | `RUNBOOK.md` | Operational runbook (pilot) |
 | `README.md` | Module map (this file) |
 | `NETWORK_PROBE.md` | Full operations guide |
 
-## Related Industrace docs
+## Related Sampark ITAM docs
 
 - [INSTALLATION.md](../docs/INSTALLATION.md) — server install
 - [CONFIGURATION.md](../docs/CONFIGURATION.md) — server env vars

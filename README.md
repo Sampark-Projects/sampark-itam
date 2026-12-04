@@ -33,7 +33,7 @@ Sampark is **free to use** under AGPL-3.0. There is no paywall; community valida
 | **2.3.x** | Current — active development, MFA + pilot stability | Teams running controlled pilots on the 2.x line |
 | **2.2.x** | Maintained — security fixes as needed | Teams on v2.2.0 |
 | **2.1.x** | Maintained — security fixes as needed | Teams already deployed on 2.1.1 |
-| **1.x** | **Frozen** — no new features (latest: [v1.1.0](https://github.com/Industrace/industrace/releases/tag/v1.1.0)) | Teams that prefer a smaller, stable base |
+| **1.x** | **Frozen** — no new features (latest: [v1.1.0](https://github.com/Sampark-Projects/sampark-itam/releases/tag/v1.1.0)) | Teams that prefer a smaller, stable base |
 
 Moving from 1.x to 2.x is a **new installation**, not an in-place upgrade. See [MIGRATION.md](docs/MIGRATION.md).
 
