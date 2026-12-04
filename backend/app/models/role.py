@@ -34,10 +34,11 @@ class Role(Base):
     users = relationship("User", back_populates="role")
     
     # Relationship for child roles (inheritance)
-    child_roles = relationship("Role", 
-                              backref="parent_role",
-                              remote_side=[id],
-                              cascade="all")
+    # parent_role is the one role above (many to one), child_roles the roles below it (one to many).
+    # Both used to hang on a single relationship, which made parent_role a list: any role that had a child
+    # failed with "'InstrumentedList' object has no attribute 'get_effective_permissions'" and every page of its users answered 500.
+    parent_role = relationship("Role", remote_side=[id], back_populates="child_roles")
+    child_roles = relationship("Role", back_populates="parent_role")
     
     def get_effective_permissions(self):
         """

@@ -45,3 +45,19 @@ def test_the_roles_api_stores_zero_dcim_for_other_roles_and_refuses_them_access(
     writer = w.user({"assets": 2}, "writer")
     writer.role.permissions = {"assets": 2, "dcim": 4}  # even a role stored with DCIM gets nothing
     assert not check_permission(writer, "dcim", 1) and check_permission(admin, "dcim", 1)
+
+
+def test_a_role_with_a_child_still_works_and_the_child_inherits_but_never_dcim(db):
+    """A child role used to make its parent crash (parent_role was a list), so every page of the parent's users answered 500."""
+    w = World(db)
+    parent = Role(id=uuid.uuid4(), tenant_id=w.tenant.id, name="admin", permissions={"dcim": 4, "assets": 4, "sites": 4})
+    db.add(parent)
+    db.flush()
+    child = Role(id=uuid.uuid4(), tenant_id=w.tenant.id, name="Tester", permissions={"assets": 1}, parent_role_id=parent.id)
+    db.add(child)
+    db.commit()
+    db.refresh(parent)
+    assert [r.name for r in parent.child_roles] == ["Tester"] and child.parent_role.id == parent.id
+    assert parent.get_effective_permissions() == {"dcim": 4, "assets": 4, "sites": 4}  # the parent works with a child
+    inherited = child.get_effective_permissions()
+    assert inherited["assets"] == 4 and inherited["sites"] == 4 and inherited["dcim"] == 0
