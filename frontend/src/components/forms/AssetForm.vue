@@ -1,6 +1,8 @@
 
 <template>
-  <div v-if="sites.length && manufacturers.length && assetTypes.length && assetStatusOptions.length">
+  <!-- Show the form once the lists are provided, even if one is empty (e.g. a tenant without manufacturers yet).
+       Waiting for them to be non-empty left the popup stuck on "Loading data..." forever. -->
+  <div v-if="Array.isArray(sites) && Array.isArray(manufacturers) && Array.isArray(assetTypes) && Array.isArray(assetStatusOptions)">
     <BaseForm 
       :is-submitting="isSubmitting"
       :is-valid="isValid"

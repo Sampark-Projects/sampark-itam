@@ -3,6 +3,11 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models import Role
+from app.services.rbac_permissions import (
+    ADMIN_DEFAULT_PERMISSIONS,
+    EDITOR_DEFAULT_PERMISSIONS,
+    VIEWER_DEFAULT_PERMISSIONS,
+)
 
 
 def init_tenant_roles(tenant_id: uuid.UUID, db: Session = None):
@@ -116,6 +121,17 @@ def init_tenant_roles(tenant_id: uuid.UUID, db: Session = None):
             },
         ]
         
+        # The lists above only cover the original sections. Fill in every section added since (reports, api_keys,
+        # lifecycle, maintenance, configurations, network_probes, applications, ipam, dcim, ...) from the system
+        # defaults, otherwise a new tenant's roles miss those permissions. Values written above are kept.
+        section_defaults = {
+            "admin": {**ADMIN_DEFAULT_PERMISSIONS, "applications": 4, "ipam": 4, "dcim": 4},
+            "editor": EDITOR_DEFAULT_PERMISSIONS,
+            "viewer": VIEWER_DEFAULT_PERMISSIONS,
+        }
+        for role_data in base_roles:
+            role_data["permissions"] = {**section_defaults[role_data["name"]], **role_data["permissions"]}
+
         created_roles = []
         for role_data in base_roles:
             # Check if role already exists for this tenant

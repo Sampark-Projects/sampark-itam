@@ -77,8 +77,12 @@ def _missing(definitions, existing_names):
     return result
 
 
-def setup_ot_lifecycle(tenant_id=None):
-    """Create the missing OT asset types and lifecycle statuses. Returns {tenant: (types, statuses)}."""
+def setup_ot_lifecycle(tenant_id=None, statuses_only=False):
+    """Create the missing OT asset types and lifecycle statuses. Returns {tenant: (types, statuses)}.
+
+    statuses_only=True skips the OT asset types (used when a tenant is created, so it only gets what the
+    lifecycle module needs and not a long list of unused types).
+    """
     db = SessionLocal()
     summary = {}
     try:
@@ -94,7 +98,7 @@ def setup_ot_lifecycle(tenant_id=None):
             type_names = {_norm(n) for (n,) in db.query(AssetType.name).filter(AssetType.tenant_id == tenant.id)}
             status_names = {_norm(n) for (n,) in db.query(AssetStatus.name).filter(AssetStatus.tenant_id == tenant.id)}
 
-            new_types = _missing(OT_ASSET_TYPES, type_names)
+            new_types = [] if statuses_only else _missing(OT_ASSET_TYPES, type_names)
             new_statuses = _missing(LIFECYCLE_STATUSES, status_names)
 
             for d in new_types:

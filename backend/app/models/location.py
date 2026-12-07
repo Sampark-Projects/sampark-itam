@@ -1,5 +1,5 @@
 # backend/models/location.py
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Table
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Table, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -27,12 +27,14 @@ location_contacts = Table(
 class Location(Base):
     __tablename__ = "locations"
 
+    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_locations_tenant_code"),)
+
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     tenant_id = Column(UUID(as_uuid=True), ForeignKey("tenants.id"), nullable=False)
     site_id = Column(UUID(as_uuid=True), ForeignKey("sites.id"), nullable=False)
     area_id = Column(UUID(as_uuid=True), ForeignKey("areas.id"), nullable=True)
     name = Column(String(255), nullable=False)
-    code = Column(String(50), nullable=True, unique=True)
+    code = Column(String(50), nullable=True)  # unique per tenant: see uq_locations_tenant_code (migration)
     description = Column(Text)
     notes = Column(Text)
     created_at = Column(DateTime, default=func.now())
