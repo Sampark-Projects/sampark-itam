@@ -9,6 +9,7 @@ from app.init_asset_types import setup_asset_types
 from app.init_asset_statuses import setup_asset_statuses
 from app.init_print_template import init_default_templates
 from app.init_manufacturers import seed_manufacturers
+from app.init_ot_lifecycle import setup_ot_lifecycle
 
 
 def create_tenant_with_admin(
@@ -51,6 +52,10 @@ def create_tenant_with_admin(
         print("🏷️ Initializing asset types, statuses, manufacturers and templates...")
         setup_asset_types(tenant.id)
         setup_asset_statuses(tenant.id)
+        # Lifecycle statuses (Planned, Commissioning, Under change, Retired, ...). The lifecycle workflows link their
+        # steps to these statuses by name the first time the module is opened, so they must exist before then.
+        # The OT asset types are not added here; they can be added later with: python -m app.init_ot_lifecycle <id>
+        setup_ot_lifecycle(tenant.id, statuses_only=True)
         seed_manufacturers(tenant.id)
         init_default_templates(tenant.id)
         print("✅ Asset types, statuses, manufacturers and templates initialized")

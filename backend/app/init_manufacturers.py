@@ -134,8 +134,9 @@ def seed_manufacturers(tenant_id=None):
         ]
 
         for m in manufacturers:
-            # Check if manufacturer exists globally (due to unique constraint on name)
-            existing = db.query(Manufacturer).filter_by(name=m["name"]).first()
+            # Names are unique per tenant (uq_manufacturers_tenant_name), so only look in this tenant.
+            # A global lookup left every tenant created after the first with no manufacturers.
+            existing = db.query(Manufacturer).filter_by(tenant_id=tenant_id, name=m["name"]).first()
             if not existing:
                 new_man = Manufacturer(
                     id=uuid.uuid4(),
