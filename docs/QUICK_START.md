@@ -207,8 +207,6 @@ make shell
 # Run database migrations
 make migrate
 
-# Reset database
-make reset-db
 
 # Show configuration information
 make config

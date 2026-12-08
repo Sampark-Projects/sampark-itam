@@ -1,28 +1,6 @@
 version: '3.8'
 
 services:
-  db:
-    # Local Docker Postgres is no longer used by default (the app uses the remote
-    # server from .env). Start it only with: docker compose --profile local-db up
-    profiles: ["local-db"]
-    image: postgres:15
-    environment:
-      POSTGRES_USER: sampark_itam_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-      POSTGRES_DB: sampark_itam
-    volumes:
-      - sampark_itam_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    networks:
-      - sampark-itam-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sampark_itam_user -d sampark_itam"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
   backend:
     build: ./backend
     # Shared remote database settings (DATABASE_URL, DB_SCHEMA) - same file on local and server.
@@ -79,9 +57,6 @@ services:
       - backend
     networks:
       - sampark-itam-network
-
-volumes:
-  sampark_itam_postgres_data:
 
 networks:
   sampark-itam-network:

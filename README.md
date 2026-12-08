@@ -262,7 +262,6 @@ make rebuild    # Rebuild containers
 make status     # Show service status
 make shell      # Open backend shell
 make migrate    # Run database migrations
-make reset-db   # Reset database
 make backup     # Backup database, uploads, config
 make backup-full # Full backup including logs
 make restore    # Restore from backup (see docs/MIGRATION.md)

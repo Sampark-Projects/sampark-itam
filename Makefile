@@ -1,7 +1,7 @@
 # Sampark ITAM Development Makefile
 # ===============================
 
-.PHONY: help clean clean-all demo prod prod-cloud logs logs-backend logs-frontend stop build rebuild rebuild-backend status shell migrate migration reset-db restart info config traefik create-tenant create-tenant-default custom-certs-setup custom-certs-start custom-certs-stop custom-certs-logs reset-admin-password list-tenants list-admins reset-security-requirements update-roles backup backup-full backup-list restore
+.PHONY: help clean clean-all demo prod prod-cloud logs logs-backend logs-frontend stop build rebuild rebuild-backend status shell migrate migration restart info config traefik create-tenant create-tenant-default custom-certs-setup custom-certs-start custom-certs-stop custom-certs-logs reset-admin-password list-tenants list-admins reset-security-requirements update-roles backup backup-full backup-list restore
 
 # Resolve compose file + env for the stack currently running (Traefik cloud vs Nginx prod).
 # Override with: SAMPARK_ITAM_STACK=cloud|prod make status
@@ -64,7 +64,6 @@ help:
 	@echo "  make shell     - Open backend shell"
 	@echo "  make migrate   - Run database migrations"
 	@echo "  make migration - Create new migration (requires message=)"
-	@echo "  make reset-db  - Reset database (drop and recreate)"
 	@echo "  make restart   - Quick restart"
 	@echo "  make info      - Show system information"
 	@echo "  make config    - Show configuration information"
@@ -111,8 +110,6 @@ clean:
 	@echo "🧹 Cleaning Sampark ITAM system..."
 	docker-compose -f docker-compose.prod.yml down -v
 	docker-compose down -v
-	@echo "🧹 Removing database volume (ensures fresh DB after make prod)..."
-	-docker volume rm sampark-itam_sampark_itam_postgres_data 2>/dev/null || true
 	docker system prune -f
 	@echo "🧹 Cleaning temporary files..."
 	@rm -f .env.prod .env.prod-cloud .env.custom
@@ -319,17 +316,6 @@ migration:
 	fi
 	docker-compose -f docker-compose.prod.yml exec backend alembic revision --autogenerate -m "$(message)"
 
-# Reset database (drop and recreate)
-reset-db:
-	@echo "🔄 Resetting database..."
-	docker-compose -f docker-compose.prod.yml down
-	docker volume rm sampark-itam_sampark_itam_postgres_data || true
-	docker-compose -f docker-compose.prod.yml up -d db
-	sleep 10
-	docker-compose -f docker-compose.prod.yml up -d backend
-	sleep 15
-	make migrate
-	make prod
 
 # Quick restart
 restart:

@@ -15,7 +15,6 @@ make prod-cloud # Start production environment (Traefik + Let's Encrypt)
 make demo      # Add demo data
 make shell     # Open backend shell
 make migrate   # Run database migrations
-make reset-db  # Reset database
 make config    # Show configuration information
 make traefik   # Show Traefik dashboard information
 ```
@@ -142,53 +141,23 @@ sudo systemctl restart docker
 
 **Solution**:
 ```bash
-# Check database container status
-docker-compose ps db
+# Check the backend logs for the connection error
+docker-compose logs backend
 
-# View database logs
-docker-compose logs db
+# Check DATABASE_URL and DB_SCHEMA=assets_lifecycle in .env.db, then restart
+docker-compose restart backend
 
-# Restart database
-docker-compose restart db
 
 # Or restart all services
 make restart
 ```
 
-#### Password authentication failed for user "sampark_itam_user"
-**Symptoms**: `FATAL: password authentication failed for user "sampark_itam_user"` (SQLAlchemy/psycopg2)
+#### Password authentication failed
+**Symptoms**: `FATAL: password authentication failed` (SQLAlchemy/psycopg2)
 
-**Cause**: PostgreSQL sets the user password only when the data directory is created (first run). If you later change `DB_PASSWORD` in `.env` or `.env.prod`, the backend uses the new value but the database still has the old one. This often happened when `make prod` regenerated `.env.prod` on every run (fixed: existing `.env.prod` is now reused).
+**Cause**: the application uses only the remote database `otiot_itam_db` (schema `assets_lifecycle`); there is no local database container. The user or password in `DATABASE_URL` is wrong.
 
-**Solution (choose one)**:
-
-1. **Align PostgreSQL with `.env.prod` (keeps data)**  
-   If using `make prod`, set `DB_PASSWORD` in `.env.prod` to match what the DB expects, or update the DB user password inside the container:
-   ```bash
-   set -a && . ./.env.prod && set +a
-   docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db \
-     psql -U sampark_itam_user -d sampark_itam -c "ALTER USER sampark_itam_user WITH PASSWORD '${DB_PASSWORD}';"
-   docker compose -f docker-compose.prod.yml --env-file .env.prod restart backend
-   ```
-
-2. **Use the same password as at first run**  
-   In the project root, create or edit `.env` and set `DB_PASSWORD` to the value that was used when the DB was first started (e.g. if you never set it, the default was `changeme`):
-   ```bash
-   DB_PASSWORD=changeme
-   ```
-   Then restart: `docker-compose restart backend` (or `make restart`).
-
-3. **Reinitialize the database with the current password** (all DB data will be lost):
-   ```bash
-   # Stop services
-   docker-compose down
-   # Remove the Postgres data volume so the DB is re-created with the password from .env
-   docker volume rm sampark-itam_sampark_itam_postgres_data
-   # Start again (ensure .env has the desired DB_PASSWORD)
-   docker-compose up -d
-   make migrate
-   ```
-   The volume name is usually `sampark-itam_sampark_itam_postgres_data` (project name + volume name). To list volumes: `docker volume ls | grep postgres`. For other compose files use the same steps with that file and the corresponding volume name.
+**Solution**: correct `DATABASE_URL` in `.env.db` (URL-encode special characters: `@` -> `%40`, `#` -> `%23`) and run `docker-compose restart backend`.
 
 #### Database Migration Issues
 **Symptoms**: `Migration failed` or `Database schema error`
@@ -198,8 +167,6 @@ make restart
 # Run migrations manually
 make migrate
 
-# Or reset database
-make reset-db
 
 # Or clean and reinitialize
 make clean
