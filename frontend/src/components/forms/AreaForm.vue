@@ -20,7 +20,7 @@
             <div class="col-12 md:col-6">
               <div class="field">
                 <label for="name" class="required">{{ t('common.fields.name') }}</label>
-                <InputText
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })"
                   id="name"
                   v-model="form.name"
                   :class="{ 'p-invalid': errors.name }"
@@ -32,7 +32,7 @@
             <div class="col-12 md:col-6">
               <div class="field">
                 <label for="code" class="required">{{ t('common.fields.code') }}</label>
-                <InputText
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.code') })"
                   id="code"
                   v-model="form.code"
                   :class="{ 'p-invalid': errors.code }"
@@ -44,7 +44,7 @@
             <div class="col-12 md:col-6">
               <div class="field">
                 <label for="typology">{{ t('areas.fields.typology') }}</label>
-                <InputText
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('areas.fields.typology') })"
                   id="typology"
                   v-model="form.typology"
                   class="w-full"
@@ -70,7 +70,7 @@
             <div class="col-12">
               <div class="field">
                 <label for="notes">{{ t('common.fields.notes') }}</label>
-                <Textarea
+                <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.notes') })"
                   id="notes"
                   v-model="form.notes"
                   rows="3"

@@ -69,50 +69,14 @@
       </template>
 
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="goToDetail(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('manufacturers')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('manufacturers')"
-            icon="pi pi-copy" 
-            size="small"
-            severity="info"
-            :loading="duplicating"
-            @click="duplicateManufacturer(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canDelete('manufacturers')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteManufacturer(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('manufacturers')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreManufacturer(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('manufacturers')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteManufacturer(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('manufacturers')), command: () => openEditDialog(data) },
+          { label: t('common.actions.duplicate'), icon: 'pi pi-copy', visible: (!trashMode && canWrite('manufacturers')), command: () => duplicateManufacturer(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('manufacturers')), danger: true, command: () => deleteManufacturer(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('manufacturers')), command: () => restoreManufacturer(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('manufacturers')), danger: true, command: () => hardDeleteManufacturer(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -201,6 +165,16 @@
       @imported="onManufacturerImportResult"
     />
     
+    <div v-if="trashMode && canDelete('manufacturers')" class="mt-4 flex justify-content-end">
+      <Button 
+        icon="pi pi-times" 
+        :label="t('common.actions.emptyTrash')" 
+        severity="danger"
+        :disabled="!manufacturers.length"
+        @click="handleEmptyTrash"
+      />
+    </div>
+    
     <BaseConfirmDialog
       v-model:showConfirmDialog="showConfirmDialog"
       :confirmData="confirmData"
@@ -223,6 +197,7 @@ import { useDuplicate } from '../composables/useDuplicate'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import ManufacturerForm from '../components/forms/ManufacturerForm.vue'

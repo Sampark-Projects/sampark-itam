@@ -51,11 +51,11 @@
       <div class="grid-2">
         <div class="p-field">
           <label>{{ t('applications.security.assessmentType') }}</label>
-          <Dropdown v-model="form.assessment_type" :options="typeOptions" optionLabel="label" optionValue="value" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.assessmentType') })" v-model="form.assessment_type" :options="typeOptions" optionLabel="label" optionValue="value" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.methodology') }}</label>
-          <Dropdown v-model="form.methodology" :options="methodologyOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.methodology') })" v-model="form.methodology" :options="methodologyOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.assessor') }}</label>
@@ -63,7 +63,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.reference') }}</label>
-          <InputText v-model="form.reference" maxlength="100" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('applications.security.reference') })" v-model="form.reference" maxlength="100" class="w-full" />
         </div>
         <div class="p-field span-2">
           <label>{{ t('applications.security.scope') }}</label>
@@ -71,11 +71,11 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.status') }}</label>
-          <Dropdown v-model="form.status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.status') })" v-model="form.status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.testDate') }}</label>
-          <Calendar v-model="form.test_date" dateFormat="dd/mm/yy" :maxDate="new Date()" showIcon showButtonBar class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.testDate') })" v-model="form.test_date" dateFormat="dd/mm/yy" :maxDate="new Date()" showIcon showButtonBar class="w-full" />
           <small class="muted">{{ t('applications.security.testDateHint') }}</small>
         </div>
         <div class="p-field span-2">
@@ -93,7 +93,7 @@
       <div class="grid-2">
         <div class="p-field">
           <label>{{ t('applications.security.posture') }}</label>
-          <Dropdown v-model="form.overall_posture" :options="postureOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.posture') })" v-model="form.overall_posture" :options="postureOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field"></div>
         <div class="p-field">
@@ -102,7 +102,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.signOffDate') }}</label>
-          <Calendar v-model="form.sign_off_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.signOffDate') })" v-model="form.sign_off_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
         </div>
       </div>
 

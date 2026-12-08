@@ -24,6 +24,7 @@
         <div class="col-12 md:col-4">
           <h4>{{ t('lifecycle.cost.bySite') }}</h4>
           <DataTable :value="cur.by_site" size="small">
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column field="site" :header="t('lifecycle.cost.site')" />
             <Column field="total" :header="t('lifecycle.cost.amount')"><template #body="{ data: row }">{{ formatMoney(row.total, cur.currency) }}</template></Column>
           </DataTable>
@@ -31,6 +32,7 @@
         <div class="col-12 md:col-4">
           <h4>{{ t('lifecycle.cost.byType') }}</h4>
           <DataTable :value="cur.by_type" size="small">
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column field="type" :header="t('lifecycle.cost.type')" />
             <Column field="total" :header="t('lifecycle.cost.amount')"><template #body="{ data: row }">{{ formatMoney(row.total, cur.currency) }}</template></Column>
           </DataTable>
@@ -38,6 +40,7 @@
         <div class="col-12 md:col-4">
           <h4>{{ t('lifecycle.cost.topAssets') }}</h4>
           <DataTable :value="cur.top_assets" size="small">
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column field="name" :header="t('lifecycle.cost.asset')">
               <template #body="{ data: row }"><router-link :to="`/assets/${row.asset_id}`" class="asset-link">{{ row.name }}</router-link></template>
             </Column>

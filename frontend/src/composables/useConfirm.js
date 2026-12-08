@@ -36,7 +36,8 @@ export function useConfirm() {
       item,
       itemName,
       message: message || defaultMessage,
-      successMessage: successMessage || t('common.messages.deleted'),
+      // No toast of its own: the action that runs after the confirmation shows the one success message
+      successMessage,
       errorContext,
       onConfirm,
       hardDelete
@@ -54,7 +55,7 @@ export function useConfirm() {
    * @param {Object} options - Opzioni aggiuntive
    */
   const confirmAction = (type, title, message, onConfirm, options = {}) => {
-    const { successMessage = null, errorContext = '' } = options
+    const { successMessage = null, errorContext = '', confirmLabel = null, items = null } = options
 
     confirmData.value = {
       type,
@@ -62,7 +63,9 @@ export function useConfirm() {
       message,
       successMessage,
       errorContext,
-      onConfirm
+      onConfirm,
+      confirmLabel,
+      items
     }
     
     showConfirmDialog.value = true
@@ -135,7 +138,7 @@ export function useConfirm() {
       items,
       action,
       message: message || defaultMessage,
-      successMessage: successMessage || t('common.bulkActionCompleted'),
+      successMessage,
       errorContext,
       onConfirm
     }
@@ -161,12 +164,15 @@ export function useConfirm() {
    * Gestisce la svuotamento del cestino
    * @param {Function} onConfirm - Callback da eseguire
    */
-  const confirmEmptyTrash = (onConfirm) => {
-    const message = t('common.confirmEmptyTrash')
-    
-    confirmAction('emptyTrash', t('common.emptyTrash'), message, onConfirm, {
-      successMessage: t('common.trashEmptied')
-    })
+  // Called as (onConfirm) or, by the list pages, as (title, message, onConfirm)
+  const confirmEmptyTrash = (...args) => {
+    const onConfirm = args.find(a => typeof a === 'function')
+    const texts = args.filter(a => typeof a === 'string')
+    if (!onConfirm) return
+    const title = t('common.emptyTrash')
+    const message = texts[1] ? `${texts[0]} ${texts[1]}` : (texts[0] || t('common.confirmEmptyTrash'))
+
+    confirmAction('emptyTrash', title, message, onConfirm)
   }
 
   return {

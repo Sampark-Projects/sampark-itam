@@ -7,21 +7,21 @@
           :style="{ width: '34rem', maxWidth: '96vw' }" @update:visible="v => emit('update:visible', v)">
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="p-field">
-      <label>{{ t('ipam.aggregates.fields.prefix') }} *</label>
+      <label class="required">{{ t('ipam.aggregates.fields.prefix') }}</label>
       <InputText v-model="form.prefix" maxlength="50" placeholder="10.0.0.0/8" class="w-full" />
       <small class="muted">{{ t('ipam.aggregates.prefixHint') }}</small>
     </div>
     <div class="p-field">
-      <label>{{ t('ipam.aggregates.fields.rir') }} *</label>
-      <Dropdown v-model="form.rir_id" :options="rirs" optionLabel="label" optionValue="value" filter class="w-full" />
+      <label class="required">{{ t('ipam.aggregates.fields.rir') }}</label>
+      <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.aggregates.fields.rir') })" v-model="form.rir_id" :options="rirs" optionLabel="label" optionValue="value" filter class="w-full" />
     </div>
     <div class="p-field">
       <label>{{ t('ipam.aggregates.fields.dateAdded') }}</label>
-      <Calendar v-model="form.date_added" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+      <Calendar :placeholder="t('common.placeholders.select', { field: t('ipam.aggregates.fields.dateAdded') })" v-model="form.date_added" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
     </div>
     <div class="p-field">
       <label>{{ t('ipam.fields.description') }}</label>
-      <InputText v-model="form.description" maxlength="200" class="w-full" />
+      <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
     </div>
     <IpamComments v-model="form.comments" />
     <template #footer>

@@ -28,7 +28,7 @@
     <div class="p-fluid">
       <div class="p-field">
         <label>{{ t('assetConnections.localInterface') }}</label>
-        <Dropdown :options="localInterfaces" optionLabel="name" optionValue="id" v-model="newConnection.local_interface_id" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('assetConnections.localInterface') })" :options="localInterfaces" optionLabel="name" optionValue="id" v-model="newConnection.local_interface_id" />
       </div>
       <div class="p-field">
         <label>{{ t('assetConnections.remoteAsset') }}</label>
@@ -37,7 +37,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('assetConnections.remoteInterface') }}</label>
-        <Dropdown :options="remoteInterfaces" optionLabel="name" optionValue="id" v-model="newConnection.remote_interface_id" :disabled="!newConnection.remote_asset_id" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('assetConnections.remoteInterface') })" :options="remoteInterfaces" optionLabel="name" optionValue="id" v-model="newConnection.remote_interface_id" :disabled="!newConnection.remote_asset_id" />
       </div>
       <div class="p-d-flex p-jc-end p-mt-3">
         <Button :label="t('assetConnections.cancel')" class="p-button-text" @click="showAddDialog = false" />

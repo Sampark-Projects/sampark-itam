@@ -16,7 +16,8 @@
         "hardDeleteError": "Errore nell'eliminazione definitiva della posizione",
         "trashEmptied": "Cestino svuotato con successo",
         "emptyTrashError": "Errore nell'svuotamento del cestino",
-        "filterBySite": "Filtra per area",
+        "filterBySite": "Filtra per sito",
+    "filterByArea": "Filtra per area",
         "filterByFloorplan": "Filtra per planimetria"
 
     },

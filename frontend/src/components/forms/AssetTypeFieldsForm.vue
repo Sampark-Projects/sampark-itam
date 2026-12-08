@@ -19,7 +19,7 @@
               {{ field.label }}<span v-if="field.required" class="required"> *</span>
             </label>
 
-            <InputNumber
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: field.label })"
               v-if="field.type === 'number'"
               :inputId="`cf_${field.key}`"
               :modelValue="numberValue(field.key)"

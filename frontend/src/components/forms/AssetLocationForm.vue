@@ -10,8 +10,8 @@
       <div class="grid">
         <div class="col-12 md:col-4">
           <div class="p-field">
-            <label for="site_id">{{ t('common.fields.site') }} <span class="required">*</span></label>
-            <Dropdown 
+            <label class="required" for="site_id">{{ t('common.fields.site') }}</label>
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('common.fields.site') })" 
               id="site_id" 
               v-model="form.site_id" 
               :options="sites" 

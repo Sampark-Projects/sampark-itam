@@ -14,16 +14,16 @@
                   :placeholder="t('ipam.services.noTemplate')" class="w-full" @change="applyTemplate" />
       </div>
       <div class="p-field span-2">
-        <label>{{ t('ipam.services.fields.name') }} *</label>
-        <InputText v-model="form.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.services.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.services.fields.name') })" v-model="form.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field span-2">
-        <label>{{ t('ipam.services.fields.ports') }} *</label>
+        <label class="required">{{ t('ipam.services.fields.ports') }}</label>
         <InputText v-model="form.ports" maxlength="500" placeholder="tcp/80, tcp/443, udp/53, tcp/8000-8010" class="w-full" />
         <small class="muted">{{ t('ipam.services.portsHint') }}</small>
       </div>
       <div class="p-field span-2">
-        <label>{{ t('ipam.services.fields.parent') }} *</label>
+        <label class="required">{{ t('ipam.services.fields.parent') }}</label>
         <SelectButton v-model="form.parent_type" :options="parentOptions" optionLabel="label" optionValue="value" :allowEmpty="false" />
       </div>
       <div v-if="form.parent_type === 'asset'" class="p-field span-2">
@@ -45,7 +45,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="form.comments" />
     </div>

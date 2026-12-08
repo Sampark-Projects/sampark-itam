@@ -45,7 +45,7 @@
       <!-- VLAN -->
       <div class="p-field" v-if="bulkField === 'vlan'">
         <label for="bulk_vlan">{{ t('assets.fields.vlan') }}</label>
-        <InputText id="bulk_vlan" v-model="bulkValue" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.fields.vlan') })" id="bulk_vlan" v-model="bulkValue" />
       </div>
       
       <!-- Business Criticality -->
@@ -64,7 +64,7 @@
       <!-- Altri campi generici -->
       <div class="p-field" v-if="bulkField && !['status_id','site_id','area_id','asset_type_id','location_id','manufacturer_id','vlan','business_criticality'].includes(bulkField)">
         <label for="bulk_generic">{{ t('assets.value') }}</label>
-        <InputText id="bulk_generic" v-model="bulkValue" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.value') })" id="bulk_generic" v-model="bulkValue" />
       </div>
       
       <div class="flex justify-content-end gap-2 mt-4">

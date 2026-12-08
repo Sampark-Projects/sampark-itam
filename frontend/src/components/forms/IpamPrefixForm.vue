@@ -8,13 +8,13 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="grid-2">
       <div class="p-field span-2">
-        <label>{{ t('ipam.prefixes.fields.prefix') }} *</label>
+        <label class="required">{{ t('ipam.prefixes.fields.prefix') }}</label>
         <InputText v-model="form.prefix" maxlength="50" placeholder="10.0.0.0/24" class="w-full" />
         <small class="muted">{{ t('ipam.prefixes.prefixHint') }}</small>
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.status') }}</label>
-        <Dropdown v-model="form.status" :options="prefixStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.status') })" v-model="form.status" :options="prefixStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.vrf') }}</label>
@@ -23,15 +23,15 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.role') }}</label>
-        <Dropdown v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.role') })" v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.vlan') }}</label>
-        <Dropdown v-model="form.vlan_id" :options="vlans" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.vlan') })" v-model="form.vlan_id" :options="vlans" optionLabel="label" optionValue="value" showClear filter class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.site') }}</label>
-        <Dropdown v-model="form.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.site') })" v-model="form.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.location') }}</label>
@@ -44,7 +44,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="form.comments" />
     </div>

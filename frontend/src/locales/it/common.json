@@ -20,6 +20,10 @@
     "search": "Cerca",
     "optional": "Opzionale"
   },
+  "placeholders": {
+    "enter": "Inserisci {field}",
+    "select": "Seleziona {field}"
+  },
   "actions": {
     "actions": "Azioni",
     "create": "Crea",
@@ -61,7 +65,10 @@
     "clearAll": "Pulisci tutto",
     "selectedItems": "{count} elementi selezionati",
     "confirmAction": "Sei sicuro di voler eseguire questa azione?",
-    "deletePermanently": "Elimina definitivamente"
+    "deletePermanently": "Elimina definitivamente",
+    "restore": "Ripristina",
+    "duplicate": "Duplica",
+    "selectAll": "Seleziona tutto"
   },
   "fields": {
     "name": "Nome",
@@ -107,6 +114,9 @@
     "deleteWarning": "Questa azione sposterà l'elemento nel cestino",
     "confirmHardDelete": "Sei sicuro di voler eliminare definitivamente {name}? Questa azione non può essere annullata.",
     "noData": "Nessun dato disponibile",
+    "noDataFound": "Nessun dato trovato",
+    "invalidValue": "Valore non valido",
+    "trashAlreadyEmpty": "Il cestino è già vuoto",
     "selectOption": "Seleziona un'opzione",
     "required": "Campo obbligatorio",
     "optional": "Campo opzionale",

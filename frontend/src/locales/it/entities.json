@@ -177,6 +177,7 @@
   "warning": "Attenzione",
   "passwordSecurityWarning": "Questa password è visibile solo ora. Assicurati di comunicarla all'utente in modo sicuro.",
   "copyError": "Errore nella copia negli appunti",
+  "copied": "Copiato",
   "rolesTitle": "Ruoli",
   "newRole": "Nuovo Ruolo",
   "editRole": "Modifica Ruolo",

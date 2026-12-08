@@ -10,19 +10,19 @@
     <div class="grid-2">
       <div class="p-field">
         <label>{{ t('dcim.ports.portType') }}</label>
-        <Dropdown v-model="form.port_type" :options="portTypeOptions" optionLabel="label" optionValue="value" filter showClear class="w-full" @change="onPortType" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.ports.portType') })" v-model="form.port_type" :options="portTypeOptions" optionLabel="label" optionValue="value" filter showClear class="w-full" @change="onPortType" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.ports.duplex') }}</label>
-        <Dropdown v-model="form.duplex" :options="duplexOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.ports.duplex') })" v-model="form.duplex" :options="duplexOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.ports.speed') }}</label>
-        <InputNumber v-model="form.speed_mbps" :min="0" :useGrouping="false" suffix=" Mbit/s" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.ports.speed') })" v-model="form.speed_mbps" :min="0" :useGrouping="false" suffix=" Mbit/s" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.ports.mtu') }}</label>
-        <InputNumber v-model="form.mtu" :min="1" :max="65536" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.ports.mtu') })" v-model="form.mtu" :min="1" :max="65536" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label class="check"><Checkbox v-model="form.enabled" binary /><span>{{ t('dcim.ports.enabled') }}</span></label>
@@ -33,16 +33,16 @@
       <div class="p-field span-2"><h4 class="group">{{ t('dcim.ports.poe') }}</h4></div>
       <div class="p-field">
         <label>{{ t('dcim.ports.poeMode') }}</label>
-        <Dropdown v-model="form.poe_mode" :options="poeModeOptions" optionLabel="label" optionValue="value" showClear :disabled="isVirtual" class="w-full" @change="onMode" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.ports.poeMode') })" v-model="form.poe_mode" :options="poeModeOptions" optionLabel="label" optionValue="value" showClear :disabled="isVirtual" class="w-full" @change="onMode" />
         <small class="muted">{{ t('dcim.ports.poeModeHint') }}</small>
       </div>
       <div class="p-field">
         <label>{{ t('dcim.ports.poeType') }}</label>
-        <Dropdown v-model="form.poe_type" :options="poeTypeOptions" optionLabel="label" optionValue="value" showClear :disabled="!form.poe_mode" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.ports.poeType') })" v-model="form.poe_type" :options="poeTypeOptions" optionLabel="label" optionValue="value" showClear :disabled="!form.poe_mode" class="w-full" />
       </div>
       <div class="p-field span-2">
         <label>{{ t('dcim.ports.poeDraw') }}</label>
-        <InputNumber v-model="form.poe_power_draw_w" :min="0" :max="999.9" :minFractionDigits="0" :maxFractionDigits="1" suffix=" W" :disabled="!form.poe_mode" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.ports.poeDraw') })" v-model="form.poe_power_draw_w" :min="0" :max="999.9" :minFractionDigits="0" :maxFractionDigits="1" suffix=" W" :disabled="!form.poe_mode" class="w-full" />
         <small class="muted">{{ t('dcim.ports.poeDrawHint') }}</small>
       </div>
     </div>

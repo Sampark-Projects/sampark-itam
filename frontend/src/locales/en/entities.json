@@ -378,6 +378,7 @@
   "warning": "Warning",
   "passwordSecurityWarning": "This password is only visible now. Make sure to communicate it to the user securely.",
   "copyError": "Error copying to clipboard",
+  "copied": "Copied",
   "rolesTitle": "Roles",
   "newRole": "New Role",
   "editRole": "Edit Role",

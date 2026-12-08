@@ -22,7 +22,7 @@
 
     <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" class="rows" @page="onPage">
-      <template #empty>{{ t('applications.security.emptyFindings') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('applications.security.findingId')" style="width: 7rem">
         <template #body="{ data }"><strong>{{ data.code }}</strong><small v-if="data.ticket_ref" class="muted block">{{ data.ticket_ref }}</small></template>
       </Column>
@@ -63,10 +63,12 @@
           <small v-if="data.retest_date" class="muted block">{{ t('applications.security.retest') }} {{ formatDate(data.retest_date) }}<template v-if="data.retest_result"> · {{ t(`applications.security.retestResults.${data.retest_result}`) }}</template></small>
         </template>
       </Column>
-      <Column style="width: 6rem">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button v-if="canWrite('applications')" icon="pi pi-pencil" text rounded size="small" :aria-label="t('applications.security.editFinding')" @click="openForm(data)" />
-          <Button v-if="canDelete('applications')" icon="pi pi-trash" text rounded size="small" severity="danger" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('applications.security.editFinding'), icon: 'pi pi-pencil', visible: canWrite('applications'), command: () => openForm(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('applications'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -77,7 +79,7 @@
       <h4 class="card-title">{{ t('applications.security.cardDetails') }}</h4>
       <div class="grid-2">
         <div class="p-field span-2">
-          <label>{{ t('applications.security.title') }} *</label>
+          <label class="required">{{ t('applications.security.title') }}</label>
           <InputText v-model="form.title" maxlength="300" :placeholder="t('applications.security.titlePlaceholder')" class="w-full" />
         </div>
         <div class="p-field">
@@ -86,15 +88,15 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.ticketRef') }}</label>
-          <InputText v-model="form.ticket_ref" maxlength="100" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('applications.security.ticketRef') })" v-model="form.ticket_ref" maxlength="100" class="w-full" />
         </div>
         <div class="p-field">
-          <label>{{ t('applications.security.severity') }} *</label>
-          <Dropdown v-model="form.severity" :options="severityChoices" optionLabel="label" optionValue="value" class="w-full" @change="onSeverityChange" />
+          <label class="required">{{ t('applications.security.severity') }}</label>
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.severity') })" v-model="form.severity" :options="severityChoices" optionLabel="label" optionValue="value" class="w-full" @change="onSeverityChange" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.cvss') }}</label>
-          <InputNumber v-model="form.cvss_score" :min="0" :max="10" :minFractionDigits="1" :maxFractionDigits="1" class="w-full" />
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('applications.security.cvss') })" v-model="form.cvss_score" :min="0" :max="10" :minFractionDigits="1" :maxFractionDigits="1" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.discoverySource') }}</label>
@@ -102,11 +104,11 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.vaptAssessment') }}</label>
-          <Dropdown v-model="form.vapt_id" :options="vaptOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.vaptAssessment') })" v-model="form.vapt_id" :options="vaptOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.affectedAsset') }}</label>
-          <Dropdown v-model="form.affected_asset_id" :options="assetOptions" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.affectedAsset') })" v-model="form.affected_asset_id" :options="assetOptions" optionLabel="label" optionValue="value" showClear filter class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.affectedTarget') }}</label>
@@ -118,7 +120,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.exploitability') }}</label>
-          <Dropdown v-model="form.exploitability" :options="exploitabilityOptions" optionLabel="label" optionValue="value" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.exploitability') })" v-model="form.exploitability" :options="exploitabilityOptions" optionLabel="label" optionValue="value" class="w-full" />
         </div>
       </div>
 
@@ -126,7 +128,7 @@
       <div class="grid-2">
         <div class="p-field">
           <label>{{ t('applications.security.remediation') }}</label>
-          <Dropdown v-model="form.remediation_status" :options="remediationOptions" optionLabel="label" optionValue="value" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.remediation') })" v-model="form.remediation_status" :options="remediationOptions" optionLabel="label" optionValue="value" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.assignedOwner') }}</label>
@@ -134,24 +136,24 @@
         </div>
         <div class="p-field span-2">
           <label>{{ t('applications.security.recommendedFix') }}</label>
-          <Textarea v-model="form.recommended_fix" rows="2" autoResize maxlength="5000" class="w-full" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('applications.security.recommendedFix') })" v-model="form.recommended_fix" rows="2" autoResize maxlength="5000" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.discoveredOn') }}</label>
-          <Calendar v-model="form.discovered_on" dateFormat="dd/mm/yy" showIcon class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.discoveredOn') })" v-model="form.discovered_on" dateFormat="dd/mm/yy" showIcon class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.slaDue') }}</label>
-          <Calendar v-model="form.sla_due_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" @date-select="slaTouched = true" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.slaDue') })" v-model="form.sla_due_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" @date-select="slaTouched = true" />
           <small class="muted">{{ t('applications.security.slaHint') }}</small>
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.retestDate') }}</label>
-          <Calendar v-model="form.retest_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.retestDate') })" v-model="form.retest_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.retestResult') }}</label>
-          <Dropdown v-model="form.retest_result" :options="retestOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.security.retestResult') })" v-model="form.retest_result" :options="retestOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.exceptionId') }}</label>
@@ -159,7 +161,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.security.exceptionUntil') }}</label>
-          <Calendar v-model="form.exception_valid_until" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.security.exceptionUntil') })" v-model="form.exception_valid_until" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
         </div>
       </div>
       <small class="muted">{{ t('applications.security.rulesHint') }}</small>
@@ -192,6 +194,7 @@ import { usePermissions } from '../../../composables/usePermissions'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
 import { formatLocalDate, parseLocalDate } from '../../../utils/localDate'
 import { apiErrorText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({ applicationId: { type: String, required: true } })
 const emit = defineEmits(['changed'])

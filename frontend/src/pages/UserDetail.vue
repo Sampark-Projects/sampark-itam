@@ -5,8 +5,8 @@
 -->
 <template>
   <div class="user-detail-page">
-    <div class="page-header">
-      <Button icon="pi pi-arrow-left" :label="t('common.actions.back')" class="mb-3" @click="goBack" />
+    <div class="page-header page-header-row">
+      <Button icon="pi pi-arrow-left" :label="t('common.actions.back')" @click="goBack" />
       <h1>{{ t('users.title') }}</h1>
     </div>
 

@@ -30,6 +30,7 @@
       :paginator="evidences.length > 10"
       :rows="10"
     >
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="description" :header="t('isa62443.evidence.description')" sortable>
         <template #body="{ data }">
           <div class="evidence-description">
@@ -58,20 +59,12 @@
         </template>
       </Column>
       
-      <Column :header="t('common.strings.actions')" v-if="canWrite">
+      <Column :header="t('common.strings.actions')" v-if="canWrite" style="width: 5rem">
         <template #body="{ data }">
-          <Button 
-            icon="pi pi-pencil" 
-            class="p-button-text p-button-sm"
-            @click="editEvidence(data)"
-            :title="t('isa62443.evidence.editEvidence')"
-          />
-          <Button 
-            icon="pi pi-trash" 
-            class="p-button-text p-button-sm p-button-danger"
-            @click="deleteEvidence(data)"
-            :title="t('isa62443.evidence.deleteEvidence')"
-          />
+          <RowActionsMenu :items="[
+            { label: t('isa62443.evidence.editEvidence'), icon: 'pi pi-pencil', command: () => editEvidence(data) },
+            { label: t('isa62443.evidence.deleteEvidence'), icon: 'pi pi-trash', danger: true, command: () => deleteEvidence(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -84,8 +77,8 @@
       :style="{ width: '600px' }"
     >
       <div class="field mb-3">
-        <label class="mb-2">{{ t('isa62443.evidence.source') }} *</label>
-        <Dropdown 
+        <label class="required mb-2">{{ t('isa62443.evidence.source') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('isa62443.evidence.source') })" 
           v-model="form.source" 
           :options="sourceOptions"
           optionLabel="label"
@@ -105,7 +98,7 @@
       </div>
       
       <div class="field mb-3">
-        <label class="mb-2">{{ t('isa62443.evidence.description') }} *</label>
+        <label class="required mb-2">{{ t('isa62443.evidence.description') }}</label>
         <Textarea 
           v-model="form.description" 
           class="w-full"
@@ -117,7 +110,7 @@
       <div class="field mb-3">
         <label class="mb-2">{{ t('isa62443.evidence.confidence') }}</label>
         <div class="flex align-items-center gap-3">
-          <InputNumber 
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('isa62443.evidence.confidence') })" 
             v-model="form.confidence" 
             :min="0" 
             :max="1" 
@@ -165,6 +158,7 @@ import Tag from 'primevue/tag'
 import ProgressBar from 'primevue/progressbar'
 import ProgressSpinner from 'primevue/progressspinner'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   srAssessmentId: { type: String, required: false },

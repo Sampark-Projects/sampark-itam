@@ -10,7 +10,7 @@
     </div>
     <div class="p-field">
       <label for="ap_days">{{ t('reports.audit.days') }}</label>
-      <InputNumber v-model="days" inputId="ap_days" :min="1" :max="730" :useGrouping="false" class="w-full" />
+      <InputNumber :placeholder="t('common.placeholders.enter', { field: t('reports.audit.days') })" v-model="days" inputId="ap_days" :min="1" :max="730" :useGrouping="false" class="w-full" />
       <small class="hint">{{ t('reports.audit.daysHelp') }}</small>
     </div>
     <Button :label="t('reports.audit.download')" icon="pi pi-download" :loading="busy" :disabled="!days" @click="download" />

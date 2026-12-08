@@ -55,6 +55,8 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
     "passwordRules": "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
-    "changePasswordSubmit": "Change password and sign in"
+    "changePasswordSubmit": "Change password and sign in",
+    "newPasswordPlaceholder": "Enter new password",
+    "confirmPasswordPlaceholder": "Re-enter new password"
   }
 }

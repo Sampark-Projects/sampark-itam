@@ -16,7 +16,7 @@
         </div>
         <div class="field">
           <label>{{ t('notifications.fromDate') }}</label>
-          <Calendar 
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('notifications.fromDate') })" 
             v-model="fromDate" 
             :showTime="false"
             dateFormat="yy-mm-dd"
@@ -26,7 +26,7 @@
         </div>
         <div class="field">
           <label>{{ t('notifications.toDate') }}</label>
-          <Calendar 
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('notifications.toDate') })" 
             v-model="toDate" 
             :showTime="false"
             dateFormat="yy-mm-dd"
@@ -48,7 +48,7 @@
     <div v-else>
       <DataTable 
         :value="logs" 
-        :emptyMessage="t('notifications.noLogs')"
+        :emptyMessage="t('common.messages.noData')"
         :paginator="true"
         :rows="20"
         class="p-datatable-sm"

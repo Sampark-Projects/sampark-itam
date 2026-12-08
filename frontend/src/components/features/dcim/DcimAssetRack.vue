@@ -47,17 +47,17 @@
       <div class="grid-2">
         <div class="p-field">
           <label>{{ t('dcim.fields.position') }}</label>
-          <InputNumber v-model="form.rack_position" :disabled="!form.rack_id" :min="0" :max="1100" :step="0.5" :minFractionDigits="0" :maxFractionDigits="1"
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.position') })" v-model="form.rack_position" :disabled="!form.rack_id" :min="0" :max="1100" :step="0.5" :minFractionDigits="0" :maxFractionDigits="1"
                        :useGrouping="false" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('dcim.fields.face') }}</label>
-          <Dropdown v-model="form.rack_face" :options="faceOptions" optionLabel="label" optionValue="value" showClear :disabled="!form.rack_id" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.face') })" v-model="form.rack_face" :options="faceOptions" optionLabel="label" optionValue="value" showClear :disabled="!form.rack_id" class="w-full" />
         </div>
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.airflow') }}</label>
-        <Dropdown v-model="form.airflow" :options="airflowOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.airflow') })" v-model="form.airflow" :options="airflowOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <template #footer>
         <Button :label="t('common.actions.cancel')" text severity="secondary" @click="open = false" />

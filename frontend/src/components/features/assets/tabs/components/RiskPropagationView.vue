@@ -69,6 +69,7 @@
               </div>
             </div>
             <DataTable :value="riskData.propagated_risks" class="p-datatable-sm" :paginator="true" :rows="10">
+              <template #empty>{{ t('common.messages.noData') }}</template>
               <Column field="asset_name" :header="t('assetDependencies.dependentAsset')">
                 <template #body="{ data }">
                   <a @click="$router.push(`/assets/${data.asset_id}`)" class="asset-link">

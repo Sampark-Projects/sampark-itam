@@ -4,7 +4,7 @@
       <Dropdown v-model="status" :options="statusOptions" optionLabel="label" optionValue="value" @change="load" />
     </div>
     <DataTable :value="rows" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('workflows.runs.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="asset_name" :header="t('workflows.runs.asset')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.asset_name }}</router-link>

@@ -27,7 +27,7 @@
 
     <DataTable :value="types" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-      <template #empty>{{ t('dcim.types.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="manufacturer_name" :header="t('dcim.fields.manufacturer')" style="width: 12rem" />
       <Column :header="t('dcim.fields.model')">
         <template #body="{ data }"><strong>{{ data.model }}</strong></template>
@@ -41,10 +41,12 @@
       <Column :header="t('dcim.fields.fullDepth')" style="width: 8rem"><template #body="{ data }">{{ data.is_full_depth ? t('dcim.yes') : t('dcim.no') }}</template></Column>
       <Column field="part_number" :header="t('dcim.fields.partNumber')" style="width: 10rem" />
       <Column field="asset_count" :header="t('dcim.types.assets')" style="width: 7rem" />
-      <Column v-if="canWrite('dcim')" style="width: 6rem">
+      <Column v-if="canWrite('dcim')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openForm(data)" />
-          <Button v-if="canDelete('dcim')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openForm(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('dcim'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -71,6 +73,7 @@ import DcimDeviceTypeForm from '../components/forms/DcimDeviceTypeForm.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { useDcimLookups, formatUnits } from '../composables/useDcim'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const route = useRoute()

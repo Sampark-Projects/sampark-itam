@@ -14,6 +14,7 @@
 
     <div v-if="asset.interfaces && asset.interfaces.length">
       <DataTable v-if="asset.interfaces.length > 4" :value="asset.interfaces" class="p-datatable-sm" :paginator="false" :rows="50">
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="name" :header="t('common.fields.name')" :filter="true" :filterPlaceholder="t('common.actions.search')" />
         <Column field="type" :header="t('common.fields.type')" />
         <Column field="ip_address" :header="t('assets.fields.ipAddress')" />

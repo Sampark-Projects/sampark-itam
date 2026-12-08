@@ -30,6 +30,15 @@ router = APIRouter(
 )
 
 
+def _check_code_free(db: Session, tenant_id, code, except_id=None) -> None:
+    """The location code is unique per tenant: say so clearly instead of failing on the database index."""
+    if not code:
+        return
+    existing = crud_locations.get_location_by_code(db, tenant_id, code)
+    if existing and existing.id != except_id:
+        raise ErrorCodeException(status_code=409, error_code=ErrorCode.DUPLICATE_LOCATION_CODE)
+
+
 @router.get("/trash", response_model=List[LocationRead])
 def list_locations_trash(
     current_user: User = Depends(get_current_user),
@@ -40,6 +49,7 @@ def list_locations_trash(
         .filter(
             Location.tenant_id == current_user.tenant_id, Location.deleted_at != None
         )
+        .order_by(Location.name, Location.id)
         .all()
     )
 
@@ -82,13 +92,14 @@ def create_location(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    _check_code_free(db, current_user.tenant_id, location.code)
     return crud_locations.create_location(db, location, current_user.tenant_id)
 
 
 @router.get("", response_model=List[LocationRead])
 def list_locations(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1),
+    limit: int = Query(5000, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -133,6 +144,8 @@ def update_location(
         )
     # Update only provided fields
     update_data = location.model_dump(exclude_unset=True)
+    if update_data.get("code"):
+        _check_code_free(db, current_user.tenant_id, update_data["code"], except_id=db_location.id)
     for key, value in update_data.items():
         setattr(db_location, key, value)
     db.commit()

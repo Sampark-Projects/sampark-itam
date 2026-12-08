@@ -43,6 +43,9 @@ const { isIec62443Enabled } = useTenantFeatures()
 const riskTabRef = ref(null)
 
 defineExpose({
+  get riskLoaded() {
+    return riskTabRef.value?.riskLoaded ?? false
+  },
   get riskBreakdown() {
     return riskTabRef.value?.riskBreakdown
   },

@@ -47,7 +47,6 @@
       :closable="true" 
       :dismissableMask="true"
       :style="{ width: '600px' }"
-      :contentStyle="{ overflow: 'visible' }"
       :baseZIndex="10000"
     >
       <AssetDependencyForm 

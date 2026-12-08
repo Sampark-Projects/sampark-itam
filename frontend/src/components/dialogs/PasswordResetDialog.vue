@@ -7,13 +7,16 @@
     :style="{ width: '500px' }"
     :closable="true"
     :closeOnEscape="true"
+    :blockScroll="true"
+    :draggable="false"
+    position="center"
     :autoZIndex="true"
     :baseZIndex="1000"
     @hide="handleHide"
   >
     <div class="password-reset-content">
-      <div class="mb-4">
-        <i class="pi pi-check-circle text-green-500 text-2xl mb-3"></i>
+      <div class="mb-4 text-center">
+        <i class="pi pi-check-circle text-green-500 text-4xl mb-3"></i>
         <h3 class="text-lg font-semibold mb-2">{{ t('users.resetPasswordSuccess') }}</h3>
         <p class="text-gray-600 mb-4">{{ t('users.temporaryPasswordInfo') }}</p>
       </div>
@@ -36,6 +39,7 @@
             severity="secondary"
           />
         </div>
+        <small v-if="copied" class="text-green-600">{{ t('users.copied') }}</small>
         <small v-if="showCopyError" class="p-error">{{ t('users.copyError') }}</small>
       </div>
       
@@ -56,7 +60,7 @@
     </div>
     
     <template #footer>
-      <div class="flex justify-content-end gap-2">
+      <div class="flex justify-content-center gap-2">
         <Button 
           :label="t('common.ok')" 
           @click="handleOk"
@@ -94,6 +98,7 @@ const props = defineProps({
 const emit = defineEmits(['update:isVisible', 'ok'])
 
 const showCopyError = ref(false)
+const copied = ref(false)
 const passwordInput = ref(null)
 
 // Computed property per assicurarci che la password sia sempre visibile
@@ -114,6 +119,8 @@ async function copyPassword() {
   try {
     await navigator.clipboard.writeText(displayPassword.value)
     showCopyError.value = false
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 2000)
   } catch (error) {
     showCopyError.value = true
     setTimeout(() => {
@@ -126,6 +133,7 @@ async function copyPassword() {
 watch(() => props.isVisible, async (newVal) => {
   if (newVal) {
     showCopyError.value = false
+    copied.value = false
     // Assicurati che la password sia visibile dopo che il dialog è stato renderizzato
     await nextTick()
     // Focus sul campo password solo se c'è una password da mostrare

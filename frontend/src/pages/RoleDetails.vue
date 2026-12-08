@@ -3,8 +3,7 @@
     <div class="page-header flex align-items-center gap-3 mb-4">
       <Button icon="pi pi-arrow-left" class="p-button-text" @click="goBack" />
       <h1 class="m-0">
-        <i class="pi pi-lock mr-2" />
-        {{ role.id ? t('common.actions.edit') : t('common.actions.create') }}
+        {{ t('common.actions.view') }}<template v-if="role.name">: {{ role.name }}</template>
       </h1>
     </div>
 
@@ -17,7 +16,7 @@
             v-model="role.name" 
             class="w-full" 
             :placeholder="t('common.fields.name')"
-            :disabled="loading"
+            disabled
           />
         </div>
 
@@ -37,7 +36,7 @@
                       optionLabel="label"
                       optionValue="value"
                       class="w-full"
-                      :disabled="loading"
+                      disabled
                     />
                     <Tag 
                       :value="levelLabel(role.permissions[section.key] || 0)" 
@@ -64,7 +63,7 @@
                       optionLabel="label"
                       optionValue="value"
                       class="w-full"
-                      :disabled="loading"
+                      disabled
                     />
                     <Tag 
                       :value="levelLabel(role.permissions[section.key] || 0)" 
@@ -91,7 +90,7 @@
                       optionLabel="label"
                       optionValue="value"
                       class="w-full"
-                      :disabled="loading"
+                      disabled
                     />
                     <Tag 
                       :value="levelLabel(role.permissions[section.key] || 0)" 
@@ -118,7 +117,7 @@
                       optionLabel="label"
                       optionValue="value"
                       class="w-full"
-                      :disabled="loading"
+                      disabled
                     />
                     <Tag 
                       :value="levelLabel(role.permissions[section.key] || 0)" 
@@ -130,23 +129,6 @@
               </Card>
             </div>
           </div>
-        </div>
-
-        <!-- Azioni -->
-        <div class="flex justify-content-end gap-3 mt-5 pt-4 border-top-1 surface-border">
-          <Button 
-            :label="t('common.actions.save')" 
-            icon="pi pi-save" 
-            class="p-button-success" 
-            @click="saveRole" 
-            :loading="loading"
-          />
-          <Button 
-            :label="t('common.actions.cancel')" 
-            icon="pi pi-times" 
-            class="p-button-outlined" 
-            @click="cancel"
-          />
         </div>
       </template>
     </Card>

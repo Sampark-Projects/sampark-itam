@@ -37,7 +37,7 @@
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name']"
-      :selectionMode="canWrite('roles') ? 'multiple' : null"
+      :selectionMode="null"
       :selection="selectedRoles"
       :showExport="false"
       @selection-change="selectedRoles = $event"
@@ -49,27 +49,11 @@
       </template>
 
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="goToDetail(data.id)" 
-          />
-          <Button 
-            v-if="canWrite('roles')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <Button 
-            v-if="canDelete('roles')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteRole(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => goToDetail(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('roles'), command: () => openEditDialog(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('roles'), danger: true, command: () => deleteRole(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -108,7 +92,9 @@ import { useDialog } from '../composables/useDialog'
 import { useConfirm } from '../composables/useConfirm'
 import api from '../api/api'
 
+import { parseServerDate } from '../composables/useDateFormatter'
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import RoleForm from '../components/forms/RoleForm.vue'
@@ -265,11 +251,15 @@ async function testPermissions() {
   await execute(async () => {
     const response = await api.testUserPermissions()
     
-    // Mostra toast personalizzato con i dati
+    const data = response.data || {}
+    const perms = Object.entries(data.effective_permissions || {})
+      .filter(([, level]) => level > 0)
+      .map(([section, level]) => section + ': ' + ({ 1: 'read', 2: 'write', 3: 'delete' }[level] || level))
+      .join(', ')
     toast.add({
       severity: 'info',
-      summary: t('common.messages.info'),
-      detail: `Ruolo: ${response.data.role_name}, Permessi: ${JSON.stringify(response.data.effective_permissions)}`,
+      summary: data.role_name || t('common.messages.info'),
+      detail: perms || t('common.strings.na'),
       life: 8000
     })
     
@@ -309,7 +299,7 @@ function formatDate(dateString) {
   if (!dateString) return '-'
   
   try {
-    const date = new Date(dateString)
+    const date = parseServerDate(dateString)
     if (isNaN(date.getTime())) return '-'
     
     const locale = i18n.global.locale.value;

@@ -2,18 +2,18 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }}</label>
-        <InputText id="name" v-model="form.name" required maxlength="100" />
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required maxlength="100" />
       </div>
       
       <div class="p-field">
-        <label for="email">{{ t('common.fields.email') }}</label>
-        <InputText id="email" v-model="form.email" type="email" required maxlength="254" />
+        <label class="required" for="email">{{ t('common.fields.email') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.email') })" id="email" v-model="form.email" type="email" required maxlength="254" />
       </div>
       
       <div class="p-field">
-        <label for="role">{{ t('users.fields.role') }}</label>
-        <Dropdown 
+        <label class="required" for="role">{{ t('users.fields.role') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('users.fields.role') })" 
           id="role" 
           v-model="form.role_id" 
           :options="props.roles" 
@@ -24,8 +24,8 @@
       </div>
       
       <div class="p-field" v-if="!props.user">
-        <label for="user_password_input">{{ t('users.fields.password') }}</label>
-        <Password id="password" v-model="form.password" :feedback="false" :required="!props.user" toggleMask maxlength="100" inputId="user_password_input" />
+        <label :class="{ required: !props.user }" for="user_password_input">{{ t('users.fields.password') }}</label>
+        <Password :placeholder="t('common.placeholders.enter', { field: t('users.fields.password') })" id="password" v-model="form.password" :feedback="false" :required="!props.user" toggleMask maxlength="100" inputId="user_password_input" />
       </div>
       
       <div class="p-field" v-else-if="canResetPassword">

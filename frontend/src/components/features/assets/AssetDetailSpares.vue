@@ -22,7 +22,7 @@
       </span>
       <span v-else class="spare-edit">
         <AssetParentPicker v-model="adding" :exclude-id="asset.id" :placeholder="t('assets.spares.pick')" />
-        <Button :label="t('assets.spares.add')" icon="pi pi-plus" size="small" text :disabled="!adding" @click="addPicked" />
+        <Button class="spare-add" :label="t('assets.spares.add')" icon="pi pi-plus" size="small" outlined :disabled="!adding || addingBusy" @click="addPicked" />
         <span class="chips">
           <span v-for="s in draft" :key="s.id" class="chip">
             {{ s.name }}
@@ -89,23 +89,28 @@ function startEdit() {
   editing.value = true
 }
 
+const addingBusy = ref(false)
+
 async function addPicked() {
   const id = adding.value
-  if (!id || draft.value.some(d => d.id === id)) {
-    adding.value = null
-    return
-  }
+  // clear the pick first: a second click on Add while the name is being fetched must not add it again
+  adding.value = null
+  if (!id || addingBusy.value || draft.value.some(d => d.id === id)) return
+  addingBusy.value = true
   let name = id
   try {
     name = (await api.getAsset(id)).data.name || id
   } catch (e) {
     // keep the id as the label
+  } finally {
+    addingBusy.value = false
   }
-  draft.value = [...draft.value, { id, name }]
-  adding.value = null
+  if (!draft.value.some(d => d.id === id)) draft.value = [...draft.value, { id, name }]
 }
 
 async function save() {
+  // an asset picked in the list but not added yet is part of what the user wants to save
+  if (adding.value) await addPicked()
   saving.value = true
   error.value = ''
   try {
@@ -138,6 +143,8 @@ watch(() => props.asset?.id, (id) => { if (id) load(id) }, { immediate: true })
 .spare-link:hover { text-decoration: underline; }
 .spare-link small { color: var(--sk-text-muted, #6b7a71); font-weight: 400; }
 .spare-edit { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 16rem; }
+.spare-edit :deep(.spare-add) { width: auto; align-self: flex-start; }
+.spare-edit :deep(.p-button) { width: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip { background: var(--sk-surface-2, #eef3f0); border-radius: 1rem; padding: 0.15rem 0.6rem; font-size: 0.85rem; }
 .chip-x { border: 0; background: none; cursor: pointer; margin-left: 0.25rem; font-size: 1rem; line-height: 1; }

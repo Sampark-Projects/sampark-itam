@@ -8,7 +8,7 @@
     </div>
 
     <DataTable :value="endpoints" :loading="loading" dataKey="id">
-      <template #empty>{{ t('reports.integrations.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('reports.integrations.name')" style="min-width: 10rem" />
       <Column field="url" :header="t('reports.integrations.url')" style="min-width: 14rem">
         <template #body="{ data }"><span class="url">{{ data.url }}</span></template>
@@ -37,14 +37,14 @@
           </span>
         </template>
       </Column>
-      <Column v-if="editable" style="width: 13rem">
+      <Column v-if="editable" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <div class="actions">
-            <Button icon="pi pi-send" text rounded size="small" :aria-label="t('reports.integrations.test')" v-tooltip.top="t('reports.integrations.test')" :loading="testing === data.id" @click="test(data)" />
-            <Button icon="pi pi-key" text rounded size="small" :aria-label="t('reports.integrations.rotate')" v-tooltip.top="t('reports.integrations.rotate')" @click="rotate(data)" />
-            <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('reports.integrations.edit')" v-tooltip.top="t('reports.integrations.edit')" @click="openForm(data)" />
-            <Button icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('reports.integrations.delete')" v-tooltip.top="t('reports.integrations.delete')" @click="remove(data)" />
-          </div>
+          <RowActionsMenu :items="[
+            { label: t('reports.integrations.test'), icon: 'pi pi-send', command: () => test(data) },
+            { label: t('reports.integrations.rotate'), icon: 'pi pi-key', command: () => rotate(data) },
+            { label: t('reports.integrations.edit'), icon: 'pi pi-pencil', command: () => openForm(data) },
+            { label: t('reports.integrations.delete'), icon: 'pi pi-trash', danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -55,7 +55,7 @@
       <Button icon="pi pi-refresh" text rounded severity="secondary" :aria-label="t('reports.dashboard.refresh')" @click="loadDeliveries" />
     </div>
     <DataTable :value="deliveries" :loading="deliveriesLoading" dataKey="id" size="small">
-      <template #empty>{{ t('reports.integrations.noDeliveries') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('reports.integrations.event')" style="min-width: 10rem">
         <template #body="{ data }">{{ eventLabel(data.event) }}</template>
       </Column>
@@ -75,9 +75,11 @@
       <Column :header="t('reports.integrations.nextTry')" style="min-width: 10rem">
         <template #body="{ data }">{{ data.status === 'pending' && data.next_attempt_at ? when(data.next_attempt_at) : '' }}</template>
       </Column>
-      <Column v-if="editable" style="width: 5rem">
+      <Column v-if="editable" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button v-if="data.status === 'failed'" icon="pi pi-replay" text rounded size="small" :aria-label="t('reports.integrations.redeliver')" v-tooltip.top="t('reports.integrations.redeliver')" @click="redeliver(data)" />
+          <RowActionsMenu :items="[
+            { label: t('reports.integrations.redeliver'), icon: 'pi pi-replay', visible: data.status === 'failed', command: () => redeliver(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -90,7 +92,7 @@
       <Message v-if="formError" severity="error" :closable="false">{{ formError }}</Message>
       <div class="p-field">
         <label for="wh_name">{{ t('reports.integrations.name') }}</label>
-        <InputText id="wh_name" v-model="form.name" maxlength="100" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('reports.integrations.name') })" id="wh_name" v-model="form.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label for="wh_url">{{ t('reports.integrations.url') }}</label>
@@ -99,7 +101,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('reports.integrations.events') }}</label>
-        <MultiSelect v-model="form.events" :options="eventOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full"
+        <MultiSelect :placeholder="t('common.placeholders.select', { field: t('reports.integrations.events') })" v-model="form.events" :options="eventOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full"
                        @show="eventsOpen = true" @hide="eventsOpen = false"
                        @keydown.capture="escWasOpen = $event.key === 'Escape' && eventsOpen"
                        @keydown="escWasOpen && $event.stopPropagation()" />
@@ -141,6 +143,7 @@ import Message from 'primevue/message'
 import api from '@/api/api'
 import { usePermissions } from '../../../composables/usePermissions'
 import { apiErrorText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite } = usePermissions()

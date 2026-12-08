@@ -35,6 +35,7 @@
       <div class="col-12 md:col-6">
         <h4>{{ t('lifecycle.obsolescence.bySite') }}</h4>
         <DataTable :value="report.by_site" size="small">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="site" :header="t('lifecycle.obsolescence.site')" />
           <Column field="obsolete" :header="t('lifecycle.states.obsolete')" />
           <Column field="soon" :header="t('lifecycle.states.soon')" />
@@ -44,6 +45,7 @@
       <div class="col-12 md:col-6">
         <h4>{{ t('lifecycle.obsolescence.byCriticality') }}</h4>
         <DataTable :value="report.by_criticality" size="small">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="criticality" :header="t('lifecycle.obsolescence.criticality')" />
           <Column field="obsolete" :header="t('lifecycle.states.obsolete')" />
           <Column field="soon" :header="t('lifecycle.states.soon')" />
@@ -53,6 +55,7 @@
     </div>
 
     <DataTable v-if="report.items.length" :value="report.items" :loading="loading" size="small" paginator :rows="15" stripedRows class="mt-3">
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('lifecycle.obsolescence.assets')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.name }}</router-link>

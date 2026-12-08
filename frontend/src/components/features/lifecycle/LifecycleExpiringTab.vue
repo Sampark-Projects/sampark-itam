@@ -3,7 +3,7 @@
     <div class="toolbar">
       <div class="flex align-items-center gap-2">
         <label for="exp_days">{{ t('lifecycle.expiring.within') }}</label>
-        <Dropdown id="exp_days" v-model="days" :options="dayOptions" optionLabel="label" optionValue="value" @change="load" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('lifecycle.expiring.within') })" id="exp_days" v-model="days" :options="dayOptions" optionLabel="label" optionValue="value" @change="load" />
       </div>
       <Button
         v-if="canWrite('lifecycle')"
@@ -19,7 +19,7 @@
     <Message v-if="runMessage" :severity="runMessage.severity" :closable="true" @close="runMessage = null">{{ runMessage.text }}</Message>
 
     <DataTable :value="items" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('lifecycle.expiring.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('lifecycle.obsolescence.assets')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.name }}</router-link>

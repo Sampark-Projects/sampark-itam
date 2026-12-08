@@ -68,6 +68,7 @@
             <div v-if="previewResult.to_create.length" class="mb-4">
               <h5 class="text-lg font-medium mb-2">{{ t('pcap.strings.assetsToCreate') }}</h5>
               <DataTable :value="previewResult.to_create" class="mb-3">
+                <template #empty>{{ t('common.messages.noData') }}</template>
                 <Column field="name" :header="t('pcap.strings.name')" />
                 <Column field="ip" :header="t('pcap.strings.ip')" />
                 <Column field="mac" :header="t('pcap.strings.mac')" />
@@ -83,6 +84,7 @@
             <div v-if="previewResult.to_update.length" class="mb-4">
               <h5 class="text-lg font-medium mb-2">{{ t('pcap.strings.assetsToUpdate') }}</h5>
               <DataTable :value="previewResult.to_update" class="mb-3">
+                <template #empty>{{ t('common.messages.noData') }}</template>
                 <Column field="name" :header="t('pcap.strings.name')" />
                 <Column field="ip" :header="t('pcap.strings.ip')" />
                 <Column field="mac" :header="t('pcap.strings.mac')" />

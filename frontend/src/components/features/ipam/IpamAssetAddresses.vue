@@ -10,15 +10,15 @@
     <Message v-if="loaded && !candidates.length" severity="info" :closable="false">{{ t('ipam.assetAddresses.none') }}</Message>
     <div class="p-field">
       <label>{{ t('ipam.assetAddresses.primary4') }}</label>
-      <Dropdown v-model="form.primary_ip4_id" :options="options(4)" optionLabel="label" optionValue="value" showClear class="w-full" />
+      <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.assetAddresses.primary4') })" v-model="form.primary_ip4_id" :options="options(4)" optionLabel="label" optionValue="value" showClear class="w-full" />
     </div>
     <div class="p-field">
       <label>{{ t('ipam.assetAddresses.primary6') }}</label>
-      <Dropdown v-model="form.primary_ip6_id" :options="options(6)" optionLabel="label" optionValue="value" showClear class="w-full" />
+      <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.assetAddresses.primary6') })" v-model="form.primary_ip6_id" :options="options(6)" optionLabel="label" optionValue="value" showClear class="w-full" />
     </div>
     <div class="p-field">
       <label>{{ t('ipam.assetAddresses.oob') }}</label>
-      <Dropdown v-model="form.oob_ip_id" :options="options(null)" optionLabel="label" optionValue="value" showClear class="w-full" />
+      <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.assetAddresses.oob') })" v-model="form.oob_ip_id" :options="options(null)" optionLabel="label" optionValue="value" showClear class="w-full" />
     </div>
     <template #footer>
       <Button :label="t('common.actions.cancel')" text severity="secondary" @click="emit('update:visible', false)" />

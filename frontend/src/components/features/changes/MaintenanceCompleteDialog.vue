@@ -8,33 +8,33 @@
     <p v-if="record" class="muted"><strong>{{ record.title }}</strong> · {{ t(`changes.maintenance.kinds.${record.kind}`) }}</p>
     <div class="grid">
       <div class="col-12 md:col-6">
-        <label for="mc_date">{{ t('changes.maintenance.performedOn') }} *</label>
-        <Calendar id="mc_date" v-model="form.performed_on" dateFormat="dd/mm/yy" showIcon class="w-full" :maxDate="maxDate" />
+        <label class="required" for="mc_date">{{ t('changes.maintenance.performedOn') }}</label>
+        <Calendar :placeholder="t('common.placeholders.select', { field: t('changes.maintenance.performedOn') })" id="mc_date" v-model="form.performed_on" dateFormat="dd/mm/yy" showIcon class="w-full" :maxDate="maxDate" />
       </div>
       <div class="col-12 md:col-6">
         <label for="mc_by">{{ t('changes.maintenance.performedBy') }}</label>
-        <InputText id="mc_by" v-model="form.performed_by" maxlength="255" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.maintenance.performedBy') })" id="mc_by" v-model="form.performed_by" maxlength="255" class="w-full" />
       </div>
       <div class="col-12 md:col-6">
         <label for="mc_vendor">{{ t('changes.maintenance.vendor') }}</label>
-        <InputText id="mc_vendor" v-model="form.vendor" maxlength="255" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.maintenance.vendor') })" id="mc_vendor" v-model="form.vendor" maxlength="255" class="w-full" />
       </div>
       <div class="col-6 md:col-3">
         <label for="mc_cost">{{ t('changes.maintenance.cost') }}</label>
-        <InputNumber id="mc_cost" v-model="form.cost_amount" :min="0" :maxFractionDigits="2" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('changes.maintenance.cost') })" id="mc_cost" v-model="form.cost_amount" :min="0" :maxFractionDigits="2" class="w-full" />
       </div>
       <div class="col-6 md:col-3">
         <label for="mc_cur">{{ t('changes.maintenance.currency') }}</label>
-        <InputText id="mc_cur" v-model="form.cost_currency" maxlength="3" class="w-full currency" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.maintenance.currency') })" id="mc_cur" v-model="form.cost_currency" maxlength="3" class="w-full currency" />
       </div>
       <div class="col-12">
         <label for="mc_notes">{{ t('changes.maintenance.notes') }}</label>
-        <Textarea id="mc_notes" v-model="form.notes" rows="2" autoResize class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('changes.maintenance.notes') })" id="mc_notes" v-model="form.notes" rows="2" autoResize class="w-full" />
       </div>
       <div class="col-12">
         <label>{{ t('changes.maintenance.parts') }}</label>
         <div v-for="(p, i) in form.parts" :key="i" class="part-row">
-          <Dropdown v-model="p.spare_part_id" :options="partOptions" optionLabel="label" optionValue="value" filter class="part-select" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('changes.maintenance.parts') })" v-model="p.spare_part_id" :options="partOptions" optionLabel="label" optionValue="value" filter class="part-select" />
           <InputNumber v-model="p.quantity" :min="1" showButtons class="part-qty" />
           <Button icon="pi pi-trash" text rounded severity="danger" size="small" @click="form.parts.splice(i, 1)" />
         </div>
@@ -42,12 +42,12 @@
       </div>
       <div v-if="record && ['upgrade', 'patch'].includes(record.kind)" class="col-12 md:col-6">
         <label for="mc_ver">{{ t('changes.upgrade.installedVersion') }}</label>
-        <InputText id="mc_ver" v-model="form.to_version" maxlength="100" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.upgrade.installedVersion') })" id="mc_ver" v-model="form.to_version" maxlength="100" class="w-full" />
         <small class="muted">{{ t('changes.upgrade.completeHint') }}</small>
       </div>
       <div v-if="record && record.kind === 'preventive' && !record.plan_id" class="col-12 md:col-6">
         <label for="mc_next">{{ t('changes.maintenance.nextDue') }}</label>
-        <Calendar id="mc_next" v-model="form.next_due_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+        <Calendar :placeholder="t('common.placeholders.select', { field: t('changes.maintenance.nextDue') })" id="mc_next" v-model="form.next_due_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
       </div>
     </div>
     <small v-if="error" class="p-error block">{{ error }}</small>

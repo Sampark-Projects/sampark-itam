@@ -11,10 +11,11 @@
         <Dropdown v-if="!readOnly" v-model="doc.category" :options="categoryOptions" optionLabel="label" optionValue="value"
                   showClear :placeholder="t('assets.documents.category')" class="mb-2 w-full md:w-20rem" />
         <Textarea v-if="!readOnly" v-model="doc.description" :placeholder="t('assets.documents.descriptionPlaceholder')" class="mb-2" rows="3" />
-        <FileUpload v-if="!readOnly" name="file" :customUpload="true" :auto="true" :multiple="false" :chooseLabel="t('assets.documents.chooseLabel')"
+        <FileUpload v-if="!readOnly" name="file" :customUpload="true" :auto="false" :multiple="false" :chooseLabel="t('assets.documents.chooseLabel')"
           :uploadLabel="t('assets.documents.uploadLabel')" accept=".pdf,.doc,.docx,.txt" @uploader="uploadDoc" />
 
         <DataTable :value="documents" class="mt-4">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('assets.documents.name')" />
           <Column :header="t('assets.documents.category')">
             <template #body="{ data }">
@@ -24,15 +25,12 @@
             </template>
           </Column>
           <Column field="description" :header="t('assets.documents.description')" />
-          <Column header="Download">
+          <Column :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-download" text @click="downloadDoc(data)" />
-            </template>
-          </Column>
-          <Column v-if="!readOnly" :header="t('common.strings.actions')">
-            <template #body="{ data }">
-              <Button icon="pi pi-trash" severity="danger" size="small" @click="deleteDoc(data.id)"
-                :aria-label="t('common.actions.delete')" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.download'), icon: 'pi pi-download', command: () => downloadDoc(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: !readOnly, danger: true, command: () => deleteDoc(data.id) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -54,6 +52,7 @@ import { DOCUMENT_CATEGORIES, categoryLabel } from '../../../../utils/workflowFi
 import { useToast } from 'primevue/usetoast'
 import api from '@/api/api'
 import { useI18n } from 'vue-i18n'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 

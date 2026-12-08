@@ -25,6 +25,8 @@ export function apiErrorText(err, t) {
   let extra = ''
   if (Array.isArray(detail)) extra = detail.map(d => d.msg).join('; ')
   else if (typeof detail === 'string' && detail !== code) extra = detail
+  // "Invalid input data" is both the translated code and the server's detail: say it once
+  if (extra === base) extra = ''
   return `${base} ${extra}`.trim()
 }
 

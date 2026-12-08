@@ -587,7 +587,8 @@ async def validation_exception_handler(
         validation_errors.append({
             "field": field,
             "error_code": error_code,
-            "type": error["type"]
+            "type": error["type"],
+            "message": error_msg
         })
     
     # Return the validation error details

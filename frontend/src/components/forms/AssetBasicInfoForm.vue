@@ -10,8 +10,8 @@
       <div class="grid">
         <div class="col-12 md:col-6">
           <div class="p-field">
-            <label for="name">{{ t('common.fields.name') }} <span class="required">*</span></label>
-            <InputText 
+            <label class="required" for="name">{{ t('common.fields.name') }}</label>
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" 
               id="name" 
               v-model="form.name" 
               :class="{ 'p-invalid': errors.name }"
@@ -25,8 +25,8 @@
         
         <div class="col-12 md:col-6">
           <div class="p-field">
-            <label for="asset_type_id">{{ t('common.fields.type') }} <span class="required">*</span></label>
-            <Dropdown 
+            <label class="required" for="asset_type_id">{{ t('common.fields.type') }}</label>
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('common.fields.type') })" 
               id="asset_type_id" 
               v-model="form.asset_type_id" 
               :options="assetTypes" 
@@ -42,8 +42,8 @@
 
         <div class="col-12 md:col-6">
           <div class="p-field">
-            <label for="manufacturer_id">{{ t('manufacturers.strings.manufacturer') }} <span class="required">*</span></label>
-            <Dropdown 
+            <label class="required" for="manufacturer_id">{{ t('manufacturers.strings.manufacturer') }}</label>
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('manufacturers.strings.manufacturer') })" 
               id="manufacturer_id" 
               v-model="form.manufacturer_id" 
               :options="manufacturers" 
@@ -59,7 +59,7 @@
 
         <div class="col-12 md:col-6">
           <div class="p-field">
-            <label for="status_id">{{ t('common.fields.status') }} <span class="required">*</span></label>
+            <label class="required" for="status_id">{{ t('common.fields.status') }}</label>
             <Dropdown 
               id="status_id" 
               v-model="form.status_id" 

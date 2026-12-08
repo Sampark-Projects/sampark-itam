@@ -7,8 +7,8 @@
   <div class="asset-detail" v-if="asset">
     <AssetDetailHeader
       :asset="asset"
-      :riskBreakdown="riskTabRef?.riskBreakdown"
-      :totalRiskScore="riskTabRef?.getTotalRiskScore ? riskTabRef.getTotalRiskScore() : null"
+      :riskBreakdown="riskTabRef?.riskLoaded ? riskTabRef.riskBreakdown : null"
+      :totalRiskScore="riskTabRef?.riskLoaded && riskTabRef.getTotalRiskScore ? riskTabRef.getTotalRiskScore() : null"
       :canWrite="canWrite"
       @edit="showEditDialog = true"
       @print="openPrintDialog"
@@ -99,7 +99,13 @@
         </template>
         <div class="asset-notes" v-if="asset.description" v-html="sanitizedDescription"></div>
         <div v-else class="asset-notes-empty">{{ t('assets.notes.noNotes') }}</div>
-        <Button class="mt-3" icon="pi pi-pencil" :label="asset.description ? t('assets.notes.editNote') : t('assets.notes.addNote')" @click="showNoteDialog = true" v-if="canWrite('assets')" />
+        <Button
+          v-if="canWrite('assets')"
+          class="mt-3"
+          :icon="asset.description ? 'pi pi-pencil' : 'pi pi-plus'"
+          :label="asset.description ? t('assets.notes.editNote') : t('assets.notes.addNote')"
+          @click="openNoteDialog"
+        />
         <Dialog v-model:visible="showNoteDialog" :header="t('assets.notes.editNote')" modal style="width: 600px" :closable="true" :dismissableMask="true">
           <template #default>
             <QuillEditor v-model:content="noteDraft" contentType="html" style="min-height:200px" />
@@ -443,11 +449,7 @@ function onCustomFieldsSaved(updatedFields) {
     ...asset.value, 
     custom_fields: { ...newCustomFields }
   }
-  toast.add({ 
-    severity: 'success', 
-    summary: t('common.messages.success'), 
-    detail: t('assets.messages.customFieldsUpdated') 
-  })
+  // the custom-fields card already showed the success message
 }
 
 // Edit asset
@@ -530,6 +532,7 @@ function getRemoteAccessTypeLabel(value) {
 // --- CONNESSIONI E GRAFO ---
 const showNoteDialog = ref(false)
 const noteDraft = ref('')
+function openNoteDialog() { showNoteDialog.value = true }
 watch(showNoteDialog, (val) => {
   if (val) noteDraft.value = asset.value?.description || ''
 })

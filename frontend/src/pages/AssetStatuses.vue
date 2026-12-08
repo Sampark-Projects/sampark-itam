@@ -10,6 +10,7 @@
       />
     </div>
     <DataTable :value="statuses" :loading="loading" paginator :rows="10" :rowsPerPageOptions="[5, 10, 25]">
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('common.fields.name')" sortable></Column>
       <Column field="description" :header="t('common.fields.description')"></Column>
       <Column field="color" :header="t('common.fields.color')">
@@ -23,20 +24,12 @@
           <i :class="data.active ? 'pi pi-check text-green-500' : 'pi pi-times text-red-500'" />
         </template>
       </Column>
-      <Column v-if="canWrite('asset_statuses') || canDelete('asset_statuses')" :header="t('common.strings.actions')">
+      <Column v-if="canWrite('asset_statuses') || canDelete('asset_statuses')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button 
-            v-if="canWrite('asset_statuses')"
-            icon="pi pi-pencil" 
-            class="p-button-rounded p-button-text p-button-info" 
-            @click="editStatus(data)" 
-          />
-          <Button 
-            v-if="canDelete('asset_statuses')"
-            icon="pi pi-trash" 
-            class="p-button-rounded p-button-text p-button-danger" 
-            @click="deleteStatus(data.id)" 
-          />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('asset_statuses'), command: () => editStatus(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('asset_statuses'), danger: true, command: () => deleteStatus(data.id) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -60,6 +53,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const toast = useToast()
 const { t } = useI18n()

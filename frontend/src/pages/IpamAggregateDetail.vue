@@ -45,7 +45,7 @@
       </div>
       <DataTable :value="children" :loading="childLoading" dataKey="prefix" lazy paginator :rows="childRows" :first="childFirst" :totalRecords="childTotal"
                  :rowsPerPageOptions="[25, 50, 100]" :rowClass="r => (r.available ? 'free-row' : '')" @page="onChildPage">
-        <template #empty>{{ t('ipam.prefixes.noChildren') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column :header="t('ipam.prefixes.fields.prefix')">
           <template #body="{ data }">
             <router-link v-if="!data.available" :to="`/ipam/prefixes/${data.id}`" class="mono">{{ data.prefix }}</router-link>

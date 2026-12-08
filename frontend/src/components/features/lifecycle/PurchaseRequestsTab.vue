@@ -16,7 +16,7 @@
     </div>
 
     <DataTable :value="orders" :loading="loading" dataKey="id" selectionMode="single" @row-click="e => openDetail(e.data.id)" class="rows">
-      <template #empty>{{ t('procurement.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="code" :header="t('procurement.code')" style="width: 7rem" />
       <Column field="title" :header="t('procurement.title')" />
       <Column :header="t('procurement.status')" style="width: 9rem">
@@ -38,27 +38,27 @@
       <div class="grid">
         <div class="col-12 p-field">
           <label for="pr_title">{{ t('procurement.title') }}</label>
-          <InputText id="pr_title" v-model="form.title" maxlength="150" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('procurement.title') })" id="pr_title" v-model="form.title" maxlength="150" class="w-full" />
         </div>
         <div class="col-12 md:col-6 p-field">
           <label for="pr_just">{{ t('procurement.justification') }}</label>
-          <Textarea id="pr_just" v-model="form.justification" rows="3" class="w-full" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('procurement.justification') })" id="pr_just" v-model="form.justification" rows="3" class="w-full" />
         </div>
         <div class="col-12 md:col-6 p-field">
           <label for="pr_spec">{{ t('procurement.specification') }}</label>
-          <Textarea id="pr_spec" v-model="form.specification" rows="3" class="w-full" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('procurement.specification') })" id="pr_spec" v-model="form.specification" rows="3" class="w-full" />
         </div>
         <div class="col-12 md:col-4 p-field">
           <label>{{ t('procurement.site') }}</label>
-          <Dropdown v-model="form.site_id" :options="sites" optionLabel="name" optionValue="id" showClear filter class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('procurement.site') })" v-model="form.site_id" :options="sites" optionLabel="name" optionValue="id" showClear filter class="w-full" />
         </div>
         <div class="col-12 md:col-4 p-field">
           <label>{{ t('procurement.supplier') }}</label>
-          <Dropdown v-model="form.supplier_id" :options="suppliers" optionLabel="name" optionValue="id" showClear filter class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('procurement.supplier') })" v-model="form.supplier_id" :options="suppliers" optionLabel="name" optionValue="id" showClear filter class="w-full" />
         </div>
         <div class="col-12 md:col-4 p-field">
           <label for="pr_vendor">{{ t('procurement.vendor') }}</label>
-          <InputText id="pr_vendor" v-model="form.vendor_name" maxlength="255" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('procurement.vendor') })" id="pr_vendor" v-model="form.vendor_name" maxlength="255" class="w-full" />
         </div>
         <div class="col-6 md:col-4 p-field">
           <label for="pr_cur">{{ t('procurement.currency') }}</label>
@@ -66,7 +66,7 @@
         </div>
         <div class="col-6 md:col-4 p-field">
           <label>{{ t('procurement.expectedDelivery') }}</label>
-          <Calendar v-model="form.expected_delivery_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('procurement.expectedDelivery') })" v-model="form.expected_delivery_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
         </div>
       </div>
 
@@ -78,8 +78,14 @@
                   :placeholder="t('procurement.manufacturer')" class="l-maker" />
         <InputText v-model="line.model" maxlength="255" :placeholder="t('procurement.model')" class="l-model" />
         <InputText v-model="line.description" maxlength="255" :placeholder="t('procurement.description')" class="l-desc" />
-        <InputNumber v-model="line.quantity" :min="1" :max="100000" :useGrouping="false" :placeholder="t('procurement.quantity')" class="l-qty" />
-        <InputNumber v-model="line.unit_cost" :min="0" :minFractionDigits="0" :maxFractionDigits="2" :placeholder="t('procurement.unitCost')" class="l-cost" />
+        <div class="l-qty">
+          <label class="l-lbl">{{ t('procurement.quantity') }}</label>
+          <InputNumber v-model="line.quantity" :min="1" :max="100000" :useGrouping="false" :placeholder="t('procurement.quantity')" />
+        </div>
+        <div class="l-cost">
+          <label class="l-lbl">{{ t('procurement.unitCost') }}</label>
+          <InputNumber v-model="line.unit_cost" :min="0" :minFractionDigits="0" :maxFractionDigits="2" :placeholder="t('procurement.unitCost')" />
+        </div>
         <Button icon="pi pi-times" text rounded severity="danger" :aria-label="t('procurement.removeLine')" @click="form.lines.splice(i, 1)" />
       </div>
       <Button :label="t('procurement.addLine')" icon="pi pi-plus" text size="small" @click="form.lines.push(blankLine())" />
@@ -590,6 +596,9 @@ onMounted(load)
 .l-qty { flex: 0 0 6rem; }
 .l-cost { flex: 0 0 8rem; }
 .l-qty :deep(input), .l-cost :deep(input) { width: 100%; }
+.l-qty :deep(.p-inputnumber), .l-cost :deep(.p-inputnumber) { width: 100%; }
+.l-lbl { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.15rem; color: var(--sk-text-muted, #6b7a71); }
+.line-row { align-items: flex-end; }
 .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; }
 .block-text { margin: 0 0 0.5rem; font-size: 0.9rem; white-space: pre-wrap; }
 .lines-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }

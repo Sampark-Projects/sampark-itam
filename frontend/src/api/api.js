@@ -551,6 +551,15 @@ export default {
   deleteUser(id) {
     return api.delete(`/users/${id}`)
   },
+  getUsersTrash(params) {
+    return api.get('/users/trash', { params })
+  },
+  restoreUser(id) {
+    return api.post(`/users/${id}/restore`)
+  },
+  hardDeleteUser(id) {
+    return api.delete(`/users/${id}/hard`)
+  },
   logout() {
     return api.post('/logout')
   },
@@ -593,6 +602,15 @@ export default {
     return api.put(`/suppliers/${supplierId}/contacts`, contactIds, {
       headers: { 'Content-Type': 'application/json' }
     })
+  },
+  getSupplierDocuments(supplierId) {
+    return api.get(`/suppliers/${supplierId}/documents`)
+  },
+  uploadSupplierDocument(supplierId, formData) {
+    return api.post(`/suppliers/${supplierId}/documents/upload`, formData)
+  },
+  deleteSupplierDocument(supplierId, documentId) {
+    return api.delete(`/suppliers/${supplierId}/documents/${documentId}`)
   },
   deleteSupplierContact(supplierId, contactId) {
     return api.delete(`/suppliers/${supplierId}/contacts/${contactId}`)

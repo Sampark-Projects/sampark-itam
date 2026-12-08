@@ -38,7 +38,7 @@
 
         <div class="field">
           <label class="block text-sm font-medium mb-2">{{ t('discoveredDevices.filters.probe') }}</label>
-          <Dropdown
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('discoveredDevices.filters.probe') })"
             v-model="filters.probe_id"
             :options="probes"
             optionLabel="name"
@@ -50,7 +50,7 @@
 
         <div class="field">
           <label class="block text-sm font-medium mb-2">{{ t('discoveredDevices.filters.site') }}</label>
-          <Dropdown
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('discoveredDevices.filters.site') })"
             v-model="filters.site_id"
             :options="sites"
             optionLabel="name"
@@ -103,32 +103,11 @@
       </template>
 
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button
-            v-if="data.best_match_asset_id"
-            icon="pi pi-link"
-            size="small"
-            severity="help"
-            :disabled="!canManageDiscoveredDevices"
-            @click="assignToMatchedAsset(data)"
-            v-tooltip.top="t('discoveredDevices.actions.assignTooltip')"
-          />
-          <Button
-            icon="pi pi-plus"
-            size="small"
-            severity="success"
-            :disabled="!canManageDiscoveredDevices"
-            @click="openOnboardDialog(data)"
-            v-tooltip.top="t('discoveredDevices.actions.onboardTooltip')"
-          />
-          <Button
-            icon="pi pi-pencil"
-            size="small"
-            severity="primary"
-            :disabled="!canManageDiscoveredDevices"
-            @click="openEditDialog(data)"
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('discoveredDevices.actions.assignTooltip'), icon: 'pi pi-link', visible: data.best_match_asset_id, disabled: !canManageDiscoveredDevices, command: () => assignToMatchedAsset(data) },
+          { label: t('discoveredDevices.actions.onboardTooltip'), icon: 'pi pi-plus', disabled: !canManageDiscoveredDevices, command: () => openOnboardDialog(data) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', disabled: !canManageDiscoveredDevices, command: () => openEditDialog(data) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -146,7 +125,7 @@
         <div class="grid grid-cols-1 gap-4">
           <div class="field">
             <label class="block text-sm font-medium mb-2">{{ t('discoveredDevices.filters.status') }}</label>
-            <Dropdown
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('discoveredDevices.filters.status') })"
               v-model="editForm.status"
               :options="statusOptions"
               optionLabel="label"
@@ -157,7 +136,7 @@
 
           <div class="field">
             <label class="block text-sm font-medium mb-2">{{ t('common.fields.notes') }}</label>
-            <Textarea v-model="editForm.notes" rows="4" class="w-full" />
+            <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.notes') })" v-model="editForm.notes" rows="4" class="w-full" />
           </div>
         </div>
       </template>
@@ -178,11 +157,11 @@
         <div class="grid grid-cols-1 gap-3">
           <div class="field">
             <label class="block text-sm font-medium mb-2">{{ t('discoveredDevices.onboard.assetName') }}</label>
-            <InputText v-model="onboardForm.name" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('discoveredDevices.onboard.assetName') })" v-model="onboardForm.name" class="w-full" />
           </div>
           <div class="field">
             <label class="block text-sm font-medium mb-2">{{ t('discoveredDevices.onboard.tagOptional') }}</label>
-            <InputText v-model="onboardForm.tag" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('discoveredDevices.onboard.tagOptional') })" v-model="onboardForm.tag" class="w-full" />
           </div>
           <small class="text-color-secondary">
             {{ t('discoveredDevices.onboard.hint') }}
@@ -207,6 +186,7 @@ import Textarea from 'primevue/textarea'
 import Tag from 'primevue/tag'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 
 const { t } = useI18n()

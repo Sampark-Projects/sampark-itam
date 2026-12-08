@@ -375,7 +375,7 @@ h2, h3 { color: var(--sk-heading); }
   border-bottom: 1px solid var(--sk-border);
   padding: 1rem 1.25rem;
 }
-.p-dialog .p-dialog-header .p-dialog-title { font-size: 1.05rem; font-weight: 600; }
+.p-dialog .p-dialog-header .p-dialog-title { font-size: 1.35rem; font-weight: 700; }
 .p-dialog .p-dialog-content { background: #fff; color: var(--sk-text); }
 .p-dialog .p-dialog-footer { background: #fff; border-top: 1px solid var(--sk-border); }
 
@@ -579,3 +579,56 @@ h2, h3 { color: var(--sk-heading); }
   color: var(--sk-primary-dark);
 }
 @media (max-width: 600px) { .dfields { grid-template-columns: 1fr; } }
+
+/* ---------- Multi-select: "Select All" label next to the top checkbox ---------- */
+.p-multiselect-panel .p-multiselect-header { gap: 0.5rem; }
+.p-multiselect-panel .p-multiselect-header .p-checkbox {
+  flex: 0 0 auto;
+  margin-right: 5.5rem; /* room for the label below */
+  position: relative;
+}
+.p-multiselect-panel .p-multiselect-header .p-checkbox::after {
+  content: var(--select-all-label, 'Select All');
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--sk-text, #1f2d26);
+  cursor: pointer;
+  pointer-events: none;
+}
+
+/* The search box is read-only while its search is running: no typing until the results are in */
+.p-inputtext.search-busy { cursor: progress; }
+
+/* ---------- Required fields: a red asterisk after the label ---------- */
+label.required::after {
+  content: ' *';
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* Opening a dropdown inside a dialog focuses its search box, and the browser then scrolls every
+   ancestor to show it - including the dialog frame, which pushed the title off the top.
+   `clip` keeps the rounded corners but cannot be scrolled; the dialog body still scrolls on its own. */
+.p-dialog { overflow: clip; }
+
+.change-dialog .p-dialog-header, .sk-center-dialog .p-dialog-header { justify-content: center; text-align: center; }
+
+/* ---------- Confirmation dialogs (delete etc.) ---------- */
+.p-confirm-dialog .p-dialog-header { justify-content: center; text-align: center; }
+.p-confirm-dialog .p-dialog-header .p-dialog-title { flex: 1; text-align: center; }
+.p-confirm-dialog .p-confirm-dialog-message { margin-left: 0; text-align: center; }
+.p-confirm-dialog .p-dialog-content { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem; text-align: center; }
+.p-confirm-dialog .p-dialog-footer, .sk-confirm-dialog .p-dialog-footer { display: flex; justify-content: center; gap: 0.75rem; padding: 1rem 1.5rem 1.5rem; }
+.p-confirm-dialog .p-dialog-footer .p-button, .sk-confirm-dialog .p-dialog-footer .p-button { min-width: 7.5rem; justify-content: center; }
+.sk-confirm-dialog .p-dialog-header { justify-content: center; text-align: center; }
+.sk-confirm-dialog .p-dialog-header .p-dialog-title { flex: 1; text-align: center; }
+.sk-confirm-dialog .p-dialog-footer > div { justify-content: center !important; }
+.sk-confirm-dialog .confirm-content { text-align: center; }
+
+/* ---------- Detail page header: Back button and title on one line ---------- */
+.page-header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.page-header-row h1 { margin: 0; }

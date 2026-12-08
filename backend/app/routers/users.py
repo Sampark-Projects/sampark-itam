@@ -366,14 +366,7 @@ def import_users_xlsx_confirm(
     return {"created": created, "updated": updated, "errors": errors}
 
 
-@router.delete("/{user_id}")
-@audit_log_action("delete", "User", model_class=User)
-def delete_user(
-    user_id: uuid.UUID,
-    request: Request,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
+def _user_with_no_api_keys(db, user_id, current_user):
     user = crud_users.get_user(db, user_id, current_user.tenant_id)
     if not user:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.USER_NOT_FOUND)
@@ -383,13 +376,70 @@ def delete_user(
         raise ErrorCodeException(
             status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
             detail=f"This user created {keys} API key(s). Delete those keys or deactivate the user instead.")
+    return user
+
+
+@router.get("/trash", response_model=List[UserRead])
+def list_deleted_users(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1),
+):
+    return crud_users.get_deleted_users(db, current_user.tenant_id, skip=skip, limit=limit)
+
+
+@router.delete("/{user_id}")
+@audit_log_action("delete", "User", model_class=User)
+def delete_user(
+    user_id: uuid.UUID,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    user = _user_with_no_api_keys(db, user_id, current_user)
+    if user.id == current_user.id:
+        raise ErrorCodeException(
+            status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
+            detail="You cannot delete your own account.")
+    crud_users.soft_delete_user(db, user)
+    return None
+
+
+@router.post("/{user_id}/restore", response_model=UserRead)
+@audit_log_action("restore", "User", model_class=User)
+def restore_user(
+    user_id: uuid.UUID,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    user = crud_users.get_user(db, user_id, current_user.tenant_id)
+    if not user or user.deleted_at is None:
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.USER_NOT_FOUND)
+    return crud_users.restore_user(db, user)
+
+
+@router.delete("/{user_id}/hard")
+@audit_log_action("hard_delete", "User", model_class=User)
+def hard_delete_user(
+    user_id: uuid.UUID,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    user = _user_with_no_api_keys(db, user_id, current_user)
+    if user.deleted_at is None:
+        raise ErrorCodeException(
+            status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
+            detail="Move the user to the trash first.")
     try:
         crud_users.delete_user(db, user)
     except IntegrityError:
         db.rollback()
         raise ErrorCodeException(
             status_code=409, error_code=ErrorCode.DELETE_USER_FAILED,
-            detail="This user is still referenced by other records. Deactivate the user instead.")
+            detail="This user is still referenced by other records and cannot be deleted for good.")
     return None
 
 

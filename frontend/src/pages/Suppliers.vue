@@ -90,50 +90,14 @@
       </template>
 
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="goToDetail(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('suppliers')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('suppliers')"
-            icon="pi pi-copy" 
-            size="small"
-            severity="info"
-            :loading="duplicating"
-            @click="duplicateSupplier(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canDelete('suppliers')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteSupplier(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('suppliers')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreSupplier(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('suppliers')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteSupplier(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('suppliers')), command: () => openEditDialog(data) },
+          { label: t('common.actions.duplicate'), icon: 'pi pi-copy', visible: (!trashMode && canWrite('suppliers')), command: () => duplicateSupplier(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('suppliers')), danger: true, command: () => deleteSupplier(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('suppliers')), command: () => restoreSupplier(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('suppliers')), danger: true, command: () => hardDeleteSupplier(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -209,6 +173,16 @@
       @imported="onSupplierImportResult"
     />
     
+    <div v-if="trashMode && canDelete('suppliers')" class="mt-4 flex justify-content-end">
+      <Button 
+        icon="pi pi-times" 
+        :label="t('common.actions.emptyTrash')" 
+        severity="danger"
+        :disabled="!suppliers.length"
+        @click="handleEmptyTrash"
+      />
+    </div>
+    
     <BaseConfirmDialog
       v-model:showConfirmDialog="showConfirmDialog"
       :confirmData="confirmData"
@@ -231,6 +205,7 @@ import { useDuplicate } from '../composables/useDuplicate'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import SupplierForm from '../components/forms/SupplierForm.vue'

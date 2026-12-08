@@ -53,6 +53,7 @@
       <div v-if="previewResult.to_create && previewResult.to_create.length">
         <h4 class="mb-1">{{ t('assets.assetImport.toCreate') }}</h4>
         <DataTable :value="previewResult.to_create" scrollable :scrollHeight="'20vh'">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column v-for="col in columns" :key="col.field" :field="col.field" :header="t(col.header)" />
           <Column field="extra" :header="t('assets.assetImport.extraColumns')">
             <template #body="{ data }">
@@ -64,6 +65,7 @@
       <div v-if="previewResult.to_update && previewResult.to_update.length">
         <h4 class="mt-3 mb-1">{{ t('assets.assetImport.toUpdate') }}</h4>
         <DataTable :value="previewResult.to_update" scrollable :scrollHeight="'20vh'">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="tag" :header="t('assets.assetForm.tag')" />
           <Column field="diff" :header="t('assets.assetImport.differences')">
             <template #body="{ data }">
@@ -123,6 +125,16 @@ const columns = ref([
 const loading = ref(false)
 const error = ref('')
 const previewResult = ref(null)
+
+// Old file, errors and preview must not show up again when the dialog is reopened
+watch(() => props.visible, (open) => {
+  if (open) {
+    file.value = null
+    error.value = ''
+    previewResult.value = null
+    loading.value = false
+  }
+})
 
 // Computed property per determinare se il pulsante deve essere disabilitato
 const isConfirmDisabled = computed(() => {

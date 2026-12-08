@@ -7,7 +7,10 @@
     @update:visible="val => $emit('update:showConfirmDialog', val)"
     :header="confirmData?.title || t('common.actions.confirm')" 
     :modal="true" 
-    :style="{ width: '400px' }"
+    :style="{ width: '420px' }"
+    class="sk-confirm-dialog"
+    :draggable="false"
+    :blockScroll="true"
     :closable="true"
     :closeOnEscape="true"
   >
@@ -29,7 +32,7 @@
     </div>
     
     <template #footer>
-      <div class="flex justify-content-end gap-2">
+      <div class="flex justify-content-center gap-2">
         <Button 
           :label="t('common.actions.cancel')" 
           class="p-button-text" 
@@ -105,12 +108,13 @@ const iconColor = computed(() => {
 
 const confirmButtonLabel = computed(() => {
   if (!props.confirmData) return t('common.actions.confirm')
+  if (props.confirmData.confirmLabel) return props.confirmData.confirmLabel
   
   switch (props.confirmData.type) {
     case 'delete':
       return props.confirmData.hardDelete ? t('common.actions.deletePermanently') : t('common.actions.delete')
     case 'bulk':
-      return t(`common.actions.${props.confirmData.action.charAt(0).toUpperCase() + props.confirmData.action.slice(1)}`)
+      return t('common.actions.confirm')
     case 'emptyTrash':
       return t('common.actions.emptyTrash')
     default:

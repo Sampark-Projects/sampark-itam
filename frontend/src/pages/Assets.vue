@@ -263,16 +263,12 @@
       <template #body-actions="{ data }">
         <div class="flex gap-2">
           <!-- Edit and Delete are in the three-dot menu, shown as words -->
-          <Button
-            v-if="!trashMode && (canWrite('assets') || canDelete('assets'))"
-            icon="pi pi-ellipsis-v"
-            size="small"
-            severity="secondary"
-            outlined
-            :aria-label="t('common.strings.actions')"
-            aria-haspopup="true"
-            aria-controls="asset_row_menu"
-            @click="openRowMenu($event, data)"
+          <RowActionsMenu
+            v-if="!trashMode"
+            :items="[
+              { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('assets'), command: () => openEdit(t('assets.edit'), data) },
+              { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('assets'), danger: true, command: () => deleteAsset(data.id) }
+            ]"
           />
           <Button 
             v-if="trashMode && canWrite('assets')" 
@@ -326,7 +322,6 @@
     />
     
 
-    <Menu id="asset_row_menu" ref="rowMenu" :model="rowMenuItems" :popup="true" />
 
     <AssetsBulkActions
       v-model:visible="showBulkDialog"
@@ -341,6 +336,7 @@
 
     <AssetsTrashActions 
       :trashMode="trashMode"
+      :isEmpty="!totalAssets"
       @emptyTrash="confirmEmptyTrash"
     />
   </div>
@@ -363,6 +359,8 @@ import Tag from 'primevue/tag'
 import Menu from 'primevue/menu'
 import AssetForm from '../components/forms/AssetForm.vue'
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
+import { showFieldErrors } from '../utils/fieldErrors'
 import BaseDialog from '../components/base/BaseDialog.vue'
 
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
@@ -426,6 +424,7 @@ const {
   confirmData, 
   confirmDelete, 
   confirmBulkAction, 
+  confirmAction, 
   confirmEmptyTrash: confirmEmptyTrashFn, // rinominato
   executeConfirmedAction,
   closeConfirmDialog 
@@ -546,7 +545,7 @@ function debouncedFetchAssets() {
     if (!isInitializing.value) {
       fetchAssets()
     }
-  }, 300)
+  }, 500)
 }
 
 // Funzione per sincronizzare i filtri con l'URL
@@ -1085,6 +1084,8 @@ async function createAsset(assetData) {
     await fetchAssets()
   } catch (error) {
     // say why when the server did (for example the chosen IP address was taken in the meantime)
+    // a problem with one field (a duplicate tag, a bad value) is shown under that field
+    if (showFieldErrors(error, t)) return
     const reason = error?.response?.data?.detail
     toast.add({
       severity: 'error',
@@ -1101,6 +1102,7 @@ async function updateAsset(assetData) {
     close()
     await fetchAssets()
   } catch (error) {
+    if (showFieldErrors(error, t)) return
     const reason = error?.response?.data?.detail
     toast.add({ severity: 'error', summary: t('common.messages.error'), detail: typeof reason === 'string' ? `${t('assets.messages.updateError')} ${reason}` : t('assets.messages.updateError'), life: 5000 })
   }
@@ -1120,15 +1122,6 @@ async function deleteAsset(id) {
 }
 
 // the three-dot menu of a row: one menu for the whole table, filled with the actions the user may do on that asset
-const rowMenu = ref()
-const rowMenuItems = ref([])
-function openRowMenu(event, asset) {
-  const items = []
-  if (canWrite('assets')) items.push({ label: t('common.actions.edit'), command: () => openEdit(t('assets.edit'), asset) })
-  if (canDelete('assets')) items.push({ label: t('common.actions.delete'), class: 'row-menu-danger', command: () => deleteAsset(asset.id) })
-  rowMenuItems.value = items
-  rowMenu.value.toggle(event)
-}
 
 const assetsWithIP = computed(() =>
   assets.value.map(asset => ({
@@ -1180,12 +1173,12 @@ async function onBulkUpdate(bulkData) {
 
 function confirmBulkSoftDelete() {
   const assetNames = selectedAssets.value.map(asset => asset.name).join(', ')
-  confirmBulkAction(
-    selectedAssets.value,
-    'soft_delete',
-    () => bulkSoftDelete(selectedAssets.value), // Passa i parametri correttamente
+  confirmAction(
+    'bulk',
     t('assets.messages.confirmBulkSoftDelete'),
-    t('assets.messages.confirmBulkSoftDeleteMessage', { count: selectedAssets.value.length, names: assetNames })
+    t('assets.messages.confirmBulkSoftDeleteMessage', { count: selectedAssets.value.length, names: assetNames }),
+    () => bulkSoftDelete(selectedAssets.value),
+    { confirmLabel: t('common.actions.moveToTrash'), items: selectedAssets.value }
   )
 }
 
@@ -1385,6 +1378,10 @@ function clearAllFilters() {
 
 // Funzione locale per mostrare il dialog di conferma svuota cestino
 function confirmEmptyTrash() {
+  if (!totalAssets.value) {
+    toast.add({ severity: 'info', summary: t('common.messages.info'), detail: t('common.messages.trashAlreadyEmpty'), life: 3000 })
+    return
+  }
   confirmEmptyTrashFn(emptyTrash)
 }
 

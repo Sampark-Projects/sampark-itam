@@ -1,7 +1,7 @@
 <template>
   <DataTable 
     :value="contacts" 
-    :emptyMessage="t('assets.contacts.noContacts')"
+    :emptyMessage="t('common.messages.noData')"
     class="p-datatable-sm"
   >
     <Column field="fullName" :header="t('contacts.fields.fullName')" />
@@ -22,14 +22,11 @@
         <Tag v-else :value="getRoleLabel(data.role)" :severity="getRoleSeverity(data.role)" />
       </template>
     </Column>
-    <Column v-if="canWrite" :header="t('common.strings.actions')">
+    <Column v-if="canWrite" :header="t('common.strings.actions')" style="width: 5rem">
       <template #body="{ data }">
-        <Button 
-          icon="pi pi-trash" 
-          class="p-button-rounded p-button-text p-button-danger" 
-          @click="$emit('remove', data.contactId || data.id)" 
-          :title="t('assets.contacts.removeContact')" 
-        />
+        <RowActionsMenu :items="[
+          { label: t('assets.contacts.removeContact'), icon: 'pi pi-trash', danger: true, command: () => $emit('remove', data.contactId || data.id) }
+        ]" />
       </template>
     </Column>
   </DataTable>
@@ -43,6 +40,7 @@ import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Dropdown from 'primevue/dropdown'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   contacts: { type: Array, default: () => [] },

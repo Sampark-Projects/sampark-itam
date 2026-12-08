@@ -2,32 +2,32 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="first_name">{{ t('contacts.fields.firstName') }}</label>
-        <InputText id="first_name" v-model="form.first_name" required />
+        <label class="required" for="first_name">{{ t('contacts.fields.firstName') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.firstName') })" id="first_name" v-model="form.first_name" required />
       </div>
       <div class="p-field">
-        <label for="last_name">{{ t('contacts.fields.lastName') }}</label>
-        <InputText id="last_name" v-model="form.last_name" required />
+        <label class="required" for="last_name">{{ t('contacts.fields.lastName') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.lastName') })" id="last_name" v-model="form.last_name" required />
       </div>
       <div class="p-field">
         <label for="phone1">{{ t('contacts.fields.phone1') }}</label>
-        <InputText id="phone1" v-model="form.phone1" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.phone1') })" id="phone1" v-model="form.phone1" />
       </div>
       <div class="p-field">
         <label for="phone2">{{ t('contacts.fields.phone2') }}</label>
-        <InputText id="phone2" v-model="form.phone2" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.phone2') })" id="phone2" v-model="form.phone2" />
       </div>
       <div class="p-field">
         <label for="email">{{ t('common.fields.email') }}</label>
-        <InputText id="email" v-model="form.email" type="email" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.email') })" id="email" v-model="form.email" type="email" />
       </div>
       <div class="p-field">
         <label for="type">{{ t('contacts.fields.type') }}</label>
-        <Dropdown id="type" v-model="form.type" :options="typeOptions" optionLabel="label" optionValue="value" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('contacts.fields.type') })" id="type" v-model="form.type" :options="typeOptions" optionLabel="label" optionValue="value" />
       </div>
       <div class="p-field">
         <label for="notes">{{ t('contacts.fields.notes') }}</label>
-        <Textarea id="notes" v-model="form.notes" rows="3" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.notes') })" id="notes" v-model="form.notes" rows="3" />
       </div>
       <div class="flex justify-content-end gap-2 mt-4">
         <Button :label="t('common.actions.cancel')" class="p-button-text" @click="handleCancel" />

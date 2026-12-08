@@ -4,12 +4,12 @@
     <div class="toolbar">
       <div class="flex align-items-center gap-2">
         <label for="md_days">{{ t('changes.maintenance.within') }}</label>
-        <Dropdown id="md_days" v-model="days" :options="dayOptions" optionLabel="label" optionValue="value" @change="load" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('changes.maintenance.within') })" id="md_days" v-model="days" :options="dayOptions" optionLabel="label" optionValue="value" @change="load" />
       </div>
     </div>
 
     <DataTable :value="items" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('changes.maintenance.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="asset_name" :header="t('changes.maintenance.asset')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.asset_name }}</router-link>
@@ -25,9 +25,11 @@
           <Tag v-if="data.overdue" :value="t('changes.maintenance.overdue')" severity="danger" />
         </template>
       </Column>
-      <Column v-if="canWrite('maintenance')">
+      <Column v-if="canWrite('maintenance')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button :label="t('changes.maintenance.complete')" icon="pi pi-check" size="small" text @click="openComplete(data)" />
+          <RowActionsMenu :items="[
+            { label: t('changes.maintenance.complete'), icon: 'pi pi-check', command: () => openComplete(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -48,6 +50,7 @@ import api from '@/api/api'
 import MaintenanceCompleteDialog from './MaintenanceCompleteDialog.vue'
 import { usePermissions } from '../../../composables/usePermissions'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite } = usePermissions()

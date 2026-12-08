@@ -46,7 +46,7 @@
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name','code','address','description']"
-      :selectionMode="!trashMode && canWrite('sites') ? 'multiple' : null"
+      :selectionMode="null"
       :selection="selectedSites"
       :showExport="false"
       @selection-change="selectedSites = $event"
@@ -70,43 +70,13 @@
       </template>
       
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="viewSite(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('sites')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <!-- RIMOSSO: Bottone Duplicazione -->
-          <Button 
-            v-if="!trashMode && canDelete('sites')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteSite(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('sites')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreSite(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('sites')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteSite(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => viewSite(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('sites')), command: () => openEditDialog(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('sites')), danger: true, command: () => deleteSite(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('sites')), command: () => restoreSite(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('sites')), danger: true, command: () => hardDeleteSite(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
     
@@ -179,6 +149,16 @@
       @imported="onSiteImport"
     />
     
+    <div v-if="trashMode && canDelete('sites')" class="mt-4 flex justify-content-end">
+      <Button 
+        icon="pi pi-times" 
+        :label="t('common.actions.emptyTrash')" 
+        severity="danger"
+        :disabled="!sites.length"
+        @click="handleEmptyTrash"
+      />
+    </div>
+    
     <BaseConfirmDialog
       v-model:showConfirmDialog="showConfirmDialog"
       :confirmData="confirmData"
@@ -201,6 +181,7 @@ import { useDuplicate } from '../composables/useDuplicate'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import SiteForm from '../components/forms/SiteForm.vue'

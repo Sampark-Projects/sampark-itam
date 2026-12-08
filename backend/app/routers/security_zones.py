@@ -514,6 +514,25 @@ def create_asset_zone_membership(
     return AssetZoneMembershipRead(**membership_dict)
 
 
+def _membership_read(membership) -> AssetZoneMembershipRead:
+    """Response for a membership, built by hand: the ORM relationships (asset, zone) are not plain dicts."""
+    return AssetZoneMembershipRead(
+        id=membership.id,
+        tenant_id=membership.tenant_id,
+        asset_id=membership.asset_id,
+        security_zone_id=membership.security_zone_id,
+        role=membership.role,
+        interface_scope=membership.interface_scope,
+        sl_target=membership.sl_target,
+        notes=membership.notes,
+        created_at=membership.created_at,
+        updated_at=membership.updated_at,
+        deleted_at=membership.deleted_at,
+        asset=None,
+        security_zone=None,
+    )
+
+
 @router.get("/{zone_id}/memberships", response_model=List[AssetZoneMembershipRead])
 def list_zone_memberships(
     zone_id: uuid.UUID,
@@ -540,7 +559,7 @@ def list_zone_memberships(
         db, current_user.tenant_id, security_zone_id=zone_id, role=role
     )
     
-    return [AssetZoneMembershipRead.model_validate(m) for m in memberships]
+    return [_membership_read(m) for m in memberships]
 
 
 @router.put("/{zone_id}/memberships/{membership_id}", response_model=AssetZoneMembershipRead)
@@ -574,7 +593,7 @@ def update_asset_zone_membership(
     if not membership:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.ASSET_NOT_FOUND)
     
-    return AssetZoneMembershipRead.model_validate(membership)
+    return _membership_read(membership)
 
 
 @router.delete("/{zone_id}/memberships/{membership_id}", status_code=204)

@@ -209,6 +209,7 @@
               class="p-datatable-sm"
               :key="`azure-users-${azureUsers.length}`"
             >
+              <template #empty>{{ t('common.messages.noData') }}</template>
               <Column selectionMode="multiple" headerStyle="width: 3rem" />
               <Column field="displayName" :header="t('common.fields.name')" sortable>
                 <template #body="{ data }">

@@ -20,6 +20,10 @@
     "search": "Search",
     "optional": "Optional"
   },
+  "placeholders": {
+    "enter": "Enter {field}",
+    "select": "Select {field}"
+  },
   "actions": {
     "actions": "Actions",
     "create": "Create",
@@ -63,7 +67,10 @@
     "clearAll": "Clear all",
     "selectedItems": "{count} items selected",
     "confirmAction": "Are you sure you want to perform this action?",
-    "deletePermanently": "Delete permanently"
+    "deletePermanently": "Delete permanently",
+    "restore": "Restore",
+    "duplicate": "Duplicate",
+    "selectAll": "Select All"
   },
   "fields": {
     "name": "Name",
@@ -108,7 +115,10 @@
     "deleteConfirm": "Are you sure you want to delete this item?",
     "deleteWarning": "This action will move the item to trash",
     "confirmHardDelete": "Are you sure you want to permanently delete {name}? This action cannot be undone.",
-    "noData": "No data available",
+    "noData": "No Data Available",
+    "noDataFound": "No Data Found",
+    "invalidValue": "Invalid value",
+    "trashAlreadyEmpty": "Trash is already empty",
     "selectOption": "Select an option",
     "required": "Required field",
     "optional": "Optional field",

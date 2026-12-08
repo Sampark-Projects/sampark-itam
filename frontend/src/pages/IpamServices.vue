@@ -20,7 +20,7 @@
         </div>
         <DataTable :value="services" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-          <template #empty>{{ t('ipam.services.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.services.fields.name')" />
           <Column field="ports_text" :header="t('ipam.services.fields.ports')" />
           <Column :header="t('ipam.services.fields.parent')">
@@ -33,10 +33,12 @@
             <template #body="{ data }"><span class="mono">{{ data.ip_addresses.map(a => a.address).join(', ') }}</span></template>
           </Column>
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openService(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeService(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openService(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeService(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -48,14 +50,16 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.services.newTemplate')" icon="pi pi-plus" severity="success" @click="openTemplate(null)" />
         </div>
         <DataTable :value="templates" dataKey="id">
-          <template #empty>{{ t('ipam.services.emptyTemplates') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.services.fields.name')" />
           <Column field="ports_text" :header="t('ipam.services.fields.ports')" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openTemplate(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeTemplate(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openTemplate(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeTemplate(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -67,17 +71,17 @@
     <Dialog v-model:visible="templateOpen" modal :header="editingTemplate ? t('ipam.services.editTemplate') : t('ipam.services.newTemplate')" :style="{ width: '34rem', maxWidth: '96vw' }">
       <Message v-if="templateError" severity="error" :closable="true" @close="templateError = ''">{{ templateError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.services.fields.name') }} *</label>
-        <InputText v-model="templateForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.services.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.services.fields.name') })" v-model="templateForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.services.fields.ports') }} *</label>
+        <label class="required">{{ t('ipam.services.fields.ports') }}</label>
         <InputText v-model="templateForm.ports" maxlength="500" placeholder="tcp/80, tcp/443" class="w-full" />
         <small class="muted">{{ t('ipam.services.portsHint') }}</small>
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="templateForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="templateForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="templateForm.comments" />
       <template #footer>
@@ -104,6 +108,7 @@ import IpamServiceForm from '../components/forms/IpamServiceForm.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { apiErrorText } from '../utils/money'
 import IpamComments from '../components/features/ipam/IpamComments.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

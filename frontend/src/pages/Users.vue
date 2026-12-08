@@ -48,7 +48,7 @@
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name','email','role_name']"
-      :selectionMode="!trashMode && canWrite('users') ? 'multiple' : null"
+      :selectionMode="null"
       :selection="selectedUsers"
       :showExport="false"
       :autoHeight="true"
@@ -90,43 +90,13 @@
       </template>
 
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="goToDetail(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('users')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <!-- RIMOSSO: Bottone Duplicazione -->
-          <Button 
-            v-if="!trashMode && canDelete('users')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteUser(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('users')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreUser(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('users')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteUser(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('users')), command: () => openEditDialog(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('users')), danger: true, command: () => deleteUser(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('users')), command: () => restoreUser(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('users')), danger: true, command: () => hardDeleteUser(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -160,6 +130,16 @@
       @imported="onUserImport"
     />
     
+    <div v-if="trashMode && canDelete('users')" class="mt-4 flex justify-content-end">
+      <Button 
+        icon="pi pi-times" 
+        :label="t('common.actions.emptyTrash')" 
+        severity="danger"
+        :disabled="!users.length"
+        @click="handleEmptyTrash"
+      />
+    </div>
+    
     <BaseConfirmDialog
       v-model:showConfirmDialog="showConfirmDialog"
       :confirmData="confirmData"
@@ -189,6 +169,7 @@ import { usePermissions } from '../composables/usePermissions'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import UserForm from '../components/forms/UserForm.vue'

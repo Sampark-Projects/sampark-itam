@@ -6,13 +6,13 @@
       <div class="form-section">
         <h3>{{ t('roles.sections.basicInfo') }}</h3>
         <div class="p-field">
-          <label for="name">{{ t('common.fields.name') }} *</label>
-          <InputText id="name" v-model="form.name" required maxlength="50" />
+          <label class="required" for="name">{{ t('common.fields.name') }}</label>
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required maxlength="50" />
         </div>
         
         <div class="p-field">
           <label for="description">{{ t('common.fields.description') }}</label>
-          <Textarea id="description" v-model="form.description" rows="3" maxlength="255" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" id="description" v-model="form.description" rows="3" maxlength="255" />
         </div>
 
         <div class="p-field">

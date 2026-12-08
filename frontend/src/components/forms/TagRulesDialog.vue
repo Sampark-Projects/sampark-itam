@@ -20,7 +20,7 @@
     </ul>
 
     <DataTable :value="rules" :loading="loading" size="small" class="mb-3">
-      <template #empty>{{ t('assettypes.tagRules.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('common.fields.name')" />
       <Column field="pattern" :header="t('assettypes.tagRules.pattern')">
         <template #body="{ data }"><code>{{ data.pattern }}</code></template>
@@ -36,10 +36,12 @@
           <Tag :value="data.is_active ? t('assettypes.tagRules.active') : t('assettypes.tagRules.inactive')" :severity="data.is_active ? 'success' : 'secondary'" />
         </template>
       </Column>
-      <Column v-if="canWrite" :header="t('common.strings.actions')">
+      <Column v-if="canWrite" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded severity="info" @click="edit(data)" />
-          <Button icon="pi pi-trash" text rounded severity="danger" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => edit(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -49,7 +51,7 @@
       <div class="grid">
         <div class="col-12 md:col-6">
           <label for="rule_name">{{ t('common.fields.name') }}</label>
-          <InputText id="rule_name" v-model="form.name" maxlength="100" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="rule_name" v-model="form.name" maxlength="100" class="w-full" />
         </div>
         <div class="col-12 md:col-6">
           <label for="rule_pattern">{{ t('assettypes.tagRules.pattern') }}</label>
@@ -65,7 +67,7 @@
         </div>
         <div class="col-12 md:col-2">
           <label for="rule_seq">{{ t('assettypes.tagRules.nextNumber') }}</label>
-          <InputNumber id="rule_seq" v-model="form.next_seq" :min="1" :useGrouping="false" class="w-full" />
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assettypes.tagRules.nextNumber') })" id="rule_seq" v-model="form.next_seq" :min="1" :useGrouping="false" class="w-full" />
         </div>
         <div class="col-12 md:col-2 flex align-items-end">
           <div class="flex align-items-center gap-2 pb-2">
@@ -97,6 +99,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputSwitch from 'primevue/inputswitch'
 import Dropdown from 'primevue/dropdown'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },

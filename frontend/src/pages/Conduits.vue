@@ -14,7 +14,7 @@
     <DataTable 
       :value="conduits" 
       :loading="loading"
-      :emptyMessage="t('isa62443.conduits.noConduits')"
+      :emptyMessage="t('common.messages.noData')"
       :paginator="true"
       :rows="20"
       class="p-datatable-sm"
@@ -47,20 +47,12 @@
           </div>
         </template>
       </Column>
-      <Column :header="t('common.strings.actions')">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <div class="flex gap-2">
-            <Button 
-              icon="pi pi-pencil" 
-              class="p-button-rounded p-button-text" 
-              @click="editConduit(data)" 
-            />
-            <Button 
-              icon="pi pi-trash" 
-              class="p-button-rounded p-button-text p-button-danger" 
-              @click="deleteConduit(data.id)" 
-            />
-          </div>
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => editConduit(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => deleteConduit(data.id) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -97,6 +89,7 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import ConduitForm from '../components/features/isa62443/ConduitForm.vue'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const toast = useToast()

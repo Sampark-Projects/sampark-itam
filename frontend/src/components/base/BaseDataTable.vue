@@ -36,10 +36,10 @@
       :exportFilename="exportFilename"
       ref="tableRef"
       v-model:selection="selection"
-      :selectionMode="selectionMode"
       @sort="onSort"
       @page="onPage"
     >
+      <template #empty>{{ safeFilters.global?.value ? t('common.messages.noDataFound') : t('common.messages.noData') }}</template>
       <template #header>
         <div class="flex justify-content-between align-items-center gap-2">
           <div class="flex align-items-center gap-2">
@@ -49,6 +49,8 @@
                 id="global_search"
                 v-model="safeFilters.global.value" 
                 :placeholder="t('common.actions.search')" 
+                :readonly="loading"
+                :class="{ 'search-busy': loading }"
                 class="w-12rem"
               />
             </span>

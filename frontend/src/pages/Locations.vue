@@ -42,7 +42,7 @@
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name','code','description','area','site.name']"
-      :selectionMode="!trashMode && canWrite('locations') ? 'multiple' : null"
+      :selectionMode="null"
       :selection="selectedLocations"
       :showExport="false"
       @selection-change="selectedLocations = $event"
@@ -56,6 +56,15 @@
           optionLabel="name" 
           optionValue="id" 
           :placeholder="t('locations.messages.filterBySite')" 
+          showClear 
+          style="min-width: 150px" 
+        />
+        <Dropdown 
+          v-model="filters['area_id'].value" 
+          :options="areaOptions" 
+          optionLabel="name" 
+          optionValue="id" 
+          :placeholder="t('locations.messages.filterByArea')" 
           showClear 
           style="min-width: 150px" 
         />
@@ -82,50 +91,14 @@
       </template>
       
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="viewLocation(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('locations')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('locations')"
-            icon="pi pi-copy" 
-            size="small"
-            severity="info"
-            :loading="duplicating"
-            @click="duplicateLocation(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canDelete('locations')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteLocation(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('locations')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreLocation(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('locations')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteLocation(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => viewLocation(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('locations')), command: () => openEditDialog(data) },
+          { label: t('common.actions.duplicate'), icon: 'pi pi-copy', visible: (!trashMode && canWrite('locations')), command: () => duplicateLocation(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('locations')), danger: true, command: () => deleteLocation(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('locations')), command: () => restoreLocation(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('locations')), danger: true, command: () => hardDeleteLocation(data.id) }
+        ]" />
       </template>
 
 
@@ -223,6 +196,16 @@
       />
     </BaseDialog>
     
+    <div v-if="trashMode && canDelete('locations')" class="mt-4 flex justify-content-end">
+      <Button 
+        icon="pi pi-times" 
+        :label="t('common.actions.emptyTrash')" 
+        severity="danger"
+        :disabled="!locations.length"
+        @click="handleEmptyTrash"
+      />
+    </div>
+    
     <BaseConfirmDialog
       v-model:showConfirmDialog="showConfirmDialog"
       :confirmData="confirmData"
@@ -245,7 +228,7 @@
             <div><b>{{ t('common.fields.name') }}:</b> {{ viewingLocation.name }}</div>
             <div><b>{{ t('common.fields.code') }}:</b> {{ viewingLocation.code || '-' }}</div>
             <div><b>{{ t('common.fields.description') }}:</b> {{ viewingLocation.description || '-' }}</div>
-            <div><b>{{ t('locations.fields.area') }}:</b> {{ viewingLocation.area || '-' }}</div>
+            <div><b>{{ t('locations.fields.area') }}:</b> {{ viewingLocation.area_name || '-' }}</div>
             <div><b>{{ t('common.fields.site') }}:</b> {{ viewingLocation.site?.name || '-' }}</div>
             <div><b>{{ t('locations.fields.floorplan') }}:</b> {{ viewingLocation.floorplan ? t('locations.strings.floorplanPresent') : t('locations.strings.floorplanAbsent') }}</div>
           </div>
@@ -309,6 +292,7 @@ import { useStatus } from '../composables/useStatus'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import LocationForm from '../components/forms/LocationForm.vue'
@@ -330,6 +314,7 @@ const { loading, execute } = useApi()
 const { filters, globalSearch, selectedColumns, filterData, getApiParams } = useFilters({
   global: { value: null, matchMode: 'contains' },
   site_id: { value: null, matchMode: 'equals' },
+  area_id: { value: null, matchMode: 'equals' },
   floorplan_status: { value: null, matchMode: 'equals' }
 }, 'locations')
 
@@ -390,6 +375,8 @@ const columnOptions = computed(() => {
 })
 
 const siteOptions = computed(() => sites.value)
+// the areas of the chosen site (all areas when no site is chosen)
+const areaOptions = computed(() => areas.value.filter(a => !filters.value.site_id?.value || a.site_id === filters.value.site_id.value))
 
 const floorplanOptions = computed(() => [
   { label: t('locations.strings.floorplanPresent'), value: 'present' },
@@ -410,6 +397,11 @@ const filteredLocations = computed(() => {
     filtered = filtered.filter(l => l.site_id === filters.value.site_id.value)
   }
   
+  // Filtro per area
+  if (filters.value.area_id && filters.value.area_id.value) {
+    filtered = filtered.filter(l => l.area_id === filters.value.area_id.value)
+  }
+
   // Filtro per planimetria
   if (filters.value.floorplan_status && filters.value.floorplan_status.value) {
     filtered = filtered.filter(l => l.floorplan_status === filters.value.floorplan_status.value)

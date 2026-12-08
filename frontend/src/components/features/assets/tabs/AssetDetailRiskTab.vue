@@ -69,6 +69,7 @@
         <div v-else-if="riskFromDependenciesData" class="risk-from-deps-content">
           <div v-if="riskFromDependenciesData.dependencies_risk_breakdown && riskFromDependenciesData.dependencies_risk_breakdown.length > 0" class="dependencies-breakdown">
             <DataTable :value="riskFromDependenciesData.dependencies_risk_breakdown" class="p-datatable-sm" :paginator="true" :rows="10">
+              <template #empty>{{ t('common.messages.noData') }}</template>
               <Column field="dependency_asset_name" :header="t('assetDependencies.dependencyAsset')">
                 <template #body="{ data }">
                   <a @click="$router.push(`/assets/${data.dependency_asset_id}`)" class="asset-link">
@@ -263,19 +264,28 @@ function getTotalRiskClass() {
   return riskLevelSeverity(score)
 }
 
-onMounted(async () => {
+// False until the score has been fetched: the page header shows nothing instead of a
+// placeholder 0.00 (Low) that would later jump to the real value
+const riskLoaded = ref(false)
+
+async function loadRisk() {
+  riskLoaded.value = false
   await Promise.all([fetchRiskBreakdown(), fetchRiskPropagation(), fetchRiskFromDependencies()])
-})
+  riskLoaded.value = true
+}
+
+onMounted(loadRisk)
 
 watch(() => props.assetId, async (newId, oldId) => {
   if (newId !== oldId) {
-    await Promise.all([fetchRiskBreakdown(), fetchRiskPropagation(), fetchRiskFromDependencies()])
+    await loadRisk()
   }
 })
 
 // Esponi le funzioni e dati per l'header
 defineExpose({
   riskBreakdown,
+  riskLoaded,
   riskLevelLabel,
   riskLevelSeverity,
   criticalityColors,

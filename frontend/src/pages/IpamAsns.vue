@@ -22,7 +22,7 @@
         </div>
         <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-          <template #empty>{{ t('ipam.asns.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('ipam.asns.fields.asn')" style="width: 14rem">
             <template #body="{ data }"><strong class="mono">{{ data.label }}</strong></template>
           </Column>
@@ -32,10 +32,12 @@
             <template #body="{ data }">{{ (data.sites || []).map(s => s.name).join(', ') }}</template>
           </Column>
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openAsn(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeAsn(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openAsn(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeAsn(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -47,7 +49,7 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.asns.newRange')" icon="pi pi-plus" severity="success" @click="openRange(null)" />
         </div>
         <DataTable :value="ranges" dataKey="id">
-          <template #empty>{{ t('ipam.asns.emptyRanges') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.asns.fields.name')" />
           <Column :header="t('ipam.asns.fields.range')" style="width: 16rem">
             <template #body="{ data }"><span class="mono">{{ data.label }}</span><small v-if="data.start_asdot" class="muted"> ({{ data.start_asdot }}-{{ data.end_asdot }})</small></template>
@@ -57,11 +59,13 @@
           <Column field="asn_count" :header="t('ipam.asns.used')" style="width: 7rem" />
           <Column field="available_count" :header="t('ipam.asns.free')" style="width: 8rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column style="width: 9rem">
+          <Column :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-list" text rounded size="small" :aria-label="t('ipam.asns.showFree')" @click="showFree(data)" />
-              <Button v-if="canWrite('ipam')" icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openRange(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeRange(data)" />
+              <RowActionsMenu :items="[
+                { label: t('ipam.asns.showFree'), icon: 'pi pi-list', command: () => showFree(data) },
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('ipam'), command: () => openRange(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeRange(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -71,17 +75,17 @@
     <Dialog v-model:visible="asnOpen" modal :header="asnEditing ? t('ipam.asns.edit') : t('ipam.asns.new')" :style="{ width: '32rem', maxWidth: '96vw' }">
       <Message v-if="asnError" severity="error" :closable="true" @close="asnError = ''">{{ asnError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.asns.fields.asn') }} *</label>
+        <label class="required">{{ t('ipam.asns.fields.asn') }}</label>
         <InputText v-model="asnForm.asn" maxlength="20" placeholder="65000 / 1.10" class="w-full" />
         <small class="muted">{{ t('ipam.asns.asnHint') }}</small>
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.aggregates.fields.rir') }} *</label>
-        <Dropdown v-model="asnForm.rir_id" :options="rirOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <label class="required">{{ t('ipam.aggregates.fields.rir') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.aggregates.fields.rir') })" v-model="asnForm.rir_id" :options="rirOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.role') }}</label>
-        <Dropdown v-model="asnForm.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.role') })" v-model="asnForm.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.asns.fields.sites') }}</label>
@@ -91,7 +95,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="asnForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="asnForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="asnForm.comments" />
       <template #footer>
@@ -103,30 +107,30 @@
     <Dialog v-model:visible="rangeOpen" modal :header="rangeEditing ? t('ipam.asns.editRange') : t('ipam.asns.newRange')" :style="{ width: '34rem', maxWidth: '96vw' }">
       <Message v-if="rangeError" severity="error" :closable="true" @close="rangeError = ''">{{ rangeError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.asns.fields.name') }} *</label>
-        <InputText v-model="rangeForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.asns.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.asns.fields.name') })" v-model="rangeForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.slug') }}</label>
         <InputText v-model="rangeForm.slug" maxlength="100" :placeholder="t('ipam.fields.slugAuto')" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.aggregates.fields.rir') }} *</label>
-        <Dropdown v-model="rangeForm.rir_id" :options="rirOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <label class="required">{{ t('ipam.aggregates.fields.rir') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.aggregates.fields.rir') })" v-model="rangeForm.rir_id" :options="rirOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="grid-2">
         <div class="p-field">
-          <label>{{ t('ipam.asns.fields.start') }} *</label>
+          <label class="required">{{ t('ipam.asns.fields.start') }}</label>
           <InputText v-model="rangeForm.start" maxlength="20" placeholder="64512" class="w-full" />
         </div>
         <div class="p-field">
-          <label>{{ t('ipam.asns.fields.end') }} *</label>
+          <label class="required">{{ t('ipam.asns.fields.end') }}</label>
           <InputText v-model="rangeForm.end" maxlength="20" placeholder="65534" class="w-full" />
         </div>
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="rangeForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="rangeForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="rangeForm.comments" />
       <template #footer>
@@ -160,6 +164,7 @@ import api from '@/api/api'
 import { usePermissions } from '../composables/usePermissions'
 import { apiErrorText } from '../utils/money'
 import IpamComments from '../components/features/ipam/IpamComments.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

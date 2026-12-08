@@ -65,7 +65,7 @@
           </div>
           <DataTable :value="children" :loading="childLoading" dataKey="prefix" lazy paginator :rows="childRows" :first="childFirst" :totalRecords="childTotal"
                      :rowsPerPageOptions="[25, 50, 100]" :rowClass="r => (r.available ? 'free-row' : '')" @page="onChildPage">
-            <template #empty>{{ t('ipam.prefixes.noChildren') }}</template>
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column :header="t('ipam.prefixes.fields.prefix')">
               <template #body="{ data }">
                 <router-link v-if="!data.available" :to="`/ipam/prefixes/${data.id}`" class="mono">{{ data.prefix }}</router-link>
@@ -101,7 +101,7 @@
           </div>
           <DataTable :value="addresses" :loading="addressLoading" dataKey="id" lazy paginator :rows="addressRows" :first="addressFirst" :totalRecords="addressTotal"
                      :rowsPerPageOptions="[25, 50, 100]" @page="onAddressPage">
-            <template #empty>{{ t('ipam.addresses.empty') }}</template>
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column :header="t('ipam.addresses.fields.address')">
               <template #body="{ data }"><strong class="mono">{{ data.address }}</strong></template>
             </Column>
@@ -115,10 +115,12 @@
               </template>
             </Column>
             <Column field="description" :header="t('ipam.fields.description')" />
-            <Column v-if="canWrite('ipam')" style="width: 6rem">
+            <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
               <template #body="{ data }">
-                <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openAddress(data)" />
-                <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeAddress(data)" />
+                <RowActionsMenu :items="[
+                  { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openAddress(data) },
+                  { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeAddress(data) }
+                ]" />
               </template>
             </Column>
           </DataTable>
@@ -126,7 +128,7 @@
 
         <TabPanel :header="`${t('ipam.prefixes.tabs.ranges')} (${prefix.child_range_count})`">
           <DataTable :value="ranges" :loading="rangeLoading" dataKey="id">
-            <template #empty>{{ t('ipam.ranges.empty') }}</template>
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column :header="t('ipam.ranges.fields.range')">
               <template #body="{ data }"><strong class="mono">{{ data.label }}</strong></template>
             </Column>
@@ -169,6 +171,7 @@ import IpamUtilization from '../components/features/ipam/IpamUtilization.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { statusSeverity } from '../composables/useIpam'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const route = useRoute()

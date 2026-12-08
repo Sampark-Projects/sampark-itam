@@ -35,7 +35,7 @@
 
     <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" selectionMode="single" class="rows" @page="onPage" @row-click="e => open(e.data)">
-      <template #empty>{{ t('ipam.prefixes.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('ipam.prefixes.fields.prefix')">
         <template #body="{ data }">
           <span class="indent" :style="{ paddingLeft: Math.min(data.depth, 10) * 1.1 + 'rem' }">
@@ -60,10 +60,12 @@
       <Column field="vlan_label" :header="t('ipam.fields.vlan')" style="width: 9rem" />
       <Column field="site_name" :header="t('ipam.fields.site')" style="width: 8rem" />
       <Column field="description" :header="t('ipam.fields.description')" />
-      <Column v-if="canWrite('ipam')" style="width: 6rem">
+      <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click.stop="openForm(data)" />
-          <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click.stop="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openForm(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -90,6 +92,7 @@ import IpamUtilization from '../components/features/ipam/IpamUtilization.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { useIpamChoices, useIpamLookups, statusSeverity } from '../composables/useIpam'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const router = useRouter()

@@ -2,7 +2,7 @@
   <div class="conduit-form">
     <div class="p-fluid">
       <div class="field">
-        <label>{{ t('common.fields.name') }} *</label>
+        <label class="required">{{ t('common.fields.name') }}</label>
         <InputText 
           v-model="formData.name" 
           :placeholder="t('isa62443.conduits.namePlaceholder')"
@@ -20,7 +20,7 @@
       <div class="grid">
         <div class="col-12 md:col-6">
           <div class="field">
-            <label>{{ t('isa62443.conduits.fromZone') }} *</label>
+            <label class="required">{{ t('isa62443.conduits.fromZone') }}</label>
             <Dropdown
               v-model="formData.from_zone_id"
               :options="zones"
@@ -34,7 +34,7 @@
         </div>
         <div class="col-12 md:col-6">
           <div class="field">
-            <label>{{ t('isa62443.conduits.toZone') }} *</label>
+            <label class="required">{{ t('isa62443.conduits.toZone') }}</label>
             <Dropdown
               v-model="formData.to_zone_id"
               :options="zones"
@@ -125,7 +125,7 @@
       </div>
       <div class="field">
         <label>{{ t('isa62443.securityZones.securityLevelTarget') }}</label>
-        <InputNumber 
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('isa62443.securityZones.securityLevelTarget') })" 
           v-model="formData.security_level_target" 
           :min="1" 
           :max="4"

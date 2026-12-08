@@ -2,7 +2,7 @@
   <div>
     <p class="hint">{{ t('workflows.tasks.hint') }}</p>
     <DataTable :value="items" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('workflows.tasks.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="asset_name" :header="t('workflows.tasks.asset')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.asset_name }}</router-link>

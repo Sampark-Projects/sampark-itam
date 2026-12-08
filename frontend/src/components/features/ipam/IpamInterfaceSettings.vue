@@ -26,7 +26,7 @@
       </div>
       <div v-if="form.vlan_mode === 'tagged'" class="p-field span-2">
         <label>{{ t('ipam.interfaceSettings.tagged') }}</label>
-        <MultiSelect v-model="form.tagged_vlan_ids" :options="taggedOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full" />
+        <MultiSelect :placeholder="t('common.placeholders.select', { field: t('ipam.interfaceSettings.tagged') })" v-model="form.tagged_vlan_ids" :options="taggedOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full" />
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.interfaceSettings.policy') }}</label>

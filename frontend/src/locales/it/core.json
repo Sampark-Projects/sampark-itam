@@ -242,6 +242,7 @@
   "ASSET_NOT_FOUND": "Dispositivo non trovato",
   "SITE_NOT_FOUND": "Sito non trovato",
   "LOCATION_NOT_FOUND": "Posizione non trovata",
+  "DUPLICATE_LOCATION_CODE": "Un'altra posizione usa già questo codice",
   "MANUFACTURER_NOT_FOUND": "Produttore non trovato",
   "SUPPLIER_NOT_FOUND": "Fornitore non trovato",
   "CONTACT_NOT_FOUND": "Contatto non trovato",

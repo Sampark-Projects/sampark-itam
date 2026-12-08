@@ -4,7 +4,7 @@
   - (maintenance, upgrade, licence, other). Totals are per currency; currencies are never converted.
 -->
 <template>
-  <section class="dcard">
+  <section ref="rootEl" class="dcard">
     <h3 class="dcard-title">
       <span class="dcard-icon"><i class="pi pi-wallet"></i></span>{{ t('lifecycle.assetCost.title') }}
       <span v-for="tot in data.totals" :key="tot.currency" class="dcard-count total-chip">{{ formatMoney(tot.total, tot.currency) }}</span>
@@ -37,11 +37,11 @@
     <p v-else class="muted">{{ t('lifecycle.assetCost.empty') }}</p>
 
     <div v-if="canWrite('lifecycle')" class="add-row">
-      <Dropdown v-model="form.entry_type" :options="kindOptions" optionLabel="label" optionValue="value" class="f-kind" />
-      <InputNumber v-model="form.amount" :min="0" :maxFractionDigits="2" :placeholder="t('lifecycle.assetCost.amount')" class="f-amount" />
-      <InputText v-model="form.currency" maxlength="3" :placeholder="t('lifecycle.assetCost.currency')" class="f-currency" />
-      <Calendar v-model="form.incurred_on" dateFormat="dd/mm/yy" showIcon :placeholder="t('lifecycle.assetCost.date')" class="f-date" />
-      <InputText v-model="form.description" maxlength="255" :placeholder="t('lifecycle.assetCost.description')" class="f-desc" />
+      <Dropdown id="cost_entry_type" v-model="form.entry_type" :options="kindOptions" optionLabel="label" optionValue="value" class="f-kind" />
+      <InputNumber inputId="cost_amount" v-model="form.amount" :min="0" :maxFractionDigits="2" :placeholder="t('lifecycle.assetCost.amount')" class="f-amount" />
+      <InputText id="cost_currency" v-model="form.currency" maxlength="3" :placeholder="t('lifecycle.assetCost.currency')" class="f-currency" />
+      <Calendar inputId="cost_incurred_on" v-model="form.incurred_on" dateFormat="dd/mm/yy" showIcon :placeholder="t('lifecycle.assetCost.date')" class="f-date" />
+      <InputText id="cost_description" v-model="form.description" maxlength="255" :placeholder="t('lifecycle.assetCost.description')" class="f-desc" />
       <Button :label="t('lifecycle.assetCost.add')" icon="pi pi-plus" :loading="saving" @click="add" />
     </div>
   </section>
@@ -60,6 +60,7 @@ import { usePermissions } from '../../../composables/usePermissions'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
 import { formatLocalDate } from '../../../utils/localDate'
 import { formatMoney, apiErrorText } from '../../../utils/money'
+import { showFieldErrors, markFieldError, clearFieldErrors } from '../../../utils/fieldErrors'
 
 const props = defineProps({
   asset: { type: Object, required: true }
@@ -72,6 +73,8 @@ const { formatDate } = useDateFormatter()
 const data = ref({ purchase_cost: null, purchase_currency: null, entries: [], totals: [] })
 const error = ref('')
 const saving = ref(false)
+const rootEl = ref(null)
+const COST_FIELDS = { entry_type: 'cost_entry_type', amount: 'cost_amount', currency: 'cost_currency', incurred_on: 'cost_incurred_on', description: 'cost_description' }
 
 const kindOptions = computed(() => ['maintenance', 'upgrade', 'licence', 'other'].map(v => ({ value: v, label: t(`lifecycle.kinds.${v}`) })))
 const blank = () => ({ entry_type: 'maintenance', amount: null, currency: '', incurred_on: null, description: '' })
@@ -106,9 +109,12 @@ async function load() {
 
 async function add() {
   error.value = ''
+  clearFieldErrors(rootEl.value)
   const f = form.value
-  if (!f.amount || !f.currency.trim() || !f.incurred_on) {
-    error.value = t('lifecycle.assetCost.required')
+  // say which field is missing, under the field itself
+  const missing = [['cost_amount', !f.amount], ['cost_currency', !(f.currency || '').trim()], ['cost_incurred_on', !f.incurred_on]].filter(m => m[1])
+  if (missing.length) {
+    missing.forEach(([id]) => markFieldError(rootEl.value, id, t('common.messages.required')))
     return
   }
   saving.value = true
@@ -123,7 +129,8 @@ async function add() {
     form.value = { ...blank(), currency: f.currency }
     await load()
   } catch (err) {
-    error.value = apiErrorText(err, t)
+    // a wrong value is shown under its field; anything else as one message above the table
+    if (!showFieldErrors(err, t, { root: rootEl.value, map: COST_FIELDS })) error.value = apiErrorText(err, t)
   } finally {
     saving.value = false
   }

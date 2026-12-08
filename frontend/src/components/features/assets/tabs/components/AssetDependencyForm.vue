@@ -2,7 +2,7 @@
   <div class="asset-dependency-form">
     <div class="p-fluid">
       <div class="field">
-        <label>{{ t('assetDependencies.dependencyAsset') }} *</label>
+        <label class="required">{{ t('assetDependencies.dependencyAsset') }}</label>
         <div v-if="loadingAssets" class="p-2 text-center">
           <i class="pi pi-spin pi-spinner"></i> {{ t('common.messages.loading') }}
         </div>
@@ -30,8 +30,8 @@
         </small>
       </div>
       <div class="field">
-        <label>{{ t('assetDependencies.dependencyType') }} *</label>
-        <Dropdown
+        <label class="required">{{ t('assetDependencies.dependencyType') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('assetDependencies.dependencyType') })"
           v-model="formData.dependency_type"
           :options="typeOptions"
           optionLabel="label"
@@ -40,8 +40,8 @@
         />
       </div>
       <div class="field">
-        <label>{{ t('assetDependencies.criticality') }} *</label>
-        <Dropdown
+        <label class="required">{{ t('assetDependencies.criticality') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('assetDependencies.criticality') })"
           v-model="formData.criticality"
           :options="criticalityOptions"
           optionLabel="label"
@@ -50,8 +50,8 @@
         />
       </div>
       <div class="field">
-        <label>{{ t('assetDependencies.confidence') }} *</label>
-        <Dropdown
+        <label class="required">{{ t('assetDependencies.confidence') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('assetDependencies.confidence') })"
           v-model="formData.confidence"
           :options="confidenceOptions"
           optionLabel="label"
@@ -74,11 +74,11 @@
       </div>
       <div class="field">
         <label>{{ t('assetDependencies.description') }}</label>
-        <Textarea v-model="formData.description" :rows="3" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('assetDependencies.description') })" v-model="formData.description" :rows="3" />
       </div>
       <div class="field">
         <label>{{ t('assetDependencies.notes') }}</label>
-        <Textarea v-model="formData.notes" :rows="2" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('assetDependencies.notes') })" v-model="formData.notes" :rows="2" />
       </div>
       <div class="field-checkbox">
         <Checkbox 

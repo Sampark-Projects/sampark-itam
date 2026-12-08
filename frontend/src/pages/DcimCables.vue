@@ -34,7 +34,7 @@
         </div>
         <DataTable :value="cables.items.value" :loading="cables.loading.value" dataKey="id" lazy paginator :rows="cables.rows.value" :first="cables.first.value"
                    :totalRecords="cables.total.value" :rowsPerPageOptions="[25, 50, 100]" @page="cables.onPage">
-          <template #empty>{{ t('dcim.cables.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('dcim.cables.endA')">
             <template #body="{ data }"><EndLabel :end="data.local" /></template>
           </Column>
@@ -61,10 +61,12 @@
               <Tag v-if="data.conflict" :value="t('dcim.cables.conflict')" severity="danger" class="ml" v-tooltip.top="t('dcim.cables.conflictHint')" />
             </template>
           </Column>
-          <Column v-if="canWrite('dcim')" style="width: 6rem">
+          <Column v-if="canWrite('dcim')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openCable(data)" />
-              <Button v-if="canDelete('dcim')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeCable(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openCable(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('dcim'), danger: true, command: () => removeCable(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -87,7 +89,7 @@
         </div>
         <DataTable :value="ports.items.value" :loading="ports.loading.value" dataKey="id" lazy paginator :rows="ports.rows.value" :first="ports.first.value"
                    :totalRecords="ports.total.value" :rowsPerPageOptions="[25, 50, 100]" @page="ports.onPage">
-          <template #empty>{{ t('dcim.ports.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('dcim.cables.asset')">
             <template #body="{ data }"><router-link :to="`/assets/${data.asset_id}`" class="link">{{ data.asset_name }}</router-link></template>
           </Column>
@@ -113,9 +115,11 @@
               <Button v-if="data.cable" icon="pi pi-share-alt" text rounded size="small" :aria-label="t('dcim.trace.open')" v-tooltip.top="t('dcim.trace.open')" @click="openTrace(data)" />
             </template>
           </Column>
-          <Column v-if="canWrite('dcim')" style="width: 4rem">
+          <Column v-if="canWrite('dcim')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-cog" text rounded size="small" :aria-label="t('dcim.ports.edit')" @click="openPort(data)" />
+              <RowActionsMenu :items="[
+                { label: t('dcim.ports.edit'), icon: 'pi pi-cog', command: () => openPort(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -133,7 +137,7 @@
         </div>
         <DataTable :value="poe.items.value" :loading="poe.loading.value" dataKey="asset_id" lazy paginator :rows="poe.rows.value" :first="poe.first.value"
                    :totalRecords="poe.total.value" :rowsPerPageOptions="[25, 50, 100]" @page="poe.onPage">
-          <template #empty>{{ t('dcim.poe.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('dcim.poe.switch')">
             <template #body="{ data }"><router-link :to="`/assets/${data.asset_id}`" class="link"><strong>{{ data.asset_name }}</strong></router-link></template>
           </Column>
@@ -176,6 +180,7 @@ import { RouterLink } from 'vue-router'
 import { usePermissions } from '../composables/usePermissions'
 import { useDcimChoices, useDcimLookups, pagedList, cableStatusSeverity, formatSpeed, keyOf } from '../composables/useDcim'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

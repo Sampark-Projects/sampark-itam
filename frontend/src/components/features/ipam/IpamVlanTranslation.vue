@@ -12,16 +12,18 @@
       <Button v-if="canWrite('ipam')" :label="t('ipam.translation.new')" icon="pi pi-plus" severity="success" @click="openPolicy(null)" />
     </div>
     <DataTable :value="policies" dataKey="id">
-      <template #empty>{{ t('ipam.translation.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('ipam.vlans.fields.name')" />
       <Column field="rule_count" :header="t('ipam.translation.rules')" style="width: 7rem" />
       <Column field="interface_count" :header="t('ipam.translation.interfaces')" style="width: 8rem" />
       <Column field="description" :header="t('ipam.fields.description')" />
-      <Column style="width: 9rem">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-list" text rounded size="small" :aria-label="t('ipam.translation.rules')" @click="openRules(data)" />
-          <Button v-if="canWrite('ipam')" icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openPolicy(data)" />
-          <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removePolicy(data)" />
+          <RowActionsMenu :items="[
+            { label: t('ipam.translation.rules'), icon: 'pi pi-list', command: () => openRules(data) },
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('ipam'), command: () => openPolicy(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removePolicy(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -29,12 +31,12 @@
     <Dialog v-model:visible="policyOpen" modal :header="policyEditing ? t('ipam.translation.edit') : t('ipam.translation.new')" :style="{ width: '32rem', maxWidth: '96vw' }">
       <Message v-if="policyError" severity="error" :closable="true" @close="policyError = ''">{{ policyError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.vlans.fields.name') }} *</label>
-        <InputText v-model="policyForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.vlans.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.vlans.fields.name') })" v-model="policyForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="policyForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="policyForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="policyForm.comments" />
       <template #footer>
@@ -54,14 +56,16 @@
         <Button v-if="ruleEditing" :label="t('common.actions.cancel')" text size="small" severity="secondary" @click="resetRule" />
       </div>
       <DataTable :value="current?.rules || []" dataKey="id" size="small">
-        <template #empty>{{ t('ipam.translation.noRules') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="local_vid" :header="t('ipam.translation.local')" style="width: 9rem" />
         <Column field="remote_vid" :header="t('ipam.translation.remote')" style="width: 9rem" />
         <Column field="description" :header="t('ipam.fields.description')" />
-        <Column v-if="canWrite('ipam')" style="width: 6rem">
+        <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="editRule(data)" />
-            <Button v-if="canDelete('ipam')" icon="pi pi-times" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeRule(data)" />
+            <RowActionsMenu :items="[
+              { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => editRule(data) },
+              { label: t('common.actions.delete'), icon: 'pi pi-times', visible: canDelete('ipam'), danger: true, command: () => removeRule(data) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -86,6 +90,7 @@ import api from '@/api/api'
 import IpamComments from './IpamComments.vue'
 import { usePermissions } from '../../../composables/usePermissions'
 import { apiErrorText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

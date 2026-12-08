@@ -22,12 +22,12 @@
     </div>
 
       <BaseDataTable
-        :data="areas"
+        :data="areaRows"
         :loading="loading"
         :columns="columns"
         :filters="filters"
       :globalFilterFields="['name','code','typology','site_name']"
-      :selectionMode="!trashMode && canWrite('areas') ? 'multiple' : null"
+      :selectionMode="null"
       :selection="selectedAreas"
       :showExport="false"
       @selection-change="selectedAreas = $event"
@@ -49,35 +49,12 @@
       </template>
       
         <template #body-actions="{ data }">
-        <div class="flex gap-2">
-            <Button
-            v-if="!trashMode && canWrite('areas')"
-              icon="pi pi-pencil"
-            size="small"
-              @click="editArea(data)"
-            />
-            <Button
-            v-if="!trashMode && canDelete('areas')"
-              icon="pi pi-trash"
-            size="small"
-            severity="danger"
-            @click="deleteArea(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('areas')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreArea(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('areas')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteArea(data.id)" 
-            />
-          </div>
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('areas')), command: () => editArea(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('areas')), danger: true, command: () => deleteArea(data.id) },
+            { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('areas')), command: () => restoreArea(data.id) },
+            { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('areas')), danger: true, command: () => hardDeleteArea(data.id) }
+          ]" />
         </template>
       </BaseDataTable>
 
@@ -115,9 +92,11 @@ import { useConfirm } from '@/composables/useConfirm'
 import api from '@/api/api'
 
 import BaseDataTable from '@/components/base/BaseDataTable.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 import BaseDialog from '@/components/base/BaseDialog.vue'
 import BaseConfirmDialog from '@/components/base/BaseConfirmDialog.vue'
 import AreaForm from '@/components/forms/AreaForm.vue'
+import { parseServerDate } from '../composables/useDateFormatter'
 import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'
 
@@ -161,6 +140,14 @@ const columns = computed(() => {
   }
   
   return cols
+})
+
+// Rows of the table: the search box filters them, and the date is shown as 06-11-2026 instead of the raw timestamp
+const areaRows = computed(() => {
+  const search = (filters.value.global?.value || '').toString().trim().toLowerCase()
+  return areas.value
+    .filter(a => !search || ['name', 'code', 'typology', 'site_name'].some(k => a[k] && String(a[k]).toLowerCase().includes(search)))
+    .map(a => ({ ...a, created_at: a.created_at ? parseServerDate(a.created_at).toLocaleDateString('en-GB').replaceAll('/', '-') : '' }))
 })
 
 const siteOptions = computed(() => {

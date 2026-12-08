@@ -59,6 +59,34 @@ def list_areas(
     return result
 
 
+# NB: fixed paths such as /trash must be declared before /{area_id}, or "trash" is read as an area id
+@router.get("/trash", response_model=List[AreaList])
+def list_areas_trash(
+    skip: int = 0,
+    limit: int = 100,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """List all deleted areas for the current tenant"""
+    areas = crud_areas.get_areas_trash(db, current_user.tenant_id, skip, limit)
+    
+    # Convert to AreaList format with site name
+    result = []
+    for area in areas:
+        result.append(AreaList(
+            id=area.id,
+            name=area.name,
+            code=area.code,
+            typology=area.typology,
+            site_id=area.site_id,
+            site_name=area.site.name if area.site else None,
+            created_at=area.created_at,
+            updated_at=area.updated_at
+        ))
+    
+    return result
+
+
 @router.get("/{area_id}", response_model=AreaRead)
 def get_area(
     area_id: uuid.UUID,
@@ -100,33 +128,6 @@ def delete_area(
     if not success:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.AREA_NOT_FOUND)
     return {"detail": "Area moved to trash"}
-
-
-@router.get("/trash", response_model=List[AreaList])
-def list_areas_trash(
-    skip: int = 0,
-    limit: int = 100,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    """List all deleted areas for the current tenant"""
-    areas = crud_areas.get_areas_trash(db, current_user.tenant_id, skip, limit)
-    
-    # Convert to AreaList format with site name
-    result = []
-    for area in areas:
-        result.append(AreaList(
-            id=area.id,
-            name=area.name,
-            code=area.code,
-            typology=area.typology,
-            site_id=area.site_id,
-            site_name=area.site.name if area.site else None,
-            created_at=area.created_at,
-            updated_at=area.updated_at
-        ))
-    
-    return result
 
 
 @router.patch("/{area_id}/restore")

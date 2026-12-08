@@ -95,6 +95,7 @@
           @sort="onSort"
           class="p-datatable-sm"
         >
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('common.fields.name')" sortable>
             <template #body="{ data }">
               <a 
@@ -136,23 +137,12 @@
               <span v-else>-</span>
             </template>
           </Column>
-          <Column :header="t('common.actions.actions')">
+          <Column :header="t('common.actions.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <div class="flex gap-2">
-                <Button 
-                  icon="pi pi-eye" 
-                  class="p-button-text p-button-sm"
-                  @click="goToAsset(data.id)"
-                  :title="t('common.actions.view')"
-                />
-                <Button 
-                  v-if="canWrite('security_zones')"
-                  icon="pi pi-times" 
-                  class="p-button-text p-button-sm p-button-danger"
-                  @click="removeAssetFromZone(data.id)"
-                  :title="t('isa62443.securityZones.removeAsset')"
-                />
-              </div>
+              <RowActionsMenu :items="[
+                { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => goToAsset(data.id) },
+                { label: t('isa62443.securityZones.removeAsset'), icon: 'pi pi-times', visible: canWrite('security_zones'), danger: true, command: () => removeAssetFromZone(data.id) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -195,6 +185,7 @@
           @sort="onConduitsSort"
           class="p-datatable-sm"
         >
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('common.fields.name')" sortable>
             <template #body="{ data }">
               <a 
@@ -230,14 +221,11 @@
               />
             </template>
           </Column>
-          <Column :header="t('common.actions.view')">
+          <Column :header="t('common.actions.view')" style="width: 5rem">
             <template #body="{ data }">
-              <Button 
-                icon="pi pi-eye" 
-                class="p-button-text p-button-sm"
-                @click="goToConduit(data.id)"
-                :title="t('common.actions.view')"
-              />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => goToConduit(data.id) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -283,6 +271,7 @@
         dataKey="id"
         class="p-datatable-sm"
       >
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column selectionMode="multiple" headerStyle="width: 3rem" />
         <Column field="name" :header="t('common.fields.name')" sortable />
         <Column field="asset_type" :header="t('assets.fields.assetType')" sortable>
@@ -335,6 +324,7 @@
           :value="selectedAssetsWithDetails" 
           class="p-datatable-sm"
         >
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('common.fields.name')" />
           <Column field="asset_type.name" :header="t('assets.fields.assetType')">
             <template #body="{ data }">
@@ -383,14 +373,11 @@
               />
             </template>
           </Column>
-          <Column :header="t('common.actions.actions')">
+          <Column :header="t('common.actions.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button 
-                icon="pi pi-times" 
-                class="p-button-text p-button-sm p-button-danger"
-                @click="removeSelectedAsset(data.id)"
-                :title="t('common.actions.remove')"
-              />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.remove'), icon: 'pi pi-times', danger: true, command: () => removeSelectedAsset(data.id) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -453,6 +440,7 @@ import ConduitForm from '@/components/features/isa62443/ConduitForm.vue'
 import ZoneComplianceTab from '@/components/features/isa62443/ZoneComplianceTab.vue'
 import api from '@/api/api'
 import { getRiskSeverity } from '@/composables/useRiskLabels'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const route = useRoute()

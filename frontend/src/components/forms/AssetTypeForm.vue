@@ -7,13 +7,13 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }}</label>
-        <InputText id="name" v-model="form.name" required />
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required />
       </div>
 
       <div class="p-field">
         <label for="description">{{ t('common.fields.description') }}</label>
-        <Textarea id="description" v-model="form.description" autoResize />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" id="description" v-model="form.description" autoResize />
       </div>
 
       <div class="p-field">

@@ -4,6 +4,8 @@
       icon="pi pi-times" 
       :label="t('common.actions.clearTrash')" 
       severity="danger"
+      :disabled="isEmpty"
+      :title="isEmpty ? t('common.messages.trashAlreadyEmpty') : ''"
       @click="$emit('emptyTrash')"
     />
   </div>
@@ -15,7 +17,8 @@ import { usePermissions } from '../../../composables/usePermissions'
 import Button from 'primevue/button'
 
 const props = defineProps({
-  trashMode: { type: Boolean, default: false }
+  trashMode: { type: Boolean, default: false },
+  isEmpty: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['emptyTrash'])

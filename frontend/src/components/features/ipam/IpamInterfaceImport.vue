@@ -32,7 +32,7 @@
     </div>
 
     <DataTable v-if="result" :value="result.items" size="small" scrollable scrollHeight="18rem" class="items">
-      <template #empty>{{ t('ipam.import.nothing') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('ipam.import.columns.action')" style="width: 9rem">
         <template #body="{ data }"><Tag :value="t(`ipam.import.actions.${data.action}`)" :severity="severity(data.action)" /></template>
       </Column>

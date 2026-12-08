@@ -188,8 +188,9 @@ const manufacturers = ref([])
 const assetStatusOptions = ref([])
 const securityZones = ref([])
 
-const riskBreakdown = computed(() => riskTabRef.value?.riskBreakdown ?? null)
-const totalRiskScore = computed(() => riskTabRef.value?.getTotalRiskScore?.() ?? null)
+// Nothing is shown until the risk data has loaded (no placeholder 0.00 that later changes)
+const riskBreakdown = computed(() => (riskTabRef.value?.riskLoaded ? riskTabRef.value.riskBreakdown : null) ?? null)
+const totalRiskScore = computed(() => (riskTabRef.value?.riskLoaded ? riskTabRef.value.getTotalRiskScore?.() : null) ?? null)
 const riskFromDependencies = computed(() => riskTabRef.value?.getRiskFromDependencies?.() ?? null)
 
 // Computed per alert e badge
