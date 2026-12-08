@@ -47,6 +47,7 @@ from app.errors.error_codes import ErrorCode
 
 from app.database import get_db
 from app.models import User, Asset
+from app.models.role import is_admin_role
 from app.schemas import UserRead as UserSchema, LocationCreate as LocationCreate
 from app.services.auth import (
     get_current_user,
@@ -587,7 +588,8 @@ async def validation_exception_handler(
         validation_errors.append({
             "field": field,
             "error_code": error_code,
-            "type": error["type"]
+            "type": error["type"],
+            "message": error_msg
         })
     
     # Return the validation error details
@@ -652,7 +654,7 @@ def seed_demo_data_endpoint(
     if settings.ENVIRONMENT != "development":
         raise HTTPException(status_code=403, detail="Demo data seeding only available in development")
     
-    if current_user.role.name != "admin":
+    if not is_admin_role(current_user.role.name):
         raise HTTPException(status_code=403, detail="Only admins can seed demo data")
     
     try:

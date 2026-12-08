@@ -3,7 +3,7 @@ import uuid
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, func, or_
 
 from app.models import (
     NotificationTemplate,
@@ -313,7 +313,7 @@ class NotificationService:
             admin_role = (
                 db.query(Role)
                 .filter(
-                    Role.name == 'admin',
+                    func.replace(func.replace(func.lower(Role.name), ' ', '_'), '-', '_').in_(('admin', 'super_admin')),
                     Role.tenant_id == asset.tenant_id,
                     Role.is_active == True
                 )

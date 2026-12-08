@@ -8,6 +8,7 @@
     <h3 class="mb-2 font-semibold">{{ t('assets.communications.title') }}</h3>
 
     <DataTable :value="communications">
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('assets.communications.connectedAsset')">
         <template #body="{ data }">
           <router-link

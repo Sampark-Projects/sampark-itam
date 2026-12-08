@@ -46,6 +46,7 @@
       <div v-if="previewResult.to_create && previewResult.to_create.length">
         <h4 class="mb-1">{{ t('assettypes.import.toCreate') }}</h4>
         <DataTable :value="previewResult.to_create" scrollable :scrollHeight="'20vh'">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('common.fields.name')" />
           <Column field="description" :header="t('common.fields.description')" />
           <Column field="purdue_level" :header="t('assettypes.fields.purdueLevel')" />
@@ -55,6 +56,7 @@
       <div v-if="previewResult.to_update && previewResult.to_update.length">
         <h4 class="mt-3 mb-1">{{ t('assettypes.import.toUpdate') }}</h4>
         <DataTable :value="previewResult.to_update" scrollable :scrollHeight="'20vh'">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('common.fields.name')" />
           <Column field="diff" :header="t('assettypes.import.differences')">
             <template #body="{ data }">
@@ -83,7 +85,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
@@ -93,7 +95,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import api from '../../api/api'
 
 const { t } = useI18n()
-defineProps({
+const props = defineProps({
   visible: Boolean
 })
 const emit = defineEmits(['close', 'imported'])
@@ -103,6 +105,16 @@ const file = ref(null)
 const loading = ref(false)
 const error = ref('')
 const previewResult = ref(null)
+
+// Old file, errors and preview must not show up again when the dialog is reopened
+watch(() => props.visible, (open) => {
+  if (open) {
+    file.value = null
+    error.value = ''
+    previewResult.value = null
+    loading.value = false
+  }
+})
 
 const nothingToDo = computed(() => {
   const p = previewResult.value

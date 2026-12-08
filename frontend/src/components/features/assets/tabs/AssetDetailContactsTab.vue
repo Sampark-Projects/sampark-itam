@@ -129,23 +129,23 @@
       <div class="p-fluid">
         <div class="field">
           <label>{{ t('contacts.fields.firstName') }}</label>
-          <InputText v-model="newContact.first_name" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.firstName') })" v-model="newContact.first_name" />
         </div>
         <div class="field">
           <label>{{ t('contacts.fields.lastName') }}</label>
-          <InputText v-model="newContact.last_name" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('contacts.fields.lastName') })" v-model="newContact.last_name" />
         </div>
         <div class="field">
           <label>{{ t('common.fields.email') }}</label>
-          <InputText v-model="newContact.email" type="email" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.email') })" v-model="newContact.email" type="email" />
         </div>
         <div class="field">
           <label>{{ t('common.fields.phone') }}</label>
-          <InputText v-model="newContact.phone1" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.phone') })" v-model="newContact.phone1" />
         </div>
         <div class="field">
           <label>{{ t('common.fields.type') }}</label>
-          <InputText v-model="newContact.type" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.type') })" v-model="newContact.type" />
         </div>
         <div class="flex justify-content-end gap-2 mt-3">
           <Button 
@@ -206,6 +206,9 @@ const roleOptions = computed(() => [
   { label: t('assets.contacts.roles.other'), value: 'other' }
 ])
 
+// id of the contact of an entry of the asset's contact list ({ contact: {...}, role })
+const entryContactId = (c) => c.contact?.id || c.contact_id || c.id
+
 function mapContact(contact) {
   const contactData = contact.contact || contact
   return { 
@@ -221,16 +224,14 @@ const contactsWithFullName = computed(() =>
   (contacts.value || []).map(mapContact)
 )
 
-const ownersWithFullName = computed(() =>
-  (owners.value || []).map(mapContact)
-)
+// The owners and points of contact are the entries of the full list with that role, so the role shown is the same in every tab
+// (the separate owners / points-of-contact lists of the server carry no role)
+const ownersWithFullName = computed(() => contactsWithFullName.value.filter(c => c.role === 'owner'))
 
-const pointsOfContactWithFullName = computed(() =>
-  (pointsOfContact.value || []).map(mapContact)
-)
+const pointsOfContactWithFullName = computed(() => contactsWithFullName.value.filter(c => c.role === 'point_of_contact'))
 
 const availableContacts = computed(() => {
-  const assignedIds = new Set(contacts.value.map(c => c.contact_id || c.id))
+  const assignedIds = new Set(contacts.value.map(entryContactId))
   return allContacts.value
     .filter(c => !assignedIds.has(c.id))
     .map(c => ({ ...c, fullName: `${c.first_name || ''} ${c.last_name || ''}`.trim() || c.email }))
@@ -313,12 +314,12 @@ async function removeContact(contactId) {
 
 async function updateContactRole(contactId, newRole) {
   try {
-    const contact = contacts.value.find(c => (c.contact_id || c.id) === contactId)
+    const contact = contacts.value.find(c => entryContactId(c) === contactId)
     if (!contact) return
 
     const contactsData = contacts.value.map(c => ({
-      contact_id: c.contact_id || c.id,
-      role: (c.contact_id || c.id) === contactId ? newRole : c.role
+      contact_id: entryContactId(c),
+      role: entryContactId(c) === contactId ? newRole : c.role
     }))
 
     await api.updateAssetContacts(props.assetId, contactsData)

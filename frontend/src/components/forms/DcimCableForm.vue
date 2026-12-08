@@ -12,11 +12,11 @@
       <div v-for="end in ENDS" :key="end.key" class="end">
         <h4>{{ t(`dcim.cables.${end.key}`) }}</h4>
         <div class="p-field">
-          <label>{{ t('dcim.cables.asset') }} *</label>
+          <label class="required">{{ t('dcim.cables.asset') }}</label>
           <AssetParentPicker v-model="ends[end.key].asset_id" :initial="ends[end.key].asset" :placeholder="t('dcim.cables.pickAsset')" @update:modelValue="() => onAsset(end.key)" />
         </div>
         <div class="p-field">
-          <label>{{ t('dcim.cables.port') }} *</label>
+          <label class="required">{{ t('dcim.cables.port') }}</label>
           <Dropdown v-model="form[end.field]" :options="ends[end.key].options" optionLabel="label" optionValue="value" optionDisabled="disabled" filter
                     :disabled="!ends[end.key].asset_id" :loading="ends[end.key].loading" :placeholder="t('dcim.cables.pickPort')" class="w-full" />
         </div>
@@ -26,15 +26,15 @@
     <div class="grid-2">
       <div class="p-field">
         <label>{{ t('dcim.cables.type') }}</label>
-        <Dropdown v-model="form.cable_type" :options="cableTypeOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.cables.type') })" v-model="form.cable_type" :options="cableTypeOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.cables.status') }}</label>
-        <Dropdown v-model="form.cable_status" :options="cableStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.cables.status') })" v-model="form.cable_status" :options="cableStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.cables.label') }}</label>
-        <InputText v-model="form.cable_label" maxlength="100" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.cables.label') })" v-model="form.cable_label" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.color') }}</label>
@@ -45,15 +45,15 @@
       </div>
       <div class="p-field">
         <label>{{ t('dcim.cables.length') }}</label>
-        <InputNumber v-model="form.cable_length" :min="0" :minFractionDigits="0" :maxFractionDigits="2" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.cables.length') })" v-model="form.cable_length" :min="0" :minFractionDigits="0" :maxFractionDigits="2" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.cables.lengthUnit') }}</label>
-        <Dropdown v-model="form.cable_length_unit" :options="lengthUnitOptions" optionLabel="label" optionValue="value" showClear :disabled="form.cable_length === null" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.cables.lengthUnit') })" v-model="form.cable_length_unit" :options="lengthUnitOptions" optionLabel="label" optionValue="value" showClear :disabled="form.cable_length === null" class="w-full" />
       </div>
       <div class="p-field span-2">
         <label>{{ t('dcim.fields.description') }}</label>
-        <InputText v-model="form.description" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.description') })" v-model="form.description" class="w-full" />
       </div>
     </div>
 

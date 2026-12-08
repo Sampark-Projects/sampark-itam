@@ -624,6 +624,7 @@
   "ASSET_NOT_FOUND": "Asset not found",
   "SITE_NOT_FOUND": "Site not found",
   "LOCATION_NOT_FOUND": "Location not found",
+  "DUPLICATE_LOCATION_CODE": "Another location already uses this code",
   "MANUFACTURER_NOT_FOUND": "Manufacturer not found",
   "SUPPLIER_NOT_FOUND": "Supplier not found",
   "CONTACT_NOT_FOUND": "Contact not found",

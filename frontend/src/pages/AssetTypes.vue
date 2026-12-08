@@ -119,6 +119,7 @@
       @page="onPage"
       @sort="onSort"
     >
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('common.fields.name')" sortable></Column>
       <Column field="description" :header="t('common.fields.description')" sortable></Column>
       <Column field="purdue_level" :header="t('assettypes.fields.purdueLevel')" sortable>
@@ -142,20 +143,12 @@
           <span v-else>{{ data.asset_count ?? 0 }}</span>
         </template>
       </Column>
-      <Column v-if="canWrite('asset_types') || canDelete('asset_types')" :header="t('common.strings.actions')">
+      <Column v-if="canWrite('asset_types') || canDelete('asset_types')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button 
-            v-if="canWrite('asset_types')"
-            icon="pi pi-pencil" 
-            class="p-button-rounded p-button-text p-button-info" 
-            @click="editAssetType(data)" 
-          />
-          <Button 
-            v-if="canDelete('asset_types')"
-            icon="pi pi-trash" 
-            class="p-button-rounded p-button-text p-button-danger" 
-            @click="deleteAssetType(data.id)" 
-          />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('asset_types'), command: () => editAssetType(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('asset_types'), danger: true, command: () => deleteAssetType(data.id) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -208,6 +201,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const toast = useToast()
 const showTagRules = ref(false)

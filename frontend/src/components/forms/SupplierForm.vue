@@ -2,7 +2,7 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }} *</label>
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
         <InputText id="name" v-model="form.name" :placeholder="t('suppliers.placeholders.supplierName')" required />
       </div>
       <div class="p-field">
@@ -62,20 +62,20 @@
     <Dialog v-model:visible="showContactDialog" :header="t('suppliers.contacts.new')" :modal="true" :style="{ width: '30vw' }">
       <div class="p-fluid">
         <div class="p-field">
-          <label for="contact_name">{{ t('common.fields.name') }} *</label>
+          <label class="required" for="contact_name">{{ t('common.fields.name') }}</label>
           <InputText id="contact_name" v-model="contactForm.name" :placeholder="t('common.placeholders.contactName')" required />
         </div>
         <div class="p-field">
-          <label for="contact_email">{{ t('common.fields.email') }} *</label>
+          <label class="required" for="contact_email">{{ t('common.fields.email') }}</label>
           <InputText id="contact_email" v-model="contactForm.email" :placeholder="t('common.placeholders.contactEmail')" required />
         </div>
         <div class="p-field">
           <label for="contact_phone">{{ t('common.fields.phone') }}</label>
-          <InputText id="contact_phone" v-model="contactForm.phone" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.phone') })" id="contact_phone" v-model="contactForm.phone" />
         </div>
         <div class="p-field">
           <label for="contact_role">{{ t('common.fields.type') }}</label>
-          <InputText id="contact_role" v-model="contactForm.role" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.type') })" id="contact_role" v-model="contactForm.role" />
         </div>
         <div class="flex justify-content-end gap-2 mt-3">
           <Button :label="t('common.actions.cancel')" class="p-button-text" @click="cancelContactDialog" />

@@ -19,21 +19,21 @@
         <div class="col-12 md:col-6">
           <div class="p-field">
             <label for="serial_number">{{ t('assets.fields.serialNumber') }}</label>
-            <InputText id="serial_number" v-model="form.serial_number" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.fields.serialNumber') })" id="serial_number" v-model="form.serial_number" class="w-full" />
           </div>
         </div>
 
         <div class="col-12 md:col-6">
           <div class="p-field">
             <label for="firmware_version">{{ t('assets.fields.firmwareVersion') }}</label>
-            <InputText id="firmware_version" v-model="form.firmware_version" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.fields.firmwareVersion') })" id="firmware_version" v-model="form.firmware_version" class="w-full" />
           </div>
         </div>
 
         <div class="col-12">
           <div class="p-field">
             <label for="protocols">{{ t('assets.fields.protocols') }}</label>
-            <MultiSelect
+            <MultiSelect :placeholder="t('common.placeholders.select', { field: t('assets.fields.protocols') })"
               id="protocols"
               v-model="form.protocols"
               :options="protocolOptions"

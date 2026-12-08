@@ -15,7 +15,7 @@
     <p class="hint">{{ t('assets.archived.reopenHint') }}</p>
     <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
     <label for="reopen_reason">{{ t('assets.archived.reason') }}</label>
-    <Textarea id="reopen_reason" v-model="reason" rows="3" maxlength="2000" class="w-full" />
+    <Textarea :placeholder="t('common.placeholders.enter', { field: t('assets.archived.reason') })" id="reopen_reason" v-model="reason" rows="3" maxlength="2000" class="w-full" />
     <template #footer>
       <Button :label="t('common.actions.cancel')" text severity="secondary" @click="open = false" />
       <Button :label="t('assets.archived.reopen')" icon="pi pi-unlock" :loading="busy" :disabled="reason.trim().length < 5" @click="reopen" />

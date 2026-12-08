@@ -33,7 +33,7 @@
         </div>
         <DataTable :value="bindings.items.value" :loading="bindings.loading.value" dataKey="id" lazy paginator :rows="bindings.rows.value" :first="bindings.first.value"
                    :totalRecords="bindings.total.value" :rowsPerPageOptions="[25, 50, 100]" @page="bindings.onPage">
-          <template #empty>{{ t('dcim.macs.page.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('dcim.macs.mac')" style="width: 15rem">
             <template #body="{ data }">
               <span class="mono">{{ data.mac_address }}</span>
@@ -87,7 +87,7 @@
         </div>
         <DataTable :value="purdue.items.value" :loading="purdue.loading.value" dataKey="key" lazy paginator :rows="purdue.rows.value" :first="purdue.first.value"
                    :totalRecords="purdue.total.value" :rowsPerPageOptions="[25, 50, 100]" @page="purdue.onPage">
-          <template #empty>{{ t('dcim.macs.page.purdueEmpty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('dcim.cables.asset')">
             <template #body="{ data }">
               <router-link :to="`/assets/${data.asset_id}`" class="link">{{ data.asset_name }}</router-link>

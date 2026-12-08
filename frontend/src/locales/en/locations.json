@@ -16,7 +16,8 @@
     "hardDeleteError": "Error permanently deleting location",
     "trashEmptied": "Trash emptied successfully",
     "emptyTrashError": "Error emptying trash",
-    "filterBySite": "Filter by area",
+    "filterBySite": "Filter by site",
+    "filterByArea": "Filter by area",
     "filterByFloorplan": "Filter by floorplan"
   },
   "fields": {

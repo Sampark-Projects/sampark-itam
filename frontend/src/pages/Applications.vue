@@ -41,7 +41,7 @@
 
     <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" selectionMode="single" class="rows" @page="onPage" @row-click="e => open(e.data)">
-      <template #empty>{{ t('applications.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="code" :header="t('applications.columns.code')" style="width: 7rem" />
       <Column field="name" :header="t('applications.columns.name')" />
       <Column :header="t('applications.columns.tier')" style="width: 11rem">
@@ -79,7 +79,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.alerts.warnDays') }}</label>
-          <InputNumber v-model="alerts.finding_warn_days" :min="0" :max="90" :useGrouping="false" class="w-full" />
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('applications.alerts.warnDays') })" v-model="alerts.finding_warn_days" :min="0" :max="90" :useGrouping="false" class="w-full" />
           <small class="muted">{{ t('applications.alerts.warnHelp') }}</small>
         </div>
       </template>

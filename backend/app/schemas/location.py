@@ -1,6 +1,6 @@
 # backend/schemas/location.py
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional
 from datetime import datetime
 import uuid
@@ -30,13 +30,23 @@ class PositionUpdate(BaseModel):
     map_y: float
 
 
+def _blank_to_none(value):
+    """A blank text means "no value": the code must be unique, so many blank codes would clash."""
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
 class LocationCreate(BaseModel):
     site_id: uuid.UUID
     area_id: Optional[uuid.UUID] = None
     name: str = Field(..., max_length=255, description="Location name")
     code: Optional[str] = Field(None, max_length=50, description="Location code")
-    description: str = Field(..., max_length=10000, description="Location description")
+    # optional, like the column and the Create form
+    description: Optional[str] = Field(None, max_length=10000, description="Location description")
     notes: Optional[str] = Field(None, max_length=10000, description="Notes")
+
+    _clean_code = field_validator("code", "description", "notes", mode="before")(_blank_to_none)
 
 
 class LocationUpdate(BaseModel):
@@ -46,6 +56,8 @@ class LocationUpdate(BaseModel):
     code: Optional[str] = Field(None, max_length=50, description="Location code")
     description: Optional[str] = Field(None, max_length=10000, description="Location description")
     notes: Optional[str] = Field(None, max_length=10000, description="Notes")
+
+    _clean_code = field_validator("code", "description", "notes", mode="before")(_blank_to_none)
 
 
 class Location(LocationCreate):

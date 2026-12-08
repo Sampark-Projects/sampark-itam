@@ -14,7 +14,7 @@
     <div v-else-if="!loading">
       <DataTable 
         :value="safeQueue" 
-        :emptyMessage="t('notifications.noQueueItems')"
+        :emptyMessage="t('common.messages.noData')"
         :paginator="true"
         :rows="20"
         class="p-datatable-sm"
@@ -59,24 +59,12 @@
             <span v-if="data">{{ formatDate(data.sent_at) || '-' }}</span>
           </template>
         </Column>
-        <Column v-if="canAdmin" :header="t('common.strings.actions')">
+        <Column v-if="canAdmin" :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <div class="flex gap-2" v-if="data">
-              <Button 
-                v-if="data.status === 'failed' || data.status === 'pending'"
-                icon="pi pi-refresh" 
-                class="p-button-rounded p-button-text p-button-success" 
-                @click="$emit('retry', data.id)" 
-                :title="t('notifications.retry')"
-              />
-              <Button 
-                v-if="data.status === 'pending'"
-                icon="pi pi-times" 
-                class="p-button-rounded p-button-text p-button-danger" 
-                @click="$emit('cancel', data.id)" 
-                :title="t('notifications.cancel')"
-              />
-            </div>
+            <RowActionsMenu :items="[
+              { label: t('notifications.retry'), icon: 'pi pi-refresh', visible: (data.status === 'failed' || data.status === 'pending'), command: () => $emit('retry', data.id) },
+              { label: t('notifications.cancel'), icon: 'pi pi-times', visible: data.status === 'pending', danger: true, command: () => $emit('cancel', data.id) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -93,6 +81,7 @@ import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import ProgressSpinner from 'primevue/progressspinner'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   queue: { type: Array, default: () => [] },

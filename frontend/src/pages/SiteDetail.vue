@@ -22,7 +22,7 @@
     @click="createNewLocation" 
   />
 </div>
-    <DataTable :value="locations" :loading="loadingLocations" emptyMessage="No locations found">
+    <DataTable :value="locations" :loading="loadingLocations" :emptyMessage="t('common.messages.noData')">
       <Column field="name" :header="t('common.fields.name')" sortable />
       <Column field="description" :header="t('common.fields.description')" />
       <Column field="area" :header="t('common.fields.area')" />
@@ -39,9 +39,11 @@
     <div v-else>-</div>
   </template>
 </Column>
-      <Column :header="t('common.strings.actions')">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-info" @click="editLocation(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => editLocation(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -74,14 +76,16 @@
       <Button :label="t('common.actions.save')" icon="pi pi-check" class="p-button-sm" @click="updateSiteContacts" />
       <Button :label="t('common.actions.create')" icon="pi pi-plus" class="p-button-sm" @click="showContactDialog = true" />
     </div>
-            <DataTable :value="siteContacts" :loading="loadingContacts" emptyMessage="No associated contacts">
+            <DataTable :value="siteContacts" :loading="loadingContacts" :emptyMessage="t('common.messages.noData')">
       <Column field="fullName" :header="t('contacts.fields.fullName')" />
       <Column field="email" :header="t('common.fields.email')" />
       <Column field="phone1" :header="t('common.fields.phone')" />
       <Column field="type" :header="t('common.fields.type')" />
-      <Column :header="t('common.strings.actions')">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger" @click="removeContact(data.id)" :title="t('common.delete')" />
+          <RowActionsMenu :items="[
+            { label: t('common.delete'), icon: 'pi pi-trash', danger: true, command: () => removeContact(data.id) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -108,6 +112,7 @@ import Dialog from 'primevue/dialog'
 import Image from 'primevue/image'
 import MultiSelect from 'primevue/multiselect'
 import ContactForm from '../components/forms/ContactForm.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const route = useRoute()
 const router = useRouter()

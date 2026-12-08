@@ -23,7 +23,7 @@
         </div>
         <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-          <template #empty>{{ t('ipam.vlans.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="vid" :header="t('ipam.vlans.fields.vid')" style="width: 6rem" />
           <Column field="name" :header="t('ipam.vlans.fields.name')" />
           <Column field="group_name" :header="t('ipam.vlans.fields.group')" style="width: 10rem" />
@@ -39,10 +39,12 @@
           </Column>
           <Column field="prefix_count" :header="t('ipam.vlans.prefixes')" style="width: 7rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openVlan(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeVlan(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openVlan(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeVlan(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -54,7 +56,7 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.vlans.newGroup')" icon="pi pi-plus" severity="success" @click="openGroup(null)" />
         </div>
         <DataTable :value="groups" dataKey="id">
-          <template #empty>{{ t('ipam.vlans.emptyGroups') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.vlans.fields.name')" />
           <Column field="vid_ranges_text" :header="t('ipam.vlans.fields.ranges')" />
           <Column field="slug" :header="t('ipam.fields.slug')" style="width: 9rem" />
@@ -65,10 +67,12 @@
             <template #body="{ data }">{{ data.available_vid_count }}<small v-if="data.next_available_vid" class="muted"> ({{ t('ipam.vlans.next') }} {{ data.next_available_vid }})</small></template>
           </Column>
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openGroup(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeGroup(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openGroup(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeGroup(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -82,28 +86,28 @@
       <Message v-if="vlanError" severity="error" :closable="true" @close="vlanError = ''">{{ vlanError }}</Message>
       <div class="grid-2">
         <div class="p-field">
-          <label>{{ t('ipam.vlans.fields.vid') }} *</label>
-          <InputNumber v-model="vlanForm.vid" :min="1" :max="4094" :useGrouping="false" class="w-full" />
+          <label class="required">{{ t('ipam.vlans.fields.vid') }}</label>
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('ipam.vlans.fields.vid') })" v-model="vlanForm.vid" :min="1" :max="4094" :useGrouping="false" class="w-full" />
         </div>
         <div class="p-field">
-          <label>{{ t('ipam.vlans.fields.name') }} *</label>
-          <InputText v-model="vlanForm.name" maxlength="64" class="w-full" />
+          <label class="required">{{ t('ipam.vlans.fields.name') }}</label>
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.vlans.fields.name') })" v-model="vlanForm.name" maxlength="64" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.vlans.fields.group') }}</label>
-          <Dropdown v-model="vlanForm.group_id" :options="groupOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.vlans.fields.group') })" v-model="vlanForm.group_id" :options="groupOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.fields.status') }}</label>
-          <Dropdown v-model="vlanForm.status" :options="vlanStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.status') })" v-model="vlanForm.status" :options="vlanStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.fields.site') }}</label>
-          <Dropdown v-model="vlanForm.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.site') })" v-model="vlanForm.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.fields.role') }}</label>
-          <Dropdown v-model="vlanForm.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.role') })" v-model="vlanForm.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.vlans.fields.qinqRole') }}</label>
@@ -111,12 +115,12 @@
                     :placeholder="t('ipam.vlans.noQinq')" class="w-full" @change="onQinqRole" />
         </div>
         <div v-if="vlanForm.qinq_role === 'cvlan'" class="p-field">
-          <label>{{ t('ipam.vlans.fields.svlan') }} *</label>
-          <Dropdown v-model="vlanForm.qinq_svlan_id" :options="svlanOptions" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+          <label class="required">{{ t('ipam.vlans.fields.svlan') }}</label>
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.vlans.fields.svlan') })" v-model="vlanForm.qinq_svlan_id" :options="svlanOptions" optionLabel="label" optionValue="value" showClear filter class="w-full" />
         </div>
         <div class="p-field span-2">
           <label>{{ t('ipam.fields.description') }}</label>
-          <InputText v-model="vlanForm.description" maxlength="200" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="vlanForm.description" maxlength="200" class="w-full" />
         </div>
         <IpamComments v-model="vlanForm.comments" />
       </div>
@@ -130,8 +134,8 @@
       <Message v-if="groupError" severity="error" :closable="true" @close="groupError = ''">{{ groupError }}</Message>
       <div class="grid-2">
         <div class="p-field span-2">
-          <label>{{ t('ipam.vlans.fields.name') }} *</label>
-          <InputText v-model="groupForm.name" maxlength="100" class="w-full" />
+          <label class="required">{{ t('ipam.vlans.fields.name') }}</label>
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.vlans.fields.name') })" v-model="groupForm.name" maxlength="100" class="w-full" />
         </div>
         <div class="p-field span-2">
           <label>{{ t('ipam.vlans.fields.ranges') }}</label>
@@ -144,7 +148,7 @@
         </div>
         <div class="p-field">
           <label>{{ t('ipam.fields.site') }}</label>
-          <Dropdown v-model="groupForm.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.site') })" v-model="groupForm.site_id" :options="sites" optionLabel="label" optionValue="value" showClear filter class="w-full" />
         </div>
         <div class="p-field">
           <label>{{ t('ipam.fields.location') }}</label>
@@ -153,7 +157,7 @@
         </div>
         <div class="p-field span-2">
           <label>{{ t('ipam.fields.description') }}</label>
-          <InputText v-model="groupForm.description" maxlength="200" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="groupForm.description" maxlength="200" class="w-full" />
         </div>
         <IpamComments v-model="groupForm.comments" />
       </div>
@@ -186,6 +190,7 @@ import { useIpamChoices, useIpamLookups, statusSeverity } from '../composables/u
 import { apiErrorText } from '../utils/money'
 import IpamComments from '../components/features/ipam/IpamComments.vue'
 import IpamVlanTranslation from '../components/features/ipam/IpamVlanTranslation.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

@@ -17,8 +17,10 @@ def get_locations(db: Session, tenant_id: uuid.UUID, skip: int = 0, limit: int =
     """List all locations of a tenant with pagination"""
     return (
         db.query(Location)
-        .filter(Location.tenant_id == tenant_id)
+        .filter(Location.tenant_id == tenant_id, Location.deleted_at.is_(None))
         .options(joinedload(Location.floorplan), joinedload(Location.site), joinedload(Location.area))
+        # a fixed order: without one a page of the list can skip or repeat rows (new imports went missing)
+        .order_by(Location.name, Location.id)
         .offset(skip)
         .limit(limit)
         .all()

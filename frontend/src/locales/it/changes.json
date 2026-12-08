@@ -44,7 +44,9 @@
     "noParts": "Nessun ricambio collegato.",
     "inStock": "{n} in magazzino",
     "delete": "Eliminare questo registro? I ricambi usati tornano in magazzino.",
-    "required": "Servono un titolo e una scadenza."
+    "required": "Servono un titolo e una scadenza.",
+    "taskRequired": "Il compito è obbligatorio",
+    "dueRequired": "La scadenza è obbligatoria"
   },
   "parts": {
     "hint": "Scorte di ricambi e asset a cui si adattano. I ricambi usati al completamento della manutenzione vengono scalati dal magazzino.",
@@ -85,6 +87,9 @@
     "add": "Aggiungi piano",
     "hint": "Un'attività viene creata 14 giorni prima di ogni scadenza; quando è completata la successiva scade dopo l'intervallo dal lavoro. Le attività in ritardo vengono inviate via e-mail al responsabile dell'asset.",
     "required": "Inserisci l'attività, l'intervallo e la prima scadenza.",
-    "fromPlan": "Da un piano di manutenzione"
+    "fromPlan": "Da un piano di manutenzione",
+    "titleRequired": "Il compito è obbligatorio",
+    "intervalRequired": "L'intervallo è obbligatorio",
+    "firstDueRequired": "La prima scadenza è obbligatoria"
   }
 }

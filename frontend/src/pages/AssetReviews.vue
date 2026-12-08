@@ -71,7 +71,7 @@
         <div v-else class="settings-grid">
           <div class="field">
             <label for="default-interval">{{ t('assetReviews.settings.defaultInterval') }}</label>
-            <InputNumber
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assetReviews.settings.defaultInterval') })"
               id="default-interval"
               v-model="reviewSettings.default_review_interval_months"
               :min="1"
@@ -83,7 +83,7 @@
           </div>
           <div class="field">
             <label for="due-days">{{ t('assetReviews.settings.dueDaysAhead') }}</label>
-            <InputNumber
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assetReviews.settings.dueDaysAhead') })"
               id="due-days"
               v-model="reviewSettings.review_due_days_ahead"
               :min="1"
@@ -95,7 +95,7 @@
           </div>
           <div class="field">
             <label for="upcoming-days-setting">{{ t('assetReviews.settings.upcomingDaysAhead') }}</label>
-            <InputNumber
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assetReviews.settings.upcomingDaysAhead') })"
               id="upcoming-days-setting"
               v-model="reviewSettings.review_upcoming_days_ahead"
               :min="1"
@@ -265,7 +265,7 @@
     >
       <div class="p-fluid">
         <div class="field">
-          <label>{{ t('assetReviews.skipReason') }} *</label>
+          <label class="required">{{ t('assetReviews.skipReason') }}</label>
           <Textarea 
             v-model="skipReason" 
             :rows="3" 
@@ -274,7 +274,7 @@
           />
         </div>
         <div class="field">
-          <label>{{ t('assetReviews.nextReviewDate') }} *</label>
+          <label class="required">{{ t('assetReviews.nextReviewDate') }}</label>
           <Calendar 
             v-model="skipNextReviewDate" 
             :minDate="new Date()"

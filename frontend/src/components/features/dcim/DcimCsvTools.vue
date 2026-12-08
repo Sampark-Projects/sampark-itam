@@ -33,7 +33,7 @@
       <Message v-if="result && result.summary.skipped_invalid && !options.skip_invalid" severity="warn" :closable="false">{{ t('dcim.csv.invalidBlocks') }}</Message>
 
       <DataTable v-if="result" :value="result.items" size="small" scrollable scrollHeight="18rem">
-        <template #empty>{{ t('dcim.csv.nothing') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="row" :header="t('dcim.csv.line')" style="width: 5rem" />
         <Column :header="t('dcim.csv.action')" style="width: 9rem">
           <template #body="{ data }"><Tag :value="t(`dcim.csv.actions.${data.action}`)" :severity="severity(data.action)" /></template>

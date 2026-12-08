@@ -358,7 +358,9 @@
     "authTypes": {
       "plaintext": "Plain text",
       "md5": "MD5"
-    }
+    },
+    "nameRequired": "The name is required: it tells groups with the same protocol and group ID apart.",
+    "keyRequired": "Enter the authentication key, or choose \"No authentication\"."
   },
   "services": {
     "title": "Services",

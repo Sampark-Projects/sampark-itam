@@ -2,23 +2,23 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }}</label>
-        <InputText id="name" v-model="form.name" required />
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required />
       </div>
       
       <div class="p-field">
-        <label for="code">{{ t('common.fields.code') }}</label>
-        <InputText id="code" v-model="form.code" required />
+        <label class="required" for="code">{{ t('common.fields.code') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.code') })" id="code" v-model="form.code" required />
       </div>
       
       <div class="p-field">
         <label for="address">{{ t('common.fields.address') }}</label>
-        <Textarea id="address" v-model="form.address" rows="3" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.address') })" id="address" v-model="form.address" rows="3" />
       </div>
       
       <div class="p-field">
         <label for="description">{{ t('common.fields.description') }}</label>
-        <Textarea id="description" v-model="form.description" rows="3" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" id="description" v-model="form.description" rows="3" />
       </div>
       
       <div class="p-field">
@@ -37,7 +37,7 @@
 
       <div class="p-field">
         <label for="review_interval_months">{{ t('sites.fields.reviewIntervalMonths') }}</label>
-        <InputNumber
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('sites.fields.reviewIntervalMonths') })"
           id="review_interval_months"
           v-model="form.review_interval_months"
           :min="1"

@@ -5,6 +5,7 @@
       <Button v-if="!readOnly" class="ml-2 p-button-sm" icon="pi pi-pencil" :label="t('common.actions.edit')" @click="showDialog = true" />
     </div>
     <DataTable :value="suppliers" :loading="loading" class="p-datatable-sm" v-if="suppliers.length">
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('common.fields.name')" />
       <Column field="email" :header="t('common.fields.email')" />
       <Column field="phone" :header="t('common.fields.phone')" />

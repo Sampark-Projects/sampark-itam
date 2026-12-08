@@ -37,7 +37,7 @@
           </div>
           <div class="filter-item">
             <label>{{ t('vulnerabilities.publishedFrom') }}</label>
-            <Calendar
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('vulnerabilities.publishedFrom') })"
               v-model="filters.publishedFrom"
               :showIcon="true"
               dateFormat="yy-mm-dd"
@@ -47,7 +47,7 @@
           </div>
           <div class="filter-item">
             <label>{{ t('vulnerabilities.publishedTo') }}</label>
-            <Calendar
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('vulnerabilities.publishedTo') })"
               v-model="filters.publishedTo"
               :showIcon="true"
               dateFormat="yy-mm-dd"
@@ -152,7 +152,7 @@
           :lazy="true"
           @page="onPage"
           @sort="onSort"
-          :emptyMessage="t('vulnerabilities.noVulnerabilities')"
+          :emptyMessage="t('common.messages.noData')"
           :sortField="sortField"
           :sortOrder="sortOrder"
           class="p-datatable-sm"
@@ -225,26 +225,19 @@
             </template>
           </Column>
 
-          <Column field="affected_assets_count" :header="t('vulnerabilities.affectedAssets')" sortable>
+          <Column field="affected_assets_count" :header="t('vulnerabilities.affectedAssets')" sortable style="width: 5rem">
             <template #body="{ data }">
-              <Button 
-                :label="(data.affected_assets_count || 0).toString()" 
-                icon="pi pi-link"
-                class="p-button-text p-button-sm"
-                @click="viewAffectedAssets(data.id)"
-                :disabled="(data.affected_assets_count || 0) === 0"
-              />
+              <RowActionsMenu :items="[
+                { label: (data.affected_assets_count || 0).toString(), icon: 'pi pi-link', disabled: (data.affected_assets_count || 0) === 0, command: () => viewAffectedAssets(data.id) }
+              ]" />
             </template>
           </Column>
 
-          <Column :header="t('common.strings.actions')">
+          <Column :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button 
-                icon="pi pi-eye" 
-                class="p-button-rounded p-button-text" 
-                @click="viewDetail(data.id)"
-                v-tooltip.top="t('vulnerabilities.viewDetail')"
-              />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => viewDetail(data.id) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -268,6 +261,7 @@ import Calendar from 'primevue/calendar'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const router = useRouter()

@@ -8,7 +8,7 @@
     <template #title>{{ t('assets.photoUpload.title') }}</template>
     <template #content>
       <div> 
-        <FileUpload v-if="!readOnly" name="file" :customUpload="true" :multiple="true" :auto="true" accept="image/*"
+        <FileUpload v-if="!readOnly" name="file" :customUpload="true" :multiple="true" :auto="false" accept="image/*"
           :chooseLabel="t('assets.photoUpload.chooseLabel')" :uploadLabel="t('assets.photoUpload.uploadLabel')" @uploader="uploadPhotos" />
 
         <div class="flex flex-wrap gap-3 mt-4">

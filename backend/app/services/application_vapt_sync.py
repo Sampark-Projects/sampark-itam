@@ -4,8 +4,8 @@ When an application is created in ITAM, `queue` marks it pending and the backgro
 posts it and retries with growing delays when the other side is down. The application itself is never blocked by the
 copy. Only creation is sent: later edits and deletes are not.
 
-An application without a VAPT frequency is sent too, with both frequency fields null. The customer id is the fixed
-`CUSTOMER_ID` below.
+An application without a VAPT frequency is sent too, with both frequency fields null. The customer id belongs to the
+tenant (`CUSTOMER_IDS` below, by tenant slug); a tenant that is not listed is not copied at all.
 
 Settings: `VAPT_SYNC_URL` (empty = off) and the optional `VAPT_SYNC_TOKEN` come from the environment.
 """
@@ -18,7 +18,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import Application
+from app.models import Application, Tenant
 from app.services import application_logic as al
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,13 @@ BATCH = 20
 RETRY_DELAYS = [timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30), timedelta(hours=2), timedelta(hours=6)]
 MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
 UNITS = {"month": "MONTHS", "year": "YEARS"}  # ITAM unit -> the other application's unit
-CUSTOMER_ID = "OR00068"  # the same customer id for every application, on purpose
+# Only these tenants are copied, each with its own customer id: tenant slug -> customer id. Any other tenant sends nothing.
+CUSTOMER_IDS = {"eicher_tenant": "OR00068"}
+
+
+def customer_id_for(db: Session, tenant_id) -> Optional[str]:
+    slug = db.query(Tenant.slug).filter(Tenant.id == tenant_id).scalar()
+    return CUSTOMER_IDS.get(slug)
 
 
 def endpoint_url() -> str:
@@ -41,7 +47,7 @@ def enabled() -> bool:
     return bool(endpoint_url())
 
 
-def payload(app: Application) -> Dict[str, Any]:
+def payload(app: Application, customer_id: str) -> Dict[str, Any]:
     """Without a frequency both frequency fields go as null (a unit alone means nothing)."""
     has_frequency = bool(app.vapt_frequency_value) and app.vapt_frequency_unit in UNITS
     return {
@@ -49,14 +55,14 @@ def payload(app: Application) -> Dict[str, Any]:
         "applicationName": app.name,
         "frequencyValue": app.vapt_frequency_value if has_frequency else None,
         "frequencyUnit": UNITS[app.vapt_frequency_unit] if has_frequency else None,
-        "customerId": CUSTOMER_ID,
+        "customerId": customer_id,
     }
 
 
 def queue(db: Session, app: Application) -> None:
     """Called once, when the application has just been created. The caller commits."""
-    if not enabled():
-        return  # the copy is switched off: nothing to track
+    if not enabled() or not customer_id_for(db, app.tenant_id):
+        return  # the copy is switched off, or this tenant has no customer id: nothing to track
     app.vapt_sync_attempts, app.vapt_sync_error, app.vapt_synced_at = 0, None, None
     app.vapt_sync_status, app.vapt_sync_next_at = "pending", datetime.utcnow()
 
@@ -67,14 +73,14 @@ def retry(app: Application) -> None:
     app.vapt_sync_next_at = datetime.utcnow()
 
 
-def _send(app: Application) -> Optional[str]:
+def _send(app: Application, customer_id: str) -> Optional[str]:
     """One attempt. Returns None when the other side accepted it, else why not."""
     headers = {"Content-Type": "application/json"}
     if settings.VAPT_SYNC_TOKEN:
         headers["Authorization"] = f"Bearer {settings.VAPT_SYNC_TOKEN}"
     try:
         with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client:
-            response = client.post(endpoint_url(), json=payload(app), headers=headers)
+            response = client.post(endpoint_url(), json=payload(app, customer_id), headers=headers)
     except Exception as exc:  # network error, timeout, bad certificate
         return str(exc)[:480] or exc.__class__.__name__
     if 200 <= response.status_code < 300:
@@ -84,13 +90,14 @@ def _send(app: Application) -> Optional[str]:
 
 def attempt(db: Session, app: Application) -> str:
     """Sends one pending application and records the outcome (the caller commits). Returns the new status."""
-    if not enabled():
-        # the copy was switched off since it was queued
+    customer_id = customer_id_for(db, app.tenant_id)
+    if not enabled() or not customer_id:
+        # the copy was switched off, or the tenant has no customer id, since it was queued
         app.vapt_sync_status, app.vapt_sync_next_at = "skipped", None
-        app.vapt_sync_error = "the copy is switched off"
+        app.vapt_sync_error = "the copy is switched off or this tenant has no customer id"
         return app.vapt_sync_status
     app.vapt_sync_attempts = (app.vapt_sync_attempts or 0) + 1
-    error = _send(app)
+    error = _send(app, customer_id)
     if error is None:
         app.vapt_sync_status, app.vapt_sync_error, app.vapt_synced_at, app.vapt_sync_next_at = "synced", None, datetime.utcnow(), None
     elif app.vapt_sync_attempts >= MAX_ATTEMPTS:

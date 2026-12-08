@@ -7,7 +7,7 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
 
     <DataTable :value="roles" :loading="loading" dataKey="id" size="small">
-      <template #empty>{{ t('dcim.roles.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('dcim.fields.name')">
         <template #body="{ data }">
           <span class="swatch" :style="{ background: data.color || '#cbd5e1' }"></span>
@@ -16,10 +16,12 @@
       </Column>
       <Column field="rack_count" :header="t('dcim.roles.racks')" style="width: 6rem" />
       <Column field="description" :header="t('dcim.fields.description')" />
-      <Column v-if="canWrite('dcim')" style="width: 6rem">
+      <Column v-if="canWrite('dcim')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="edit(data)" />
-          <Button v-if="canDelete('dcim')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => edit(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('dcim'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -49,6 +51,7 @@ import Message from 'primevue/message'
 import api from '@/api/api'
 import { usePermissions } from '../../../composables/usePermissions'
 import { apiErrorText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({ visible: Boolean })
 const emit = defineEmits(['update:visible', 'changed'])

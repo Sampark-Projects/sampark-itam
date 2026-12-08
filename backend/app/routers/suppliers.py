@@ -3,14 +3,16 @@ from datetime import datetime
 from typing import List
 import csv
 from fastapi import APIRouter, Depends, status, Request, UploadFile, File
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from io import StringIO
 import pandas as pd
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.models import User, Supplier, SupplierDocument
+from app.models.contact import Contact as ContactModel
 from app.schemas import (
     Supplier as SupplierSchema,
     SupplierCreate,
@@ -32,6 +34,9 @@ from app.crud import supplier_documents as crud_documents
 from app.errors.exceptions import ErrorCodeException
 from app.errors.error_codes import ErrorCode
 from app.services.audit_decorator import audit_log_action
+from app.services.file_validation import validate_document_file, validate_file_size
+from pathlib import Path
+import shutil
 from app.schemas.contact import Contact as ContactSchema, ContactCreate
 
 router = APIRouter(
@@ -134,12 +139,12 @@ def import_suppliers_xlsx_preview(
     for idx, row in df.iterrows():
         name = row.get("name")
         vat_number = row.get("vat_number")
+        if vat_number is not None and str(vat_number).strip() == "":
+            vat_number = None
         email = row.get("email")
         missing = []
         if name is None or str(name).strip() == "":
             missing.append("name")
-        if vat_number is None or str(vat_number).strip() == "":
-            missing.append("vat_number")
         if missing:
             errors.append(
                 {
@@ -170,14 +175,14 @@ def import_suppliers_xlsx_preview(
             )
             continue
             
-        supplier = (
-            db.query(Supplier)
-            .filter(
-                Supplier.tenant_id == current_user.tenant_id,
-                Supplier.vat_number == vat_number,
-            )
-            .first()
-        )
+        # The VAT number is optional (as in the Create form): a row without one is matched by name
+        lookup = db.query(Supplier).filter(Supplier.tenant_id == current_user.tenant_id)
+        if vat_number:
+            lookup = lookup.filter(Supplier.vat_number == vat_number)
+        else:
+            lookup = lookup.filter(func.lower(Supplier.name) == str(name).strip().lower())
+        supplier = lookup.first()
+        row_key = vat_number or name
         if supplier:
             diff = {}
             for field in ["name", "description", "vat_number", "tax_code", "address", "city", "zip_code", "province", "country", "phone", "email", "website", "notes"]:
@@ -186,7 +191,7 @@ def import_suppliers_xlsx_preview(
                 if str(old) != str(new):
                     diff[field] = {"old": old, "new": new}
             if diff:
-                to_update.append({"vat_number": vat_number, "diff": diff})
+                to_update.append({"vat_number": row_key, "diff": diff})
         else:
             to_create.append(
                 {
@@ -228,12 +233,12 @@ def import_suppliers_xlsx_confirm(
     for idx, row in df.iterrows():
         name = row.get("name")
         vat_number = row.get("vat_number")
+        if vat_number is not None and str(vat_number).strip() == "":
+            vat_number = None
         email = row.get("email")
         missing = []
         if name is None or str(name).strip() == "":
             missing.append("name")
-        if vat_number is None or str(vat_number).strip() == "":
-            missing.append("vat_number")
         if missing:
             errors.append(
                 {
@@ -264,19 +269,20 @@ def import_suppliers_xlsx_confirm(
             )
             continue
             
-        supplier = (
-            db.query(Supplier)
-            .filter(
-                Supplier.tenant_id == current_user.tenant_id,
-                Supplier.vat_number == vat_number,
-            )
-            .first()
-        )
+        # The VAT number is optional (as in the Create form): a row without one is matched by name
+        lookup = db.query(Supplier).filter(Supplier.tenant_id == current_user.tenant_id)
+        if vat_number:
+            lookup = lookup.filter(Supplier.vat_number == vat_number)
+        else:
+            lookup = lookup.filter(func.lower(Supplier.name) == str(name).strip().lower())
+        supplier = lookup.first()
+        row_key = vat_number or name
         try:
             if supplier:
                 supplier.name = name
                 supplier.description = row.get("description")
-                supplier.vat_number = vat_number
+                if vat_number:
+                    supplier.vat_number = vat_number
                 supplier.tax_code = row.get("tax_code")
                 supplier.address = row.get("address")
                 supplier.city = row.get("city")
@@ -288,7 +294,7 @@ def import_suppliers_xlsx_confirm(
                 supplier.website = row.get("website")
                 supplier.notes = row.get("notes")
                 db.commit()
-                updated.append(vat_number)
+                updated.append(row_key)
             else:
                 new_supplier = Supplier(
                     name=name,
@@ -308,7 +314,7 @@ def import_suppliers_xlsx_confirm(
                 )
                 db.add(new_supplier)
                 db.commit()
-                created.append(vat_number)
+                created.append(row_key)
         except IntegrityError as e:
             db.rollback()
             errors.append(
@@ -457,7 +463,7 @@ def update_supplier_contacts(
 @router.delete(
     "/{supplier_id}/contacts/{contact_id}", status_code=status.HTTP_204_NO_CONTENT
 )
-@audit_log_action("delete", "Contact", model_class=ContactSchema)
+@audit_log_action("delete", "Contact", model_class=ContactModel)
 def delete_supplier_contact(
     supplier_id: uuid.UUID,
     contact_id: uuid.UUID,
@@ -495,6 +501,58 @@ def create_supplier_document(
         )
 
     return crud_documents.create_supplier_document(db, document_in, supplier_id)
+
+
+@router.post("/{supplier_id}/documents/upload", response_model=SupplierDocumentSchema)
+@audit_log_action("create", "SupplierDocument", model_class=SupplierDocument)
+def upload_supplier_document(
+    supplier_id: uuid.UUID,
+    request: Request,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Upload a file for a supplier (the same file checks as the asset documents)."""
+    supplier = crud_suppliers.get_supplier(db, supplier_id, current_user.tenant_id)
+    if not supplier:
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.SUPPLIER_NOT_FOUND)
+    if not validate_file_size(file):
+        raise ErrorCodeException(status_code=400, error_code=ErrorCode.FILE_TOO_LARGE)
+    if not validate_document_file(file):
+        raise ErrorCodeException(status_code=400, error_code=ErrorCode.INVALID_ASSET_DOCUMENT_FORMAT)
+
+    relative_path = Path("tenants") / str(current_user.tenant_id) / "supplier_documents" / f"{uuid.uuid4()}{Path(file.filename).suffix}"
+    location = Path("uploads") / relative_path
+    location.parent.mkdir(parents=True, exist_ok=True)
+    with location.open("wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    document = SupplierDocument(
+        tenant_id=current_user.tenant_id,
+        supplier_id=supplier_id,
+        filename=file.filename,
+        filepath=str(relative_path),
+    )
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    return document
+
+
+@router.get("/{supplier_id}/documents/{document_id}/download")
+def download_supplier_document(
+    supplier_id: uuid.UUID,
+    document_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    document = crud_documents.get_document(db, document_id, supplier_id, current_user.tenant_id)
+    if not document:
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.SUPPLIER_DOCUMENT_NOT_FOUND)
+    full_path = Path("uploads") / document.filepath
+    if not full_path.exists():
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.SUPPLIER_DOCUMENT_NOT_FOUND)
+    return FileResponse(path=str(full_path), filename=document.filename)
 
 
 @router.get("/{supplier_id}/documents", response_model=List[SupplierDocumentSchema])

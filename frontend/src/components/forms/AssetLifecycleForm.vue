@@ -19,7 +19,7 @@
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="safety_relevance">{{ t('assets.lifecycle.fields.safetyRelevance') }}</label>
-            <Dropdown
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.safetyRelevance') })"
               id="safety_relevance"
               v-model="form.safety_relevance"
               :options="safetyOptions"
@@ -51,13 +51,13 @@
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="plant_owner">{{ t('assets.lifecycle.fields.plantOwner') }}</label>
-            <InputText id="plant_owner" v-model="form.plant_owner" maxlength="255" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.plantOwner') })" id="plant_owner" v-model="form.plant_owner" maxlength="255" class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="amc_partner">{{ t('assets.lifecycle.fields.amcPartner') }}</label>
-            <InputText id="amc_partner" v-model="form.amc_partner" maxlength="255" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.amcPartner') })" id="amc_partner" v-model="form.amc_partner" maxlength="255" class="w-full" />
           </div>
         </div>
       </div>
@@ -68,43 +68,43 @@
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="requisition_number">{{ t('assets.lifecycle.fields.requisitionNumber') }}</label>
-            <InputText id="requisition_number" v-model="form.requisition_number" maxlength="100" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.requisitionNumber') })" id="requisition_number" v-model="form.requisition_number" maxlength="100" class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="purchase_order_number">{{ t('assets.lifecycle.fields.purchaseOrderNumber') }}</label>
-            <InputText id="purchase_order_number" v-model="form.purchase_order_number" maxlength="100" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.purchaseOrderNumber') })" id="purchase_order_number" v-model="form.purchase_order_number" maxlength="100" class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="purchase_date">{{ t('assets.lifecycle.fields.purchaseDate') }}</label>
-            <Calendar id="purchase_date" v-model="form.purchase_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.purchaseDate') })" id="purchase_date" v-model="form.purchase_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="expected_delivery_date">{{ t('assets.lifecycle.fields.expectedDeliveryDate') }}</label>
-            <Calendar id="expected_delivery_date" v-model="form.expected_delivery_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.expectedDeliveryDate') })" id="expected_delivery_date" v-model="form.expected_delivery_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="received_date">{{ t('assets.lifecycle.fields.receivedDate') }}</label>
-            <Calendar id="received_date" v-model="form.received_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.receivedDate') })" id="received_date" v-model="form.received_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="purchase_cost">{{ t('assets.lifecycle.fields.purchaseCost') }}</label>
-            <InputNumber id="purchase_cost" v-model="form.purchase_cost" :min="0" :minFractionDigits="0" :maxFractionDigits="2" class="w-full" />
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.purchaseCost') })" id="purchase_cost" v-model="form.purchase_cost" :min="0" :minFractionDigits="0" :maxFractionDigits="2" class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="cost_currency">{{ t('assets.lifecycle.fields.costCurrency') }}</label>
-            <InputText id="cost_currency" v-model="form.cost_currency" maxlength="3" class="w-full currency-input" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.costCurrency') })" id="cost_currency" v-model="form.cost_currency" maxlength="3" class="w-full currency-input" />
           </div>
         </div>
       </div>
@@ -115,19 +115,19 @@
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="commissioned_date">{{ t('assets.lifecycle.fields.commissionedDate') }}</label>
-            <Calendar id="commissioned_date" v-model="form.commissioned_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.commissionedDate') })" id="commissioned_date" v-model="form.commissioned_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="acceptance_date">{{ t('assets.lifecycle.fields.acceptanceDate') }}</label>
-            <Calendar id="acceptance_date" v-model="form.acceptance_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.acceptanceDate') })" id="acceptance_date" v-model="form.acceptance_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="acceptance_signed_by">{{ t('assets.lifecycle.fields.acceptanceSignedBy') }}</label>
-            <InputText id="acceptance_signed_by" v-model="form.acceptance_signed_by" maxlength="255" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.acceptanceSignedBy') })" id="acceptance_signed_by" v-model="form.acceptance_signed_by" maxlength="255" class="w-full" />
           </div>
         </div>
       </div>
@@ -138,25 +138,25 @@
         <div class="col-12 md:col-3">
           <div class="p-field">
             <label for="warranty_expiry_date">{{ t('assets.lifecycle.fields.warrantyExpiryDate') }}</label>
-            <Calendar id="warranty_expiry_date" v-model="form.warranty_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.warrantyExpiryDate') })" id="warranty_expiry_date" v-model="form.warranty_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-3">
           <div class="p-field">
             <label for="amc_expiry_date">{{ t('assets.lifecycle.fields.amcExpiryDate') }}</label>
-            <Calendar id="amc_expiry_date" v-model="form.amc_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.amcExpiryDate') })" id="amc_expiry_date" v-model="form.amc_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-3">
           <div class="p-field">
             <label for="support_expiry_date">{{ t('assets.lifecycle.fields.supportExpiryDate') }}</label>
-            <Calendar id="support_expiry_date" v-model="form.support_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.supportExpiryDate') })" id="support_expiry_date" v-model="form.support_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-3">
           <div class="p-field">
             <label for="licence_expiry_date">{{ t('assets.lifecycle.fields.licenceExpiryDate') }}</label>
-            <Calendar id="licence_expiry_date" v-model="form.licence_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.licenceExpiryDate') })" id="licence_expiry_date" v-model="form.licence_expiry_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
       </div>
@@ -167,19 +167,19 @@
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="disposal_method">{{ t('assets.lifecycle.fields.disposalMethod') }}</label>
-            <Dropdown id="disposal_method" v-model="form.disposal_method" :options="disposalOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+            <Dropdown :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.disposalMethod') })" id="disposal_method" v-model="form.disposal_method" :options="disposalOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="disposal_date">{{ t('assets.lifecycle.fields.disposalDate') }}</label>
-            <Calendar id="disposal_date" v-model="form.disposal_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.lifecycle.fields.disposalDate') })" id="disposal_date" v-model="form.disposal_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
         <div class="col-12 md:col-4">
           <div class="p-field">
             <label for="disposal_reference">{{ t('assets.lifecycle.fields.disposalReference') }}</label>
-            <InputText id="disposal_reference" v-model="form.disposal_reference" maxlength="100" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.lifecycle.fields.disposalReference') })" id="disposal_reference" v-model="form.disposal_reference" maxlength="100" class="w-full" />
           </div>
         </div>
       </div>

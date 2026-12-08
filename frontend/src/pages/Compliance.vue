@@ -78,6 +78,7 @@
           :rows="20"
           class="p-datatable-sm"
         >
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="zone_name" :header="t('isa62443.securityZones.title')" sortable>
             <template #body="{ data }">
               <a 
@@ -159,7 +160,7 @@
         <DataTable 
           :value="filteredRequirements" 
           :loading="loading"
-          :emptyMessage="t('isa62443.compliance.noRequirements')"
+          :emptyMessage="t('common.messages.noData')"
           :paginator="true"
           :rows="20"
           class="p-datatable-sm"

@@ -10,7 +10,7 @@
     <h4 class="card-title">{{ t('applications.cards.identity') }}</h4>
     <div class="grid-2">
       <div class="p-field span-2">
-        <label>{{ t('applications.fields.name') }} *</label>
+        <label class="required">{{ t('applications.fields.name') }}</label>
         <InputText v-model="form.name" maxlength="150" :placeholder="t('applications.placeholders.name')" class="w-full" />
       </div>
       <div class="p-field">
@@ -20,7 +20,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.lifecycleStatus') }}</label>
-        <Dropdown v-model="form.lifecycle_status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.fields.lifecycleStatus') })" v-model="form.lifecycle_status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.businessOwner') }}</label>
@@ -37,7 +37,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('applications.fields.description') }}</label>
-        <Textarea v-model="form.description" rows="2" autoResize maxlength="5000" class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('applications.fields.description') })" v-model="form.description" rows="2" autoResize maxlength="5000" class="w-full" />
       </div>
     </div>
 
@@ -57,7 +57,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.sslExpiry') }}</label>
-        <Calendar v-model="form.ssl_expiry_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+        <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.fields.sslExpiry') })" v-model="form.ssl_expiry_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
       </div>
     </div>
 
@@ -85,11 +85,11 @@
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.rpo') }}</label>
-        <InputNumber v-model="form.rpo_hours" :min="0" :max="8760" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('applications.fields.rpo') })" v-model="form.rpo_hours" :min="0" :max="8760" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.rto') }}</label>
-        <InputNumber v-model="form.rto_hours" :min="0" :max="8760" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('applications.fields.rto') })" v-model="form.rto_hours" :min="0" :max="8760" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.vaptFrequency') }}</label>
@@ -103,7 +103,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.lastScanDate') }}</label>
-        <Calendar v-model="form.last_scan_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
+        <Calendar :placeholder="t('common.placeholders.select', { field: t('applications.fields.lastScanDate') })" v-model="form.last_scan_date" dateFormat="dd/mm/yy" showIcon showButtonBar class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.fields.lastScanResult') }}</label>

@@ -2,19 +2,19 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }}</label>
-        <InputText id="name" v-model="form.name" required />
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required />
       </div>
       <div class="p-field">
         <label for="code">{{ t('common.fields.code') }}</label>
-        <InputText id="code" v-model="form.code" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.code') })" id="code" v-model="form.code" />
       </div>
       <div class="p-field">
         <label for="description">{{ t('common.fields.description') }}</label>
-        <Textarea id="description" v-model="form.description" rows="3" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" id="description" v-model="form.description" rows="3" />
       </div>
       <div class="p-field">
-        <label for="site_id">{{ t('common.fields.site') }}</label>
+        <label class="required" for="site_id">{{ t('common.fields.site') }}</label>
         <Dropdown
           id="site_id"
           v-model="form.site_id"
@@ -42,7 +42,7 @@
       </div>
       <div class="p-field">
         <label for="notes">{{ t('common.fields.notes') }}</label>
-        <Textarea id="notes" v-model="form.notes" rows="4" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.notes') })" id="notes" v-model="form.notes" rows="4" />
       </div>
       
       <div class="flex justify-content-end gap-2 mt-4">

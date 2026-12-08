@@ -7,6 +7,7 @@
     <transition name="fade">
       <div v-if="expanded">
         <DataTable :value="localInterfaces" responsiveLayout="scroll" class="p-datatable-sm mb-3">
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('assets.interfaces.name')" />
           <Column field="type" :header="t('assets.interfaces.type')" />
           <Column field="ip_address" :header="t('assets.interfaces.ipAddress')" />
@@ -25,10 +26,12 @@
             </template>
           </Column>
           <Column field="other" :header="t('assets.interfaces.other')" />
-          <Column v-if="editable" :header="t('common.strings.actions')" style="width:120px">
+          <Column v-if="editable" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="slotProps">
-              <Button icon="pi pi-pencil" class="p-button-text p-button-sm mr-2" @click="editInterface(slotProps.index)" />
-              <Button icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" @click="removeInterface(slotProps.index)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => editInterface(slotProps.index) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => removeInterface(slotProps.index) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -44,11 +47,11 @@
       <form @submit.prevent="saveDialog">
         <div class="p-fluid">
           <div class="p-field">
-            <label for="name">{{ t('assets.interfaces.name') }}*</label>
-            <InputText id="name" v-model="dialogData.name" required />
+            <label class="required" for="name">{{ t('assets.interfaces.name') }}</label>
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.name') })" id="name" v-model="dialogData.name" required />
           </div>
           <div class="p-field">
-            <label for="type">{{ t('assets.interfaces.type') }}*</label>
+            <label class="required" for="type">{{ t('assets.interfaces.type') }}</label>
             <Dropdown id="type" v-model="dialogData.type" :options="interfaceTypeOptions" optionLabel="label" optionValue="value" placeholder="Select type" required />
           </div>
           <div v-if="dialogData.type === 'other'" class="p-field">
@@ -57,39 +60,39 @@
           </div>
           <div class="p-field">
             <label for="ip_address">{{ t('assets.interfaces.ipAddress') }}</label>
-            <InputText id="ip_address" v-model="dialogData.ip_address" @blur="validateIP" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.ipAddress') })" id="ip_address" v-model="dialogData.ip_address" @blur="validateIP" />
             <small v-if="ipError" class="p-error">{{ t('assets.interfaces.invalidIP') }}</small>
           </div>
           <div class="p-field">
             <label for="subnet_mask">{{ t('assets.interfaces.subnet') }}</label>
-            <InputText id="subnet_mask" v-model="dialogData.subnet_mask" @blur="validateSubnet" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.subnet') })" id="subnet_mask" v-model="dialogData.subnet_mask" @blur="validateSubnet" />
             <small v-if="subnetError" class="p-error">{{ t('assets.interfaces.invalidSubnet') }}</small>
           </div>
           <div class="p-field">
             <label for="default_gateway">{{ t('assets.interfaces.gateway') }}</label>
-            <InputText id="default_gateway" v-model="dialogData.default_gateway" @blur="validateGateway" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.gateway') })" id="default_gateway" v-model="dialogData.default_gateway" @blur="validateGateway" />
             <small v-if="gatewayError" class="p-error">{{ t('assets.interfaces.invalidGateway') }}</small>
           </div>
           <div class="p-field">
             <label for="mac_address">{{ t('assets.interfaces.macAddress') }}</label>
-            <InputText id="mac_address" v-model="dialogData.mac_address" @blur="validateMAC" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.macAddress') })" id="mac_address" v-model="dialogData.mac_address" @blur="validateMAC" />
             <small v-if="macError" class="p-error">{{ t('assets.interfaces.invalidMAC') }}</small>
           </div>
           <div class="p-field">
             <label for="vlan">{{ t('assets.interfaces.vlan') }}</label>
-            <InputText id="vlan" v-model="dialogData.vlan" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.vlan') })" id="vlan" v-model="dialogData.vlan" />
           </div>
           <div class="p-field">
             <label for="logical_port">{{ t('assets.interfaces.logicalPort') }}</label>
-            <InputText id="logical_port" v-model="dialogData.logical_port" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.logicalPort') })" id="logical_port" v-model="dialogData.logical_port" />
           </div>
           <div class="p-field">
             <label for="physical_plug_label">{{ t('assets.interfaces.plugLabel') }}</label>
-            <InputText id="physical_plug_label" v-model="dialogData.physical_plug_label" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.plugLabel') })" id="physical_plug_label" v-model="dialogData.physical_plug_label" />
           </div>
           <div class="p-field">
             <label for="other">{{ t('assets.interfaces.other') }}</label>
-            <InputText id="other" v-model="dialogData.other" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.other') })" id="other" v-model="dialogData.other" />
           </div>
           <div class="p-field">
             <label for="protocols">{{ t('assets.interfaces.protocols') }}</label>
@@ -101,11 +104,11 @@
               :placeholder="t('assets.interfaces.protocolPlaceholder')"
               display="chip"
               :maxSelectedLabels="3"
-              class="w-full"
+              class="w-full protocol-select"
             />
-            <div class="mt-2 flex align-items-center">
-              <InputText id="new_protocol" v-model="newProtocol" :placeholder="t('assets.interfaces.addProtocol')" @keyup.enter="addProtocol" class="mr-2" style="width:200px" />
-              <Button label="+" @click="addProtocol" size="small" />
+            <div class="protocol-add">
+              <InputText id="new_protocol" v-model="newProtocol" :placeholder="t('assets.interfaces.addProtocol')" @keyup.enter.prevent="addProtocol" />
+              <Button type="button" icon="pi pi-plus" :label="t('common.actions.add')" @click="addProtocol" size="small" />
             </div>
             <small class="text-gray-600">
               {{ t('assets.interfaces.protocolsNote') }}
@@ -128,15 +131,15 @@
       <form @submit.prevent="bulkCreateInterfaces">
         <div class="p-fluid">
           <div class="p-field">
-            <label for="bulk_count">{{ t('assets.interfaces.bulkCount') }}*</label>
-            <InputNumber id="bulk_count" v-model="bulkCount" :min="1" showButtons required />
+            <label class="required" for="bulk_count">{{ t('assets.interfaces.bulkCount') }}</label>
+            <InputNumber :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.bulkCount') })" id="bulk_count" v-model="bulkCount" :min="1" showButtons required />
           </div>
           <div class="p-field">
-            <label for="bulk_prefix">{{ t('assets.interfaces.bulkPrefix') }}*</label>
-            <InputText id="bulk_prefix" v-model="bulkPrefix" required />
+            <label class="required" for="bulk_prefix">{{ t('assets.interfaces.bulkPrefix') }}</label>
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.interfaces.bulkPrefix') })" id="bulk_prefix" v-model="bulkPrefix" required />
           </div>
           <div class="p-field">
-            <label for="bulk_type">{{ t('assets.interfaces.type') }}*</label>
+            <label class="required" for="bulk_type">{{ t('assets.interfaces.type') }}</label>
             <Dropdown id="bulk_type" v-model="bulkType" :options="interfaceTypeOptions" optionLabel="label" optionValue="value" placeholder="Select type" required />
           </div>
           <div v-if="bulkType === 'other'" class="p-field">
@@ -166,6 +169,7 @@ import InputNumber from 'primevue/inputnumber';
 import Dropdown from 'primevue/dropdown';
 import MultiSelect from 'primevue/multiselect';
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 function isValidIP(ip) {
   if (!ip) return true;
@@ -178,7 +182,7 @@ function isValidMAC(mac) {
 
 export default {
   name: 'AssetInterfacesForm',
-  components: { DataTable, Column, Button, Dialog, InputText, Dropdown, MultiSelect },
+  components: { DataTable, Column, Button, Dialog, InputText, Dropdown, MultiSelect, RowActionsMenu },
   props: {
     interfaces: {
       type: Array,
@@ -490,6 +494,29 @@ export default {
 .fade-enter, .fade-leave-to {
   opacity: 0;
 }
+
+/* The protocols list lives inside a narrow dialog: chips wrap instead of being cut off or
+   pushing the dialog wider, and the add-protocol row keeps the button its own size
+   (the surrounding p-fluid would stretch it to the full width). */
+.protocol-select { height: auto; min-width: 0; max-width: 100%; }
+.protocol-select :deep(.p-multiselect-label-container) { overflow: visible; min-width: 0; }
+.protocol-select :deep(.p-multiselect-label) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.protocol-select :deep(.p-multiselect-trigger) { align-self: stretch; }
+.protocol-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.protocol-add .p-inputtext { flex: 1 1 auto; min-width: 0; width: auto; }
+.protocol-add .p-button { flex: 0 0 auto; width: auto; }
 
 .protocol-chips {
   display: flex;

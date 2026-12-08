@@ -11,14 +11,14 @@
         <div class="col-12 md:col-6">
           <div class="p-field">
             <label for="installation_date">{{ t('assets.fields.installationDate') }}</label>
-            <Calendar id="installation_date" v-model="form.installation_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.fields.installationDate') })" id="installation_date" v-model="form.installation_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
 
         <div class="col-12 md:col-6">
           <div class="p-field">
             <label for="last_update_date">{{ t('assets.fields.lastMaintenanceDate') }}</label>
-            <Calendar id="last_update_date" v-model="form.last_update_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+            <Calendar :placeholder="t('common.placeholders.select', { field: t('assets.fields.lastMaintenanceDate') })" id="last_update_date" v-model="form.last_update_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
           </div>
         </div>
       </div>

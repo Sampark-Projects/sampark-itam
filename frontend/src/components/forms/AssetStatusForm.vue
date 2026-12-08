@@ -2,20 +2,20 @@
   <form @submit.prevent="handleSubmit">
     <div class="p-fluid">
       <div class="p-field">
-        <label for="name">{{ t('common.fields.name') }}</label>
-        <InputText id="name" v-model="form.name" required />
+        <label class="required" for="name">{{ t('common.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" id="name" v-model="form.name" required />
       </div>
       <div class="p-field">
         <label for="description">{{ t('common.fields.description') }}</label>
-        <Textarea id="description" v-model="form.description" autoResize />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" id="description" v-model="form.description" autoResize />
       </div>
       <div class="p-field">
         <label for="color">{{ t('common.fields.color') }}</label>
-        <InputText id="color" v-model="form.color" type="color" style="width: 3rem; height: 2rem; padding: 0;" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.color') })" id="color" v-model="form.color" type="color" style="width: 3rem; height: 2rem; padding: 0;" />
       </div>
       <div class="p-field">
         <label for="order">{{ t('common.fields.order') }}</label>
-        <InputNumber id="order" v-model="form.order" :min="0" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('common.fields.order') })" id="order" v-model="form.order" :min="0" />
       </div>
       <div class="p-field-checkbox">
         <Checkbox id="active" v-model="form.active" :binary="true" inputId="status_active" />

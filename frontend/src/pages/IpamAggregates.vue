@@ -22,7 +22,7 @@
         </div>
         <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" selectionMode="single" class="rows" @page="onPage" @row-click="e => router.push(`/ipam/aggregates/${e.data.id}`)">
-          <template #empty>{{ t('ipam.aggregates.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('ipam.aggregates.fields.prefix')">
             <template #body="{ data }"><strong class="mono">{{ data.prefix }}</strong></template>
           </Column>
@@ -37,10 +37,12 @@
             <template #body="{ data }">{{ data.date_added ? formatDate(data.date_added) : '' }}</template>
           </Column>
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click.stop="openAggregate(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click.stop="removeAggregate(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openAggregate(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeAggregate(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -52,7 +54,7 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.rirs.new')" icon="pi pi-plus" severity="success" @click="openRir(null)" />
         </div>
         <DataTable :value="rirs" dataKey="id">
-          <template #empty>{{ t('ipam.rirs.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.rirs.fields.name')" />
           <Column :header="t('ipam.rirs.private')" style="width: 8rem">
             <template #body="{ data }">{{ data.is_private ? t('ipam.yes') : t('ipam.no') }}</template>
@@ -61,10 +63,12 @@
           <Column field="asn_count" :header="t('ipam.asns.tabs.asns')" style="width: 7rem" />
           <Column field="asn_range_count" :header="t('ipam.asns.tabs.ranges')" style="width: 9rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openRir(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeRir(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openRir(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeRir(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -76,8 +80,8 @@
     <Dialog v-model:visible="rirOpen" modal :header="rirEditing ? t('ipam.rirs.edit') : t('ipam.rirs.new')" :style="{ width: '32rem', maxWidth: '96vw' }">
       <Message v-if="rirError" severity="error" :closable="true" @close="rirError = ''">{{ rirError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.rirs.fields.name') }} *</label>
-        <InputText v-model="rirForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.rirs.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.rirs.fields.name') })" v-model="rirForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.slug') }}</label>
@@ -88,7 +92,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="rirForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="rirForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="rirForm.comments" />
       <template #footer>
@@ -122,6 +126,7 @@ import { useDateFormatter } from '../composables/useDateFormatter'
 import { useIpamChoices } from '../composables/useIpam'
 import { apiErrorText } from '../utils/money'
 import IpamComments from '../components/features/ipam/IpamComments.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const router = useRouter()

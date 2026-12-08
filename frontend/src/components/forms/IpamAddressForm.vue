@@ -8,7 +8,7 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="grid-2">
       <div v-if="!allocateInto" class="p-field span-2">
-        <label>{{ t('ipam.addresses.fields.address') }} *</label>
+        <label class="required">{{ t('ipam.addresses.fields.address') }}</label>
         <InputText v-model="form.address" maxlength="50" placeholder="10.0.0.5/24" class="w-full" />
         <small class="muted">{{ t('ipam.addresses.addressHint') }}</small>
       </div>
@@ -17,11 +17,11 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.status') }}</label>
-        <Dropdown v-model="form.status" :options="ipStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.status') })" v-model="form.status" :options="ipStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.role') }}</label>
-        <Dropdown v-model="form.role" :options="ipRoleOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.role') })" v-model="form.role" :options="ipRoleOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div v-if="!allocateInto" class="p-field">
         <label>{{ t('ipam.fields.vrf') }}</label>
@@ -48,7 +48,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="form.comments" />
     </div>

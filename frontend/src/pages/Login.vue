@@ -74,7 +74,7 @@
                   :binary="true" 
                   :inputId="'remember'"
                 />
-                <label for="remember" class="checkbox-label">{{ $t('login.strings.rememberMe') }}</label>
+                <label class="checkbox-label">{{ $t('login.strings.rememberMe') }}</label>
               </div>
             </div>
 
@@ -106,17 +106,17 @@
     </div>
 
     <!-- Set a new password: the account was created with a temporary one -->
-    <Dialog v-model:visible="changeVisible" modal :closable="!changing" :header="$t('login.strings.changePasswordTitle')" :style="{ width: '440px' }">
+    <Dialog v-model:visible="changeVisible" modal :closable="!changing" :draggable="false" :blockScroll="true" class="change-dialog" :header="$t('login.strings.changePasswordTitle')" :style="{ width: '440px' }">
       <form class="change-form" @submit.prevent="submitNewPassword">
         <p class="change-hint">{{ $t('login.strings.changePasswordHint') }}</p>
         <label for="new_password">{{ $t('login.strings.newPassword') }}</label>
         <div class="input-wrapper">
-          <Password id="new_password" v-model="newPassword" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
+          <Password id="new_password" v-model="newPassword" :placeholder="$t('login.strings.newPasswordPlaceholder')" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
           <div class="input-icon"><i class="pi pi-lock"></i></div>
         </div>
         <label for="confirm_password">{{ $t('login.strings.confirmPassword') }}</label>
         <div class="input-wrapper">
-          <Password id="confirm_password" v-model="confirmPassword" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
+          <Password id="confirm_password" v-model="confirmPassword" :placeholder="$t('login.strings.confirmPasswordPlaceholder')" toggleMask :feedback="false" inputClass="w-full" class="w-full" autocomplete="new-password" />
           <div class="input-icon"><i class="pi pi-lock"></i></div>
         </div>
         <small class="change-rules">{{ $t('login.strings.passwordRules') }}</small>
@@ -166,7 +166,6 @@ async function submitNewPassword() {
     newPassword.value = ''
     confirmPassword.value = ''
     changeVisible.value = false
-    toast.add({ severity: 'success', summary: t('common.messages.success'), detail: t('login.messages.passwordChanged'), life: 4000 })
     await handleSubmit()  // sign in with the new password
   } catch (error) {
     const data = error.response?.data

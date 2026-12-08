@@ -31,30 +31,6 @@ services:
       - "traefik.http.routers.traefik.entrypoints=web"
       - "traefik.http.services.traefik.loadbalancer.server.port=8080"
 
-  db:
-    # Not used by default: the app connects to the remote Postgres from .env
-    # (DATABASE_URL / DB_SCHEMA). Start only with: --profile local-db
-    profiles: ["local-db"]
-    image: postgres:15
-    environment:
-      POSTGRES_USER: sampark_itam_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-      POSTGRES_DB: sampark_itam
-    volumes:
-      - sampark_itam_postgres_data:/var/lib/postgresql/data
-    networks:
-      - sampark-itam-network
-    labels:
-      - "traefik.enable=false"
-    expose:
-      - "5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sampark_itam_user -d sampark_itam"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
   backend:
     build: ./backend
     # Shared remote database settings (DATABASE_URL, DB_SCHEMA) - same file on local and server
@@ -118,9 +94,6 @@ services:
       - "traefik.http.routers.frontend.tls=true"
       - "traefik.http.routers.frontend.priority=10"
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
-
-volumes:
-  sampark_itam_postgres_data:
 
 networks:
   sampark-itam-network:

@@ -10,7 +10,7 @@
         </div>
         <div v-else class="p-fluid">
           <div class="field">
-            <label>{{ t('notifications.template') }} *</label>
+            <label class="required">{{ t('notifications.template') }}</label>
             <Dropdown
               v-model="selectedTemplate"
               :options="templateOptions"
@@ -25,7 +25,7 @@
             </small>
           </div>
           <div class="field">
-            <label>{{ t('common.fields.email') }} *</label>
+            <label class="required">{{ t('common.fields.email') }}</label>
             <InputText 
               v-model="testEmail" 
               type="email"

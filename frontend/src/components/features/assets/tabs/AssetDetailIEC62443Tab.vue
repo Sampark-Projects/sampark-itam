@@ -98,6 +98,7 @@
             :rows="10"
             class="p-datatable-sm"
           >
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column field="security_zone_name" :header="t('isa62443.securityZones.title')" sortable>
               <template #body="{ data }">
                 <a 
@@ -124,22 +125,12 @@
                 <span v-else class="text-600">-</span>
               </template>
             </Column>
-            <Column :header="t('common.actions.actions')" v-if="typeof canWrite === 'function' ? canWrite() : canWrite">
+            <Column :header="t('common.actions.actions')" v-if="typeof canWrite === 'function' ? canWrite() : canWrite" style="width: 5rem">
               <template #body="{ data }">
-                <div class="flex gap-2">
-                  <Button 
-                    icon="pi pi-pencil" 
-                    class="p-button-text p-button-sm"
-                    @click="editMembership(data)"
-                    :title="t('common.actions.edit')"
-                  />
-                  <Button 
-                    icon="pi pi-trash" 
-                    class="p-button-text p-button-sm p-button-danger"
-                    @click="removeMembership(data)"
-                    :title="t('common.actions.delete')"
-                  />
-                </div>
+                <RowActionsMenu :items="[
+                  { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => editMembership(data) },
+                  { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => removeMembership(data) }
+                ]" />
               </template>
             </Column>
           </DataTable>
@@ -169,6 +160,7 @@
             :rows="10"
             class="p-datatable-sm"
           >
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column field="requirement_id" :header="t('isa62443.compliance.requirementId')" sortable>
               <template #body="{ data }">
                 <div>
@@ -190,14 +182,11 @@
                 {{ formatDate(data.assessed_at) }}
               </template>
             </Column>
-            <Column v-if="typeof canWrite === 'function' ? canWrite() : canWrite" :header="t('common.strings.actions')">
+            <Column v-if="typeof canWrite === 'function' ? canWrite() : canWrite" :header="t('common.strings.actions')" style="width: 5rem">
               <template #body="{ data }">
-                <Button
-                  icon="pi pi-pencil"
-                  class="p-button-text p-button-sm"
-                  :title="t('isa62443.compliance.assessSr')"
-                  @click="openAssessmentDialog(data)"
-                />
+                <RowActionsMenu :items="[
+                  { label: t('isa62443.compliance.assessSr'), icon: 'pi pi-pencil', command: () => openAssessmentDialog(data) }
+                ]" />
               </template>
             </Column>
           </DataTable>
@@ -235,7 +224,7 @@
           <div class="flex gap-2 mb-3">
             <Dropdown
               v-model="capabilityFilters.supportLevel"
-              :options="supportLevelOptions"
+              :options="supportLevelFilterOptions"
               optionLabel="label"
               optionValue="value"
               :placeholder="t('isa62443.capabilities.filterBySupportLevel')"
@@ -279,6 +268,7 @@
             :selectAll="false"
             @row-click="onRowClick"
           >
+            <template #empty>{{ t('common.messages.noData') }}</template>
             <Column selectionMode="multiple" headerStyle="width: 3rem"></Column>
             <Column field="capability.name" :header="t('isa62443.capabilities.name')" sortable>
               <template #body="{ data }">
@@ -340,22 +330,12 @@
                 <span v-else class="text-600">-</span>
               </template>
             </Column>
-            <Column :header="t('common.strings.actions')" v-if="typeof canWrite === 'function' ? canWrite() : canWrite" headerStyle="width: 120px">
+            <Column :header="t('common.strings.actions')" v-if="typeof canWrite === 'function' ? canWrite() : canWrite" style="width: 5rem">
               <template #body="{ data }">
-                <div class="flex gap-2" v-if="data.source === 'explicit'">
-                  <Button 
-                    icon="pi pi-pencil" 
-                    class="p-button-text p-button-sm"
-                    @click.stop="editCapability(data)"
-                    :title="t('isa62443.capabilities.editCapability')"
-                  />
-                  <Button 
-                    icon="pi pi-trash" 
-                    class="p-button-text p-button-sm p-button-danger"
-                    @click.stop="deleteCapability(data)"
-                    :title="t('isa62443.capabilities.deleteCapability')"
-                  />
-                </div>
+                <RowActionsMenu v-if="data.source === 'explicit'" :items="[
+                  { label: t('isa62443.capabilities.editCapability'), icon: 'pi pi-pencil', command: () => editCapability(data) },
+                  { label: t('isa62443.capabilities.deleteCapability'), icon: 'pi pi-trash', danger: true, command: () => deleteCapability(data) }
+                ]" />
                 <span v-else class="text-600">-</span>
               </template>
             </Column>
@@ -375,8 +355,8 @@
       <div v-if="selectedSr" class="p-fluid">
         <p class="font-semibold mb-2">{{ selectedSr.requirement_id }} — {{ selectedSr.title }}</p>
         <div class="field">
-          <label>{{ t('isa62443.compliance.status') }} *</label>
-          <Dropdown
+          <label class="required">{{ t('isa62443.compliance.status') }}</label>
+          <Dropdown :placeholder="t('common.placeholders.select', { field: t('isa62443.compliance.status') })"
             v-model="assessmentForm.status"
             :options="assessmentStatusOptions"
             optionLabel="label"
@@ -385,8 +365,8 @@
           />
         </div>
         <div class="field" v-if="assessmentForm.status && assessmentForm.status !== 'compliant'">
-          <label>{{ t('isa62443.compliance.assessmentNotes') }} *</label>
-          <Textarea v-model="assessmentForm.justification" :rows="4" class="w-full" />
+          <label class="required">{{ t('isa62443.compliance.assessmentNotes') }}</label>
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('isa62443.compliance.assessmentNotes') })" v-model="assessmentForm.justification" :rows="4" class="w-full" />
         </div>
       </div>
       <template #footer>
@@ -405,7 +385,7 @@
     >
       <div class="p-fluid">
         <div class="field">
-          <label for="membership-zone">{{ t('isa62443.securityZones.title') }} *</label>
+          <label class="required" for="membership-zone">{{ t('isa62443.securityZones.title') }}</label>
           <Dropdown
             id="membership-zone"
             v-model="selectedZone"
@@ -419,7 +399,7 @@
         </div>
 
         <div class="field">
-          <label for="membership-role">{{ t('isa62443.securityZones.role') }} *</label>
+          <label class="required" for="membership-role">{{ t('isa62443.securityZones.role') }}</label>
           <InputText
             id="membership-role"
             v-model="membershipRole"
@@ -477,7 +457,7 @@
     >
       <div class="p-fluid">
         <div class="field">
-          <label for="capability-select">{{ t('isa62443.capabilities.selectCapability') }} *</label>
+          <label class="required" for="capability-select">{{ t('isa62443.capabilities.selectCapability') }}</label>
           <Dropdown
             id="capability-select"
             v-model="capabilityForm.capability_id"
@@ -494,7 +474,7 @@
         </div>
 
         <div class="field">
-          <label for="support-level">{{ t('isa62443.capabilities.selectSupportLevel') }} *</label>
+          <label class="required" for="support-level">{{ t('isa62443.capabilities.selectSupportLevel') }}</label>
           <SelectButton
             id="support-level"
             v-model="capabilityForm.support_level"
@@ -561,7 +541,7 @@
         </div>
 
         <div class="field">
-          <label for="bulk-support-level">{{ t('isa62443.capabilities.bulkSupportLevel') }} *</label>
+          <label class="required" for="bulk-support-level">{{ t('isa62443.capabilities.bulkSupportLevel') }}</label>
           <SelectButton
             id="bulk-support-level"
             v-model="bulkUpdateForm.support_level"
@@ -631,6 +611,7 @@ import Textarea from 'primevue/textarea'
 import SelectButton from 'primevue/selectbutton'
 import Checkbox from 'primevue/checkbox'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   assetId: { type: [String, Number], required: true },
@@ -708,6 +689,12 @@ const gap = computed(() => {
 })
 
 // Capability options
+// The filter also offers "Available": the list shows capabilities that come from the asset type with that level
+const supportLevelFilterOptions = computed(() => [
+  ...supportLevelOptions,
+  { label: t('isa62443.capabilities.supportLevels.available'), value: 'available' }
+])
+
 const supportLevelOptions = [
   { label: t('isa62443.capabilities.supportLevels.supported'), value: 'supported' },
   { label: t('isa62443.capabilities.supportLevels.not_supported'), value: 'not_supported' },

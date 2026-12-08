@@ -26,7 +26,7 @@
     <DataTable 
       :value="vulnerabilities" 
       :loading="loading"
-      :emptyMessage="t('vulnerabilities.noVulnerabilities')"
+      :emptyMessage="t('common.messages.noData')"
       :paginator="true"
       :rows="20"
       class="p-datatable-sm"
@@ -74,14 +74,11 @@
           {{ data.match_confidence ? `${(data.match_confidence * 100).toFixed(0)}%` : '-' }}
         </template>
       </Column>
-      <Column :header="t('common.strings.actions')">
+      <Column :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button 
-            icon="pi pi-pencil" 
-            class="p-button-rounded p-button-text" 
-            @click="editVulnerability(data)" 
-            v-if="canWrite"
-          />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite, command: () => editVulnerability(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -106,6 +103,7 @@ import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import api from '@/api/api'
 import VulnerabilityEditDialog from '@/components/features/vulnerabilities/VulnerabilityEditDialog.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   assetId: { type: [String, Number], required: true },

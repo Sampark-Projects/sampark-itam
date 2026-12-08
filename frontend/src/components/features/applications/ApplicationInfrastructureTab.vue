@@ -101,11 +101,11 @@
       <p v-else class="picked-name"><strong>{{ editing.name }}</strong></p>
       <div class="p-field">
         <label>{{ t('applications.infra.role') }}</label>
-        <Dropdown v-model="link.role" :options="roleOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.infra.role') })" v-model="link.role" :options="roleOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.infra.environment') }}</label>
-        <Dropdown v-model="link.environment" :options="environmentOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.infra.environment') })" v-model="link.environment" :options="environmentOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.infra.ports') }}</label>
@@ -113,7 +113,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('applications.infra.notes') }}</label>
-        <Textarea v-model="link.notes" rows="2" autoResize maxlength="2000" class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('applications.infra.notes') })" v-model="link.notes" rows="2" autoResize maxlength="2000" class="w-full" />
       </div>
       <template #footer>
         <Button :label="t('common.actions.cancel')" text severity="secondary" @click="linkOpen = false" />

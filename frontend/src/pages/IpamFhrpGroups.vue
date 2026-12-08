@@ -22,7 +22,7 @@
 
     <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-      <template #empty>{{ t('ipam.fhrp.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column :header="t('ipam.fhrp.fields.protocol')" style="width: 9rem">
         <template #body="{ data }"><Tag :value="data.protocol_label" severity="info" /></template>
       </Column>
@@ -38,10 +38,12 @@
       </Column>
       <Column field="assignment_count" :header="t('ipam.fhrp.interfaces')" style="width: 8rem" />
       <Column field="service_count" :header="t('ipam.services.title')" style="width: 7rem" />
-      <Column v-if="canWrite('ipam')" style="width: 6rem">
+      <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openForm(data)" />
-          <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openForm(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -65,6 +67,7 @@ import IpamFhrpGroupForm from '../components/forms/IpamFhrpGroupForm.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { FHRP_PROTOCOLS } from '../composables/useIpam'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

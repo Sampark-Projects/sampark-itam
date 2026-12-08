@@ -15,7 +15,7 @@
     <div v-else>
       <DataTable 
         :value="preferences" 
-        :emptyMessage="t('notifications.noPreferences')"
+        :emptyMessage="t('common.messages.noData')"
         class="p-datatable-sm"
       >
         <Column field="notification_type" :header="t('notifications.type')" sortable>
@@ -66,14 +66,11 @@
             </div>
           </template>
         </Column>
-        <Column :header="t('common.strings.actions')">
+        <Column :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <Button 
-              icon="pi pi-trash" 
-              class="p-button-rounded p-button-text p-button-danger"
-              @click="deletePreference(data)"
-              :title="t('notifications.deletePreference')"
-            />
+            <RowActionsMenu :items="[
+              { label: t('notifications.deletePreference'), icon: 'pi pi-trash', danger: true, command: () => deletePreference(data) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -90,7 +87,7 @@
     >
       <div class="p-fluid">
         <div class="field">
-          <label for="template">{{ t('notifications.selectTemplate') }} *</label>
+          <label class="required" for="template">{{ t('notifications.selectTemplate') }}</label>
           <Dropdown
             id="template"
             v-model="newPreference.notification_type"
@@ -182,6 +179,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Checkbox from 'primevue/checkbox'
 import api from '@/api/api'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   preferences: { type: Array, default: () => [] },

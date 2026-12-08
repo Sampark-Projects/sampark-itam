@@ -12,8 +12,8 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+psycopg2://cmdb_user:secure_password_123@localhost:5432/cmdb_ics"
 )
 
-# Optional PostgreSQL schema to use instead of "public" (e.g. DB_SCHEMA=assets).
-DB_SCHEMA = os.getenv("DB_SCHEMA", "").strip()
+# Optional PostgreSQL schema to use instead of "public" (default: assets_lifecycle in otiot_itam_db).
+DB_SCHEMA = os.getenv("DB_SCHEMA", "assets_lifecycle").strip()
 
 _connect_args: dict = {}
 if DATABASE_URL.startswith("postgresql"):

@@ -51,7 +51,7 @@
         <Button :label="t('ipam.fhrp.addInterface')" icon="pi pi-plus" size="small" :disabled="!newInterface" :loading="adding" @click="addInterface" />
       </div>
       <DataTable :value="group.assignments" dataKey="id">
-        <template #empty>{{ t('ipam.fhrp.noInterfaces') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column :header="t('ipam.fhrp.fields.asset')">
           <template #body="{ data }"><router-link :to="`/assets/${data.asset_id}`">{{ data.asset_name }}</router-link></template>
         </Column>
@@ -62,9 +62,11 @@
             <span v-else>{{ data.priority }}</span>
           </template>
         </Column>
-        <Column v-if="canWrite('ipam')" style="width: 4rem">
+        <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <Button icon="pi pi-times" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeInterface(data)" />
+            <RowActionsMenu :items="[
+              { label: t('common.actions.delete'), icon: 'pi pi-times', danger: true, command: () => removeInterface(data) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -74,16 +76,18 @@
         <Button :label="t('ipam.services.new')" icon="pi pi-plus" size="small" @click="serviceOpen = true" />
       </div>
       <DataTable :value="group.services" dataKey="id">
-        <template #empty>{{ t('ipam.services.empty') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="name" :header="t('ipam.services.fields.name')" />
         <Column field="ports_text" :header="t('ipam.services.fields.ports')" />
         <Column :header="t('ipam.services.fields.addresses')">
           <template #body="{ data }"><span class="mono">{{ data.ip_addresses.map(a => a.address).join(', ') }}</span></template>
         </Column>
         <Column field="description" :header="t('ipam.fields.description')" />
-        <Column v-if="canDelete('ipam')" style="width: 4rem">
+        <Column v-if="canDelete('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <Button icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeService(data)" />
+            <RowActionsMenu :items="[
+              { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => removeService(data) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -109,6 +113,7 @@ import IpamFhrpGroupForm from '../components/forms/IpamFhrpGroupForm.vue'
 import IpamServiceForm from '../components/forms/IpamServiceForm.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { apiErrorText } from '../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const route = useRoute()

@@ -31,7 +31,8 @@ def get_users(
     """List all users of a tenant with pagination"""
     return (
         db.query(User)
-        .filter(User.tenant_id == tenant_id)
+        .filter(User.tenant_id == tenant_id, User.deleted_at.is_(None))
+        .order_by(User.name)
         .offset(skip)
         .limit(limit)
         .all()
@@ -75,8 +76,35 @@ def update_user(db: Session, db_user: User, user_update: UserUpdate) -> Optional
     return db_user
 
 
+def get_deleted_users(db: Session, tenant_id: uuid.UUID, skip: int = 0, limit: int = 100) -> List[User]:
+    """Users in the trash"""
+    return (
+        db.query(User)
+        .filter(User.tenant_id == tenant_id, User.deleted_at.isnot(None))
+        .order_by(User.deleted_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+
+def soft_delete_user(db: Session, user: User) -> bool:
+    """Move a user to the trash: the user can no longer sign in and can be restored"""
+    from datetime import datetime
+    user.deleted_at = datetime.utcnow()
+    db.commit()
+    return True
+
+
+def restore_user(db: Session, user: User) -> User:
+    user.deleted_at = None
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def delete_user(db: Session, user: User) -> bool:
-    """Delete a user"""
+    """Delete a user for good"""
     db.delete(user)
     db.commit()
     return True

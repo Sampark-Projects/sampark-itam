@@ -33,14 +33,16 @@
         <Button :label="t('common.actions.save')" icon="pi pi-check" class="p-button-sm" @click="updateSupplierContacts" />
         <Button :label="t('common.actions.create')" icon="pi pi-plus" class="p-button-sm" @click="showContactDialog = true" />
       </div>
-              <DataTable :value="supplierContacts" :loading="loadingContacts" :emptyMessage="t('contacts.messages.noContacts')">
+              <DataTable :value="supplierContacts" :loading="loadingContacts" :emptyMessage="t('common.messages.noData')">
         <Column field="fullName" :header="t('contacts.fields.fullName')" />
         <Column field="email" :header="t('common.fields.email')" />
         <Column field="phone" :header="t('common.fields.phone')" />
         <Column field="type" :header="t('common.fields.type')" />
-        <Column v-if="canWrite('suppliers')" :header="t('common.strings.actions')">
+        <Column v-if="canWrite('suppliers')" :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <Button icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger" @click="removeContact(data.id)" :title="t('common.actions.remove')" />
+            <RowActionsMenu :items="[
+              { label: t('common.actions.remove'), icon: 'pi pi-trash', danger: true, command: () => removeContact(data.id) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -54,20 +56,24 @@
       <FileUpload
         v-if="canWrite('suppliers')"
         name="file"
-        :url="`/api/suppliers/${supplier.id}/documents`"
-        @upload="fetchDocuments"
-        :auto="true"
-        :customUpload="false"
+        :multiple="false"
+        :auto="false"
+        :customUpload="true"
         :chooseLabel="t('common.actions.upload')"
+        :uploadLabel="t('common.actions.upload')"
+        @uploader="uploadDocument"
       />
 
       <DataTable :value="documents" class="mt-4" tableStyle="min-width: 100%">
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="filename" :header="t('common.fields.filename')" />
         <Column field="uploaded_at" :header="t('common.fields.uploadedAt')" />
-        <Column :header="t('common.strings.actions')">
+        <Column :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <a :href="data.url" target="_blank" class="p-button p-button-text">{{ t('common.actions.download') }}</a>
-            <Button v-if="canWrite('suppliers')" icon="pi pi-trash" class="p-button-text p-button-danger" @click="deleteDocument(data.id)" />
+            <RowActionsMenu :items="[
+              { label: t('common.actions.download'), icon: 'pi pi-download', command: () => openDocument(data) },
+              { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canWrite('suppliers'), danger: true, command: () => deleteDocument(data.id) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -81,6 +87,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePermissions } from '../composables/usePermissions'
 import api from '../api/api'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'primevue/usetoast'
+import { apiErrorText } from '../utils/money'
 
 import FileUpload from 'primevue/fileupload'
 import DataTable from 'primevue/datatable'
@@ -89,8 +97,10 @@ import Button from 'primevue/button'
 import MultiSelect from 'primevue/multiselect'
 import Dialog from 'primevue/dialog'
 import ContactForm from '../components/forms/ContactForm.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
+const toast = useToast()
 const { canWrite } = usePermissions()
 
 const route = useRoute()
@@ -112,8 +122,23 @@ async function fetchSupplier() {
 }
 
 async function fetchDocuments() {
-  const res = await api.get(`/api/suppliers/${supplierId}/documents`)
+  const res = await api.getSupplierDocuments(supplierId)
   documents.value = res.data
+}
+
+// The file stays "Pending" until the Upload button is pressed
+async function uploadDocument({ files }) {
+  try {
+    for (const file of files) {
+      const formData = new FormData()
+      formData.append('file', file)
+      await api.uploadSupplierDocument(supplierId, formData)
+    }
+    await fetchDocuments()
+    toast.add({ severity: 'success', summary: t('common.messages.success'), detail: t('common.messages.created'), life: 3000 })
+  } catch (err) {
+    toast.add({ severity: 'error', summary: t('common.messages.error'), detail: apiErrorText(err, t), life: 5000 })
+  }
 }
 
 async function fetchAllContacts() {
@@ -151,9 +176,17 @@ function mapContact(contact) {
   return { ...contact, fullName: `${contact.first_name} ${contact.last_name}` }
 }
 
+function openDocument(doc) {
+  window.open(`/api/suppliers/${supplierId}/documents/${doc.id}/download`, '_blank', 'noopener')
+}
+
 async function deleteDocument(docId) {
-  await api.delete(`/api/documents/${docId}`)
-  await fetchDocuments()
+  try {
+    await api.deleteSupplierDocument(supplierId, docId)
+    await fetchDocuments()
+  } catch (err) {
+    toast.add({ severity: 'error', summary: t('common.messages.error'), detail: apiErrorText(err, t), life: 5000 })
+  }
 }
 
 function goBack() {

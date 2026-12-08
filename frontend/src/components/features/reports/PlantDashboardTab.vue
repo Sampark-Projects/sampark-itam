@@ -19,7 +19,7 @@
     </div>
 
     <DataTable :value="tableRows" :loading="loading" dataKey="key" class="kpi-table" scrollable>
-      <template #empty>{{ t('reports.dashboard.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('reports.dashboard.name')" frozen style="min-width: 12rem">
         <template #body="{ data }">
           <strong v-if="data.isTotal">{{ t('reports.dashboard.total') }}</strong>
@@ -71,7 +71,7 @@
       <Message v-if="targetMessage" :severity="targetMessage.severity" :closable="true" @close="targetMessage = null">{{ targetMessage.text }}</Message>
       <div class="field wide">
         <label for="tg_scope">{{ t('reports.targetsDialog.scope') }}</label>
-        <Dropdown v-model="targetScope" inputId="tg_scope" :options="scopeOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('reports.targetsDialog.scope') })" v-model="targetScope" inputId="tg_scope" :options="scopeOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div v-for="m in targetable" :key="m" class="target-row">
         <div class="target-name">

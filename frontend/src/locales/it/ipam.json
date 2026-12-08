@@ -358,7 +358,9 @@
     "authTypes": {
       "plaintext": "Testo in chiaro",
       "md5": "MD5"
-    }
+    },
+    "nameRequired": "Il nome è obbligatorio: distingue i gruppi con lo stesso protocollo e ID.",
+    "keyRequired": "Inserisci la chiave di autenticazione oppure scegli \"Nessuna autenticazione\"."
   },
   "services": {
     "title": "Servizi",

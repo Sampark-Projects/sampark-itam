@@ -128,38 +128,12 @@
       @refresh="fetchProbes"
     >
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button
-            icon="pi pi-eye"
-            class="p-button-text p-button-sm"
-            :title="t('common.actions.view')"
-            @click="openProbeDetails(data)"
-          />
-
-          <Button
-            v-if="canManageNetworkProbes"
-            icon="pi pi-pencil"
-            class="p-button-text p-button-sm"
-            :title="t('common.actions.edit')"
-            @click="openEditProbe(data)"
-          />
-
-          <Button
-            v-if="canManageNetworkProbes"
-            icon="pi pi-ban"
-            class="p-button-text p-button-sm p-button-warning"
-            :title="t('networkProbes.actions.deauthorize')"
-            @click="deauthorizeProbe(data)"
-          />
-
-          <Button
-            v-if="canManageNetworkProbes"
-            icon="pi pi-trash"
-            class="p-button-text p-button-sm p-button-danger"
-            :title="t('common.actions.delete')"
-            @click="deleteProbe(data)"
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => openProbeDetails(data) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canManageNetworkProbes, command: () => openEditProbe(data) },
+          { label: t('networkProbes.actions.deauthorize'), icon: 'pi pi-ban', visible: canManageNetworkProbes, command: () => deauthorizeProbe(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canManageNetworkProbes, danger: true, command: () => deleteProbe(data) }
+        ]" />
       </template>
     </BaseDataTable>
 
@@ -264,22 +238,22 @@
             <div class="probe-form-stack">
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('common.fields.name') }}</label>
-                <InputText v-model="editForm.name" class="w-full" />
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" v-model="editForm.name" class="w-full" />
               </div>
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.interface') }}</label>
-                <InputText v-model="editForm.interface_name" class="w-full" />
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.interface') })" v-model="editForm.interface_name" class="w-full" />
               </div>
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.interfaceIp') }}</label>
-                <InputText v-model="editForm.interface_ip" class="w-full" />
+                <InputText :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.interfaceIp') })" v-model="editForm.interface_ip" class="w-full" />
               </div>
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('common.fields.description') }}</label>
-                <Textarea v-model="editForm.description" rows="3" class="w-full" />
+                <Textarea :placeholder="t('common.placeholders.enter', { field: t('common.fields.description') })" v-model="editForm.description" rows="3" class="w-full" />
               </div>
             </div>
           </AccordionTab>
@@ -293,7 +267,7 @@
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.samplingRate') }}</label>
-                <InputNumber v-model="editForm.sampling_rate" :min="0.01" :max="1" :step="0.01" mode="decimal" class="w-full" />
+                <InputNumber :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.samplingRate') })" v-model="editForm.sampling_rate" :min="0.01" :max="1" :step="0.01" mode="decimal" class="w-full" />
               </div>
 
               <div class="field">
@@ -336,17 +310,17 @@
             <div class="probe-form-stack">
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.heartbeatInterval') }}</label>
-                <InputNumber v-model="editForm.heartbeat_interval" :min="10" :max="300" :step="5" class="w-full" />
+                <InputNumber :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.heartbeatInterval') })" v-model="editForm.heartbeat_interval" :min="10" :max="300" :step="5" class="w-full" />
               </div>
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.dataInterval') }}</label>
-                <InputNumber v-model="editForm.data_transmission_interval" :min="60" :max="3600" :step="15" class="w-full" />
+                <InputNumber :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.dataInterval') })" v-model="editForm.data_transmission_interval" :min="60" :max="3600" :step="15" class="w-full" />
               </div>
 
               <div class="field">
                 <label class="block text-sm font-medium mb-2">{{ t('networkProbes.fields.maxRetryAttempts') }}</label>
-                <InputNumber v-model="editForm.max_retry_attempts" :min="1" :max="10" :step="1" class="w-full" />
+                <InputNumber :placeholder="t('common.placeholders.enter', { field: t('networkProbes.fields.maxRetryAttempts') })" v-model="editForm.max_retry_attempts" :min="1" :max="10" :step="1" class="w-full" />
               </div>
             </div>
           </AccordionTab>
@@ -369,7 +343,7 @@
         <div class="probe-form-stack">
           <div class="field">
             <label class="block text-sm font-medium mb-2">{{ t('common.fields.name') }}</label>
-            <InputText v-model="form.name" class="w-full" />
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('common.fields.name') })" v-model="form.name" class="w-full" />
           </div>
         </div>
       </template>
@@ -462,6 +436,7 @@ import Accordion from 'primevue/accordion'
 import AccordionTab from 'primevue/accordiontab'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 
 import api from '../api/api'

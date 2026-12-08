@@ -32,7 +32,7 @@
       <Message v-if="result && result.summary.skipped_invalid && !options.skip_invalid" severity="warn" :closable="false">{{ t('ipam.csv.invalidBlocks') }}</Message>
 
       <DataTable v-if="result" :value="result.items" size="small" scrollable scrollHeight="18rem">
-        <template #empty>{{ t('ipam.csv.nothing') }}</template>
+        <template #empty>{{ t('common.messages.noData') }}</template>
         <Column field="row" :header="t('ipam.csv.line')" style="width: 5rem" />
         <Column :header="t('ipam.import.columns.action')" style="width: 9rem">
           <template #body="{ data }"><Tag :value="t(`ipam.csv.actions.${data.action}`)" :severity="severity(data.action)" /></template>
@@ -135,6 +135,7 @@ async function run() {
     const res = await call(false)
     done.value = res.summary
     result.value = null
+    open.value = false  // the import is finished: close the popup
     emit('imported', res.summary)
   } catch (err) {
     error.value = apiErrorText(err, t)

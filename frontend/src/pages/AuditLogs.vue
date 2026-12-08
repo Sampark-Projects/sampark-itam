@@ -172,21 +172,10 @@
         </template>
         
         <template #body-actions="{ data }">
-          <div class="flex gap-2">
-            <Button 
-              icon="pi pi-eye" 
-              size="small"
-              severity="secondary"
-              @click="showDetails(data)" 
-            />
-            <Button 
-              v-if="data.entity_id && canNavigateToEntity(data.entity)"
-              icon="pi pi-external-link" 
-              size="small"
-              severity="info"
-              @click="viewEntity(data.entity, data.entity_id)"
-            />
-          </div>
+          <RowActionsMenu :items="[
+            { label: t('common.actions.view'), icon: 'pi pi-eye', command: () => showDetails(data) },
+            { label: t('auditlog.strings.viewEntity'), icon: 'pi pi-external-link', visible: (data.entity_id && canNavigateToEntity(data.entity)), command: () => viewEntity(data.entity, data.entity_id) }
+          ]" />
         </template>
       </BaseDataTable>
     </div>
@@ -268,6 +257,7 @@ import { useAuditLogLabels } from '../composables/useAuditLogLabels'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'

@@ -5,7 +5,7 @@
 <template>
   <div class="p-field span-2">
     <label>{{ t('ipam.fields.comments') }}</label>
-    <Textarea :modelValue="modelValue" rows="3" autoResize maxlength="5000" class="w-full" @update:modelValue="v => emit('update:modelValue', v)" />
+    <Textarea :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.comments') })" :modelValue="modelValue" rows="3" autoResize maxlength="5000" class="w-full" @update:modelValue="v => emit('update:modelValue', v)" />
   </div>
 </template>
 

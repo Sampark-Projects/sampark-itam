@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from typing import List, Dict, Any
 from app.database import get_db
 from app.models import Role, User
+from app.models.role import is_admin_role
 from app.schemas.role import RoleRead, RoleCreate, RoleUpdate
 from app.services.auth import get_current_user
 from app.services.rbac import require_permission
@@ -170,5 +171,5 @@ def test_user_permissions(current_user: User = Depends(get_current_user)):
         "role_name": current_user.role.name if current_user.role else None,
         "direct_permissions": current_user.role.permissions if current_user.role else {},
         "effective_permissions": effective_permissions,
-        "is_admin": current_user.role.name == "admin" if current_user.role else False,
+        "is_admin": is_admin_role(current_user.role.name) if current_user.role else False,
     }

@@ -7,7 +7,7 @@
     <Message v-if="message" severity="error" :closable="true" @close="message = null">{{ message }}</Message>
 
     <DataTable :value="items" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('changes.parts.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="name" :header="t('changes.parts.name')" sortable />
       <Column field="part_number" :header="t('changes.parts.partNumber')" sortable />
       <Column field="manufacturer_name" :header="t('changes.parts.manufacturer')" />
@@ -24,10 +24,12 @@
           <small v-if="data.assets.length > 3" class="muted">+{{ data.assets.length - 3 }}</small>
         </template>
       </Column>
-      <Column v-if="canWrite('maintenance')">
+      <Column v-if="canWrite('maintenance')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded severity="info" @click="openEdit(data)" />
-          <Button v-if="canDelete('maintenance')" icon="pi pi-trash" text rounded severity="danger" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openEdit(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('maintenance'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -35,36 +37,36 @@
     <Dialog v-model:visible="showForm" :header="editingId ? t('changes.parts.edit') : t('changes.parts.new')" modal :style="{ width: '90vw', maxWidth: '38rem' }">
       <div class="grid">
         <div class="col-12 md:col-6">
-          <label>{{ t('changes.parts.name') }} *</label>
-          <InputText v-model="form.name" maxlength="150" class="w-full" />
+          <label class="required">{{ t('changes.parts.name') }}</label>
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.parts.name') })" v-model="form.name" maxlength="150" class="w-full" />
         </div>
         <div class="col-12 md:col-6">
           <label>{{ t('changes.parts.partNumber') }}</label>
-          <InputText v-model="form.part_number" maxlength="100" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.parts.partNumber') })" v-model="form.part_number" maxlength="100" class="w-full" />
         </div>
         <div class="col-12 md:col-6">
           <label>{{ t('changes.parts.manufacturer') }}</label>
-          <InputText v-model="form.manufacturer_name" maxlength="255" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.parts.manufacturer') })" v-model="form.manufacturer_name" maxlength="255" class="w-full" />
         </div>
         <div class="col-12 md:col-6">
           <label>{{ t('changes.parts.location') }}</label>
-          <InputText v-model="form.storage_location" maxlength="255" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('changes.parts.location') })" v-model="form.storage_location" maxlength="255" class="w-full" />
         </div>
         <div class="col-6">
           <label>{{ t('changes.parts.quantity') }}</label>
-          <InputNumber v-model="form.quantity" :min="0" :useGrouping="false" class="w-full" />
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('changes.parts.quantity') })" v-model="form.quantity" :min="0" :useGrouping="false" class="w-full" />
         </div>
         <div class="col-6">
           <label>{{ t('changes.parts.minQuantity') }}</label>
-          <InputNumber v-model="form.min_quantity" :min="0" :useGrouping="false" class="w-full" />
+          <InputNumber :placeholder="t('common.placeholders.enter', { field: t('changes.parts.minQuantity') })" v-model="form.min_quantity" :min="0" :useGrouping="false" class="w-full" />
         </div>
         <div class="col-12">
           <label>{{ t('changes.parts.assets') }}</label>
-          <MultiSelect v-model="form.asset_ids" :options="assetOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full" />
+          <MultiSelect :placeholder="t('common.placeholders.select', { field: t('changes.parts.assets') })" v-model="form.asset_ids" :options="assetOptions" optionLabel="label" optionValue="value" display="chip" filter class="w-full" />
         </div>
         <div class="col-12">
           <label>{{ t('changes.parts.notes') }}</label>
-          <Textarea v-model="form.notes" rows="2" autoResize class="w-full" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('changes.parts.notes') })" v-model="form.notes" rows="2" autoResize class="w-full" />
         </div>
       </div>
       <small v-if="formError" class="p-error block">{{ formError }}</small>
@@ -92,6 +94,7 @@ import Message from 'primevue/message'
 import api from '@/api/api'
 import { usePermissions } from '../../../composables/usePermissions'
 import { apiErrorText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

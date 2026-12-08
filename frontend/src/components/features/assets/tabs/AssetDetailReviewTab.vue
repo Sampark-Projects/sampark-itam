@@ -132,7 +132,7 @@
     >
       <div class="p-fluid">
         <div class="field">
-          <label>{{ t('assetReviews.skipReason') }} *</label>
+          <label class="required">{{ t('assetReviews.skipReason') }}</label>
           <Textarea 
             v-model="skipReason" 
             :rows="3" 
@@ -141,7 +141,7 @@
           />
         </div>
         <div class="field">
-          <label>{{ t('assetReviews.nextReviewDate') }} *</label>
+          <label class="required">{{ t('assetReviews.nextReviewDate') }}</label>
           <Calendar 
             v-model="skipNextReviewDate" 
             :minDate="new Date()"

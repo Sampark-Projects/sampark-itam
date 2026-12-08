@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
+import { showFieldErrors } from '../utils/fieldErrors'
 
 /**
  * Composable standardizzato per la gestione delle chiamate API
@@ -27,7 +28,8 @@ export function useApi() {
       successMessage = null, 
       errorContext = '', 
       showToast = true,
-      resetData = false 
+      resetData = false,
+      fieldErrors = true
     } = options
 
     loading.value = true
@@ -58,6 +60,11 @@ export function useApi() {
     } catch (err) {
       error.value = err
       
+      // A problem with one field of the open form is shown under that field instead of as a toast
+      if (showToast && fieldErrors && showFieldErrors(err, t)) {
+        throw err
+      }
+
       if (showToast) {
         // Gestione errori di validazione dettagliati
         if (err.response?.data?.validation_errors) {

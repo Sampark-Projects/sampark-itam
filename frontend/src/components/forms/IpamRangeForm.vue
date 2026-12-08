@@ -8,16 +8,16 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="grid-2">
       <div class="p-field">
-        <label>{{ t('ipam.ranges.fields.start') }} *</label>
+        <label class="required">{{ t('ipam.ranges.fields.start') }}</label>
         <InputText v-model="form.start_address" maxlength="50" placeholder="10.0.0.10/24" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.ranges.fields.end') }} *</label>
+        <label class="required">{{ t('ipam.ranges.fields.end') }}</label>
         <InputText v-model="form.end_address" maxlength="50" placeholder="10.0.0.50/24" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.status') }}</label>
-        <Dropdown v-model="form.status" :options="rangeStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.status') })" v-model="form.status" :options="rangeStatusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.vrf') }}</label>
@@ -26,7 +26,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.role') }}</label>
-        <Dropdown v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fields.role') })" v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field span-2 checks">
         <label class="check"><Checkbox v-model="form.mark_populated" binary /><span>{{ t('ipam.ranges.fields.markPopulated') }}</span></label>
@@ -34,7 +34,7 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="form.comments" />
     </div>

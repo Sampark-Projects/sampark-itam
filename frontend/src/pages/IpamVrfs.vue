@@ -20,7 +20,7 @@
         </div>
         <DataTable :value="vrfs" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
-          <template #empty>{{ t('ipam.vrfs.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.vrfs.fields.name')" />
           <Column field="rd" :header="t('ipam.vrfs.fields.rd')" style="width: 10rem" />
           <Column :header="t('ipam.vrfs.fields.enforceUnique')" style="width: 9rem">
@@ -36,10 +36,12 @@
           <Column field="ip_count" :header="t('ipam.overview.addresses')" style="width: 7rem" />
           <Column field="range_count" :header="t('ipam.overview.ranges')" style="width: 7rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openVrf(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeVrf(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openVrf(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeVrf(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -51,17 +53,19 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.vrfs.newRole')" icon="pi pi-plus" severity="success" @click="openRole(null)" />
         </div>
         <DataTable :value="roles" dataKey="id">
-          <template #empty>{{ t('ipam.vrfs.emptyRoles') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column field="name" :header="t('ipam.vrfs.fields.name')" />
           <Column field="weight" :header="t('ipam.vrfs.fields.weight')" style="width: 7rem" />
           <Column field="prefix_count" :header="t('ipam.overview.prefixes')" style="width: 7rem" />
           <Column field="range_count" :header="t('ipam.overview.ranges')" style="width: 7rem" />
           <Column field="vlan_count" :header="t('ipam.overview.vlans')" style="width: 7rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openRole(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeRole(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openRole(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeRole(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -73,17 +77,19 @@
           <Button v-if="canWrite('ipam')" :label="t('ipam.routeTargets.new')" icon="pi pi-plus" severity="success" @click="openTarget(null)" />
         </div>
         <DataTable :value="targets" dataKey="id">
-          <template #empty>{{ t('ipam.routeTargets.empty') }}</template>
+          <template #empty>{{ t('common.messages.noData') }}</template>
           <Column :header="t('ipam.routeTargets.fields.name')">
             <template #body="{ data }"><strong class="mono">{{ data.name }}</strong></template>
           </Column>
           <Column field="importing_vrfs" :header="t('ipam.routeTargets.importedBy')" style="width: 10rem" />
           <Column field="exporting_vrfs" :header="t('ipam.routeTargets.exportedBy')" style="width: 10rem" />
           <Column field="description" :header="t('ipam.fields.description')" />
-          <Column v-if="canWrite('ipam')" style="width: 6rem">
+          <Column v-if="canWrite('ipam')" :header="t('common.strings.actions')" style="width: 5rem">
             <template #body="{ data }">
-              <Button icon="pi pi-pencil" text rounded size="small" :aria-label="t('common.actions.edit')" @click="openTarget(data)" />
-              <Button v-if="canDelete('ipam')" icon="pi pi-trash" text rounded size="small" severity="danger" :aria-label="t('common.actions.delete')" @click="removeTarget(data)" />
+              <RowActionsMenu :items="[
+                { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openTarget(data) },
+                { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('ipam'), danger: true, command: () => removeTarget(data) }
+              ]" />
             </template>
           </Column>
         </DataTable>
@@ -93,8 +99,8 @@
     <Dialog v-model:visible="vrfOpen" modal :header="vrfEditing ? t('ipam.vrfs.edit') : t('ipam.vrfs.new')" :style="{ width: '34rem', maxWidth: '96vw' }">
       <Message v-if="vrfError" severity="error" :closable="true" @close="vrfError = ''">{{ vrfError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.vrfs.fields.name') }} *</label>
-        <InputText v-model="vrfForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.vrfs.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.vrfs.fields.name') })" v-model="vrfForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.vrfs.fields.rd') }}</label>
@@ -118,7 +124,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="vrfForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="vrfForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="vrfForm.comments" />
       <template #footer>
@@ -130,13 +136,13 @@
     <Dialog v-model:visible="targetOpen" modal :header="targetEditing ? t('ipam.routeTargets.edit') : t('ipam.routeTargets.new')" :style="{ width: '30rem', maxWidth: '96vw' }">
       <Message v-if="targetError" severity="error" :closable="true" @close="targetError = ''">{{ targetError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.routeTargets.fields.name') }} *</label>
+        <label class="required">{{ t('ipam.routeTargets.fields.name') }}</label>
         <InputText v-model="targetForm.name" maxlength="21" placeholder="65000:100" class="w-full" />
         <small class="muted">{{ t('ipam.vrfs.rdHint') }}</small>
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="targetForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="targetForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="targetForm.comments" />
       <template #footer>
@@ -148,8 +154,8 @@
     <Dialog v-model:visible="roleOpen" modal :header="roleEditing ? t('ipam.vrfs.editRole') : t('ipam.vrfs.newRole')" :style="{ width: '30rem', maxWidth: '96vw' }">
       <Message v-if="roleError" severity="error" :closable="true" @close="roleError = ''">{{ roleError }}</Message>
       <div class="p-field">
-        <label>{{ t('ipam.vrfs.fields.name') }} *</label>
-        <InputText v-model="roleForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.vrfs.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.vrfs.fields.name') })" v-model="roleForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.slug') }}</label>
@@ -157,11 +163,11 @@
       </div>
       <div class="p-field">
         <label>{{ t('ipam.vrfs.fields.weight') }}</label>
-        <InputNumber v-model="roleForm.weight" :min="0" :max="32767" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('ipam.vrfs.fields.weight') })" v-model="roleForm.weight" :min="0" :max="32767" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="roleForm.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="roleForm.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="roleForm.comments" />
       <template #footer>
@@ -190,6 +196,7 @@ import api from '@/api/api'
 import { usePermissions } from '../composables/usePermissions'
 import { apiErrorText } from '../utils/money'
 import IpamComments from '../components/features/ipam/IpamComments.vue'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

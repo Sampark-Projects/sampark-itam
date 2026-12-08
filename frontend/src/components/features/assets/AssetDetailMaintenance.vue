@@ -4,7 +4,7 @@
   - the spare parts that fit it and its change requests.
 -->
 <template>
-  <section class="dcard">
+  <section ref="rootEl" class="dcard">
     <h3 class="dcard-title">
       <span class="dcard-icon"><i class="pi pi-wrench"></i></span>{{ t('changes.assetCard.title') }}
       <span v-if="overdueCount" class="dcard-count overdue-chip">{{ overdueCount }} {{ t('changes.maintenance.overdue') }}</span>
@@ -45,8 +45,8 @@
 
     <div v-if="canWrite('maintenance') && !asset.archived_at" class="add-row">
       <Dropdown v-model="form.kind" :options="kindOptions" optionLabel="label" optionValue="value" class="f-kind" />
-      <InputText v-model="form.title" maxlength="150" :placeholder="t('changes.assetCard.taskTitle')" class="f-title" />
-      <Calendar v-model="form.due_date" dateFormat="dd/mm/yy" showIcon :placeholder="t('changes.maintenance.due')" class="f-date" />
+      <InputText id="maint_title" v-model="form.title" maxlength="150" :placeholder="t('changes.assetCard.taskTitle')" class="f-title" />
+      <Calendar inputId="maint_due" v-model="form.due_date" dateFormat="dd/mm/yy" showIcon :placeholder="t('changes.maintenance.due')" class="f-date" />
       <template v-if="isUpgrade">
         <InputText v-model="form.to_version" maxlength="100" :placeholder="t('changes.upgrade.toVersion')" class="f-ver" />
       </template>
@@ -72,11 +72,11 @@
         </li>
       </ul>
       <div v-if="canWrite('maintenance') && !asset.archived_at" class="add-row">
-        <InputText v-model="planForm.title" maxlength="150" :placeholder="t('changes.plans.planTitle')" class="f-title" />
-        <InputNumber v-model="planForm.interval_days" :min="1" :max="3650" :useGrouping="false" suffix=" d"
+        <InputText id="plan_title" v-model="planForm.title" maxlength="150" :placeholder="t('changes.plans.planTitle')" class="f-title" />
+        <InputNumber inputId="plan_interval" v-model="planForm.interval_days" :min="1" :max="3650" :useGrouping="false" suffix=" d"
                      :placeholder="t('changes.plans.interval')" class="f-int" />
-        <Calendar v-model="planForm.next_due_date" dateFormat="dd/mm/yy" showIcon :placeholder="t('changes.plans.firstDue')" class="f-date" />
-        <Button :label="t('changes.plans.add')" icon="pi pi-replay" :loading="savingPlan" @click="addPlan" />
+        <Calendar inputId="plan_first_due" v-model="planForm.next_due_date" dateFormat="dd/mm/yy" showIcon :placeholder="t('changes.plans.firstDue')" class="f-date" />
+        <Button :label="t('changes.plans.add')" icon="pi pi-plus" :loading="savingPlan" @click="addPlan" />
         <small class="muted block w-full">{{ t('changes.plans.hint') }}</small>
       </div>
     </div>
@@ -111,6 +111,7 @@ import { usePermissions } from '../../../composables/usePermissions'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
 import { formatLocalDate } from '../../../utils/localDate'
 import { apiErrorText } from '../../../utils/money'
+import { markFieldError, clearFieldErrors } from '../../../utils/fieldErrors'
 
 const props = defineProps({
   asset: { type: Object, required: true }
@@ -127,6 +128,7 @@ const plans = ref([])
 const parts = ref([])
 const error = ref('')
 const saving = ref(false)
+const rootEl = ref(null)
 const savingPlan = ref(false)
 const showComplete = ref(false)
 const current = ref(null)
@@ -155,8 +157,13 @@ async function load() {
 
 async function add() {
   error.value = ''
-  if (!form.value.title.trim() || !form.value.due_date) {
-    error.value = t('changes.assetCard.required')
+  clearFieldErrors(rootEl.value)
+  // name the missing field, under that field
+  const missing = []
+  if (!form.value.title.trim()) missing.push(['maint_title', t('changes.assetCard.taskRequired')])
+  if (!form.value.due_date) missing.push(['maint_due', t('changes.assetCard.dueRequired')])
+  if (missing.length) {
+    missing.forEach(([id, msg]) => markFieldError(rootEl.value, id, msg))
     return
   }
   saving.value = true
@@ -177,9 +184,14 @@ async function add() {
 
 async function addPlan() {
   error.value = ''
+  clearFieldErrors(rootEl.value)
   const f = planForm.value
-  if (!f.title.trim() || !f.interval_days || !f.next_due_date) {
-    error.value = t('changes.plans.required')
+  const missing = []
+  if (!f.title.trim()) missing.push(['plan_title', t('changes.plans.titleRequired')])
+  if (!f.interval_days) missing.push(['plan_interval', t('changes.plans.intervalRequired')])
+  if (!f.next_due_date) missing.push(['plan_first_due', t('changes.plans.firstDueRequired')])
+  if (missing.length) {
+    missing.forEach(([id, msg]) => markFieldError(rootEl.value, id, msg))
     return
   }
   savingPlan.value = true

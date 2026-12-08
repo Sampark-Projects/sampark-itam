@@ -40,12 +40,12 @@
             :style="{ width: '34rem', maxWidth: '96vw' }">
       <Message v-if="formError" severity="error" :closable="true" @close="formError = ''">{{ formError }}</Message>
       <div class="p-field">
-        <label>{{ t('applications.integrationsTab.name') }} *</label>
+        <label class="required">{{ t('applications.integrationsTab.name') }}</label>
         <InputText v-model="form.name" maxlength="150" :placeholder="t('applications.integrationsTab.namePlaceholder')" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.integrationsTab.direction') }}</label>
-        <Dropdown v-model="form.direction" :options="directionOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.integrationsTab.direction') })" v-model="form.direction" :options="directionOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="two">
         <div class="p-field">
@@ -54,17 +54,17 @@
         </div>
         <div class="p-field">
           <label>{{ t('applications.integrationsTab.port') }}</label>
-          <InputText v-model="form.port" maxlength="50" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('applications.integrationsTab.port') })" v-model="form.port" maxlength="50" class="w-full" />
         </div>
       </div>
       <div class="p-field">
         <label>{{ t('applications.integrationsTab.peer') }}</label>
-        <Dropdown v-model="form.peer_asset_id" :options="peerOptions" optionLabel="label" optionValue="value" showClear filter
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('applications.integrationsTab.peer') })" v-model="form.peer_asset_id" :options="peerOptions" optionLabel="label" optionValue="value" showClear filter
                   :loading="peersLoading" class="w-full" @filter="onPeerFilter" @show="loadPeers('')" />
       </div>
       <div class="p-field">
         <label>{{ t('applications.integrationsTab.notes') }}</label>
-        <Textarea v-model="form.notes" rows="2" autoResize maxlength="2000" class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('applications.integrationsTab.notes') })" v-model="form.notes" rows="2" autoResize maxlength="2000" class="w-full" />
       </div>
       <template #footer>
         <Button :label="t('common.actions.cancel')" text severity="secondary" @click="formOpen = false" />

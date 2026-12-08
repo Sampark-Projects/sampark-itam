@@ -9,30 +9,30 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="grid-2">
       <div class="p-field">
-        <label>{{ t('ipam.fhrp.fields.protocol') }} *</label>
-        <Dropdown v-model="form.protocol" :options="protocolOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <label class="required">{{ t('ipam.fhrp.fields.protocol') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('ipam.fhrp.fields.protocol') })" v-model="form.protocol" :options="protocolOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.fhrp.fields.groupId') }} *</label>
-        <InputNumber v-model="form.group_id" :min="0" :max="32767" :useGrouping="false" class="w-full" />
+        <label class="required">{{ t('ipam.fhrp.fields.groupId') }}</label>
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('ipam.fhrp.fields.groupId') })" v-model="form.group_id" :min="0" :max="32767" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field span-2">
-        <label>{{ t('ipam.fhrp.fields.name') }}</label>
-        <InputText v-model="form.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('ipam.fhrp.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fhrp.fields.name') })" v-model="form.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('ipam.fhrp.fields.authType') }}</label>
         <Dropdown v-model="form.auth_type" :options="authOptions" optionLabel="label" optionValue="value" showClear :placeholder="t('ipam.fhrp.noAuth')" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('ipam.fhrp.fields.authKey') }}</label>
-        <InputText v-model="form.auth_key" type="password" autocomplete="new-password" maxlength="100" :disabled="clearKey"
-                   :placeholder="group?.has_auth_key ? t('ipam.fhrp.keyStored') : ''" class="w-full" />
-        <label v-if="group?.has_auth_key" class="check"><Checkbox v-model="clearKey" binary /><span>{{ t('ipam.fhrp.removeKey') }}</span></label>
+        <label :class="{ required: !!form.auth_type && !group?.has_auth_key }">{{ t('ipam.fhrp.fields.authKey') }}</label>
+        <InputText v-model="form.auth_key" type="password" autocomplete="new-password" maxlength="100" :disabled="clearKey || !form.auth_type"
+                   :placeholder="group?.has_auth_key ? t('ipam.fhrp.keyStored') : t('common.placeholders.enter', { field: t('ipam.fhrp.fields.authKey') })" class="w-full" />
+        <label v-if="group?.has_auth_key" class="check"><Checkbox v-model="clearKey" binary :disabled="!form.auth_type" /><span>{{ t('ipam.fhrp.removeKey') }}</span></label>
       </div>
       <div class="p-field span-2">
         <label>{{ t('ipam.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('ipam.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <IpamComments v-model="form.comments" />
     </div>
@@ -81,9 +81,21 @@ watch(() => props.visible, open => {
     : empty()
 })
 
+// without an authentication type there is no key: clear it (and drop the stored one)
+watch(() => form.value.auth_type, type => {
+  if (!type) {
+    form.value.auth_key = ''
+    if (props.group?.has_auth_key) clearKey.value = true
+  } else if (props.group?.has_auth_key) {
+    clearKey.value = false
+  }
+})
+
 async function save() {
   error.value = ''
   if (form.value.group_id === null || form.value.group_id === undefined) { error.value = t('ipam.fhrp.required'); return }
+  if (!form.value.name || !form.value.name.trim()) { error.value = t('ipam.fhrp.nameRequired'); return }
+  if (form.value.auth_type && !form.value.auth_key && !(props.group?.has_auth_key && !clearKey.value)) { error.value = t('ipam.fhrp.keyRequired'); return }
   const body = {
     protocol: form.value.protocol, group_id: form.value.group_id, name: form.value.name.trim() || null,
     auth_type: form.value.auth_type || null, description: form.value.description || null, comments: form.value.comments || null

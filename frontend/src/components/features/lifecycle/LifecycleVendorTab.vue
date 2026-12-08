@@ -14,7 +14,7 @@
     <Message v-if="message" :severity="message.severity" :closable="true" @close="message = null">{{ message.text }}</Message>
 
     <DataTable :value="entries" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('lifecycle.vendor.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="manufacturer_name" :header="t('lifecycle.vendor.manufacturer')" sortable />
       <Column field="model_pattern" :header="t('lifecycle.vendor.model')" sortable>
         <template #body="{ data }"><code>{{ data.model_pattern }}</code></template>
@@ -29,10 +29,12 @@
         <template #body="{ data }">{{ data.end_of_life_date ? formatDate(data.end_of_life_date) : '-' }}</template>
       </Column>
       <Column field="source" :header="t('lifecycle.vendor.source')" />
-      <Column v-if="canWrite('lifecycle')" :header="t('common.strings.actions')">
+      <Column v-if="canWrite('lifecycle')" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <Button icon="pi pi-pencil" text rounded severity="info" @click="openEdit(data)" />
-          <Button v-if="canDelete('lifecycle')" icon="pi pi-trash" text rounded severity="danger" @click="remove(data)" />
+          <RowActionsMenu :items="[
+            { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openEdit(data) },
+            { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('lifecycle'), danger: true, command: () => remove(data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -50,23 +52,23 @@
         </div>
         <div class="col-12 md:col-4">
           <label for="v_eos">{{ t('lifecycle.vendor.endOfSale') }}</label>
-          <Calendar id="v_eos" v-model="form.end_of_sale_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('lifecycle.vendor.endOfSale') })" id="v_eos" v-model="form.end_of_sale_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
         </div>
         <div class="col-12 md:col-4">
           <label for="v_eosl">{{ t('lifecycle.vendor.endOfSupport') }}</label>
-          <Calendar id="v_eosl" v-model="form.end_of_support_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('lifecycle.vendor.endOfSupport') })" id="v_eosl" v-model="form.end_of_support_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
         </div>
         <div class="col-12 md:col-4">
           <label for="v_eol">{{ t('lifecycle.vendor.endOfLife') }}</label>
-          <Calendar id="v_eol" v-model="form.end_of_life_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
+          <Calendar :placeholder="t('common.placeholders.select', { field: t('lifecycle.vendor.endOfLife') })" id="v_eol" v-model="form.end_of_life_date" dateFormat="dd/mm/yy" showIcon class="w-full" />
         </div>
         <div class="col-12">
           <label for="v_source">{{ t('lifecycle.vendor.source') }}</label>
-          <InputText id="v_source" v-model="form.source" maxlength="255" class="w-full" />
+          <InputText :placeholder="t('common.placeholders.enter', { field: t('lifecycle.vendor.source') })" id="v_source" v-model="form.source" maxlength="255" class="w-full" />
         </div>
         <div class="col-12">
           <label for="v_notes">{{ t('lifecycle.vendor.notes') }}</label>
-          <Textarea id="v_notes" v-model="form.notes" rows="2" autoResize class="w-full" />
+          <Textarea :placeholder="t('common.placeholders.enter', { field: t('lifecycle.vendor.notes') })" id="v_notes" v-model="form.notes" rows="2" autoResize class="w-full" />
         </div>
       </div>
       <small v-if="formError" class="p-error block">{{ formError }}</small>
@@ -95,6 +97,7 @@ import { usePermissions } from '../../../composables/usePermissions'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
 import { parseLocalDate, formatLocalDate } from '../../../utils/localDate'
 import { apiErrorText, downloadText } from '../../../utils/money'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t } = useI18n()
 const { canWrite, canDelete } = usePermissions()

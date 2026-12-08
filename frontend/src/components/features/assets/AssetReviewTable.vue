@@ -4,7 +4,7 @@
       v-model:selection="selectionModel"
       :value="assets" 
       :loading="loading"
-      :emptyMessage="t('assetReviews.noAssets')"
+      :emptyMessage="t('common.messages.noData')"
       :paginator="true"
       :rows="20"
       dataKey="id"
@@ -55,24 +55,12 @@
           {{ data.review_interval_months || 6 }} {{ t('assetReviews.months') }}
         </template>
       </Column>
-      <Column v-if="canWrite" :header="t('common.strings.actions')">
+      <Column v-if="canWrite" :header="t('common.strings.actions')" style="width: 5rem">
         <template #body="{ data }">
-          <div class="flex gap-2">
-            <Button 
-              icon="pi pi-check" 
-              class="p-button-rounded p-button-text p-button-success" 
-              @click="$emit('review', data)" 
-              :title="t('assetReviews.markAsReviewed')"
-              v-tooltip.top="t('assetReviews.markAsReviewed')"
-            />
-            <Button 
-              icon="pi pi-forward" 
-              class="p-button-rounded p-button-text p-button-warning" 
-              @click="$emit('skip', data)" 
-              :title="t('assetReviews.skipReview')"
-              v-tooltip.top="t('assetReviews.skipReview')"
-            />
-          </div>
+          <RowActionsMenu :items="[
+            { label: t('assetReviews.markAsReviewed'), icon: 'pi pi-check', command: () => $emit('review', data) },
+            { label: t('assetReviews.skipReview'), icon: 'pi pi-forward', command: () => $emit('skip', data) }
+          ]" />
         </template>
       </Column>
     </DataTable>
@@ -89,6 +77,7 @@ import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Tooltip from 'primevue/tooltip'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   assets: { type: Array, default: () => [] },

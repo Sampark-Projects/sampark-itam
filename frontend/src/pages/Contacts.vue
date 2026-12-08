@@ -65,50 +65,14 @@
       </template>
       
       <template #body-actions="{ data }">
-        <div class="flex gap-2">
-          <Button 
-            v-if="!trashMode"
-            icon="pi pi-eye" 
-            size="small"
-            severity="secondary"
-            @click="goToDetail(data.id)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('contacts')"
-            icon="pi pi-pencil" 
-            size="small"
-            @click="openEditDialog(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canWrite('contacts')"
-            icon="pi pi-copy" 
-            size="small"
-            severity="info"
-            :loading="duplicating"
-            @click="duplicateContact(data)" 
-          />
-          <Button 
-            v-if="!trashMode && canDelete('contacts')"
-            icon="pi pi-trash" 
-            size="small"
-            severity="danger"
-            @click="deleteContact(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canWrite('contacts')"
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreContact(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('contacts')"
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteContact(data.id)" 
-          />
-        </div>
+        <RowActionsMenu :items="[
+          { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
+          { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('contacts')), command: () => openEditDialog(data) },
+          { label: t('common.actions.duplicate'), icon: 'pi pi-copy', visible: (!trashMode && canWrite('contacts')), command: () => duplicateContact(data) },
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('contacts')), danger: true, command: () => deleteContact(data.id) },
+          { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('contacts')), command: () => restoreContact(data.id) },
+          { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: (trashMode && canDelete('contacts')), danger: true, command: () => hardDeleteContact(data.id) }
+        ]" />
       </template>
     </BaseDataTable>
     
@@ -180,6 +144,7 @@
         icon="pi pi-times" 
         :label="t('common.actions.emptyTrash')" 
         severity="danger"
+        :disabled="!contacts.length"
         @click="handleEmptyTrash"
       />
     </div>
@@ -213,6 +178,7 @@ import { useDuplicate } from '../composables/useDuplicate'
 import api from '../api/api'
 
 import BaseDataTable from '../components/base/BaseDataTable.vue'
+import RowActionsMenu from '../components/base/RowActionsMenu.vue'
 import BaseDialog from '../components/base/BaseDialog.vue'
 import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import ContactForm from '../components/forms/ContactForm.vue'

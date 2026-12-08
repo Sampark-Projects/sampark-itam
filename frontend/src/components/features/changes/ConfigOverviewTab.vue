@@ -4,14 +4,14 @@
     <div class="toolbar">
       <div class="flex align-items-center gap-2">
         <label for="co_state">{{ t('configmgmt.overview.show') }}</label>
-        <Dropdown id="co_state" v-model="state" :options="stateOptions" optionLabel="label" optionValue="value" @change="load" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('configmgmt.overview.show') })" id="co_state" v-model="state" :options="stateOptions" optionLabel="label" optionValue="value" @change="load" />
       </div>
       <Button v-if="canWrite('configurations')" :label="t('configmgmt.overview.runAlerts')" icon="pi pi-send" severity="secondary" outlined :loading="running" @click="runAlerts" />
     </div>
     <Message v-if="message" :severity="message.severity" :closable="true" @close="message = null">{{ message.text }}</Message>
 
     <DataTable :value="items" :loading="loading" size="small" paginator :rows="15" stripedRows>
-      <template #empty>{{ t('configmgmt.overview.empty') }}</template>
+      <template #empty>{{ t('common.messages.noData') }}</template>
       <Column field="asset_name" :header="t('configmgmt.overview.asset')" sortable>
         <template #body="{ data }">
           <router-link :to="`/assets/${data.asset_id}`" class="asset-link">{{ data.asset_name }}</router-link>

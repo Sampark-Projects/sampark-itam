@@ -77,20 +77,20 @@
     <!-- item form -->
     <Dialog v-model:visible="showItem" :header="editing ? t('configmgmt.card.editItem') : t('configmgmt.card.addItem')" modal :style="{ width: '90vw', maxWidth: '30rem' }">
       <div class="p-field">
-        <label>{{ t('configmgmt.card.name') }} *</label>
-        <InputText v-model="itemForm.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('configmgmt.card.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('configmgmt.card.name') })" v-model="itemForm.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('configmgmt.card.kind') }}</label>
-        <Dropdown v-model="itemForm.kind" :options="kindOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('configmgmt.card.kind') })" v-model="itemForm.kind" :options="kindOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('configmgmt.card.description') }}</label>
-        <InputText v-model="itemForm.description" maxlength="255" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('configmgmt.card.description') })" v-model="itemForm.description" maxlength="255" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('configmgmt.card.interval') }}</label>
-        <InputNumber v-model="itemForm.backup_interval_days" :min="1" :max="3650" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('configmgmt.card.interval') })" v-model="itemForm.backup_interval_days" :min="1" :max="3650" :useGrouping="false" class="w-full" />
         <small class="muted">{{ t('configmgmt.card.intervalHint') }}</small>
       </div>
       <small v-if="dialogError" class="p-error block">{{ dialogError }}</small>
@@ -104,7 +104,7 @@
     <Dialog v-model:visible="showUpload" :header="t('configmgmt.card.uploadTitle')" modal :style="{ width: '90vw', maxWidth: '30rem' }">
       <p v-if="uploadTarget" class="muted"><strong>{{ uploadTarget.name }}</strong></p>
       <div class="p-field">
-        <label>{{ t('configmgmt.card.file') }} *</label>
+        <label class="required">{{ t('configmgmt.card.file') }}</label>
         <input ref="fileInput" type="file" class="file-input" @change="file = $event.target.files[0] || null" />
         <small v-if="file" class="muted">{{ file.name }} · {{ formatSize(file.size) }}</small>
       </div>
@@ -114,7 +114,7 @@
       </div>
       <div class="p-field">
         <label>{{ t('configmgmt.card.note') }}</label>
-        <Textarea v-model="uploadForm.note" rows="2" autoResize class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('configmgmt.card.note') })" v-model="uploadForm.note" rows="2" autoResize class="w-full" />
       </div>
       <small v-if="dialogError" class="p-error block">{{ dialogError }}</small>
       <template #footer>

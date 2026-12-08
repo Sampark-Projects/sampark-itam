@@ -750,6 +750,62 @@ def recalculate_all_risk_scores(
     }
 
 
+def _purge_asset(db: Session, asset: Asset) -> None:
+    """Delete an asset for good: first the records that point to it without a cascade, then the asset."""
+    from app.models.asset_interface import AssetInterface
+    from app.models.asset_document import AssetDocument
+    from app.models.asset_photo import AssetPhoto
+    from app.models.asset_connection import AssetConnection
+    from app.models.asset_communication import AssetCommunication
+    from app.models.print_history import PrintHistory
+    from app.models.discovered_device import DiscoveredDevice
+    from app.models.security_requirement_compliance import SecurityRequirementCompliance
+
+    # Delete communications where the asset's interfaces are involved
+    interface_ids = [
+        i.id
+        for i in db.query(AssetInterface).filter(
+            AssetInterface.asset_id == asset.id
+        )
+    ]
+    if interface_ids:
+        db.query(AssetCommunication).filter(
+            (AssetCommunication.src_interface_id.in_(interface_ids))
+            | (AssetCommunication.dst_interface_id.in_(interface_ids))
+        ).delete(synchronize_session=False)
+    # Delete connections where the asset is involved
+    db.query(AssetConnection).filter(
+        (AssetConnection.parent_asset_id == asset.id)
+        | (AssetConnection.child_asset_id == asset.id)
+    ).delete(synchronize_session=False)
+    # Delete documents
+    db.query(AssetDocument).filter(AssetDocument.asset_id == asset.id).delete(
+        synchronize_session=False
+    )
+    # Delete photos
+    db.query(AssetPhoto).filter(AssetPhoto.asset_id == asset.id).delete(
+        synchronize_session=False
+    )
+    # Delete interfaces
+    db.query(AssetInterface).filter(AssetInterface.asset_id == asset.id).delete(
+        synchronize_session=False
+    )
+    # Delete associated contacts (many-to-many table)
+    asset.contacts = []
+    # Delete print history connected
+    db.query(PrintHistory).filter(PrintHistory.asset_id == asset.id).delete(
+        synchronize_session=False
+    )
+    # Records that only point to the asset for information keep existing without the link
+    db.query(DiscoveredDevice).filter(DiscoveredDevice.matched_asset_id == asset.id).update(
+        {DiscoveredDevice.matched_asset_id: None}, synchronize_session=False
+    )
+    db.query(SecurityRequirementCompliance).filter(
+        SecurityRequirementCompliance.asset_id == asset.id
+    ).delete(synchronize_session=False)
+    db.delete(asset)
+
+
 @router.delete("/trash/empty")
 @audit_log_action("empty_trash", "Asset", model_class=Asset)
 def empty_assets_trash(
@@ -769,42 +825,7 @@ def empty_assets_trash(
     )
     count = 0
     for asset in assets:
-        # Delete communications where the asset's interfaces are involved
-        interface_ids = [
-            i.id
-            for i in db.query(AssetInterface).filter(
-                AssetInterface.asset_id == asset.id
-            )
-        ]
-        if interface_ids:
-            db.query(AssetCommunication).filter(
-                (AssetCommunication.src_interface_id.in_(interface_ids))
-                | (AssetCommunication.dst_interface_id.in_(interface_ids))
-            ).delete(synchronize_session=False)
-        # Delete connections where the asset is involved
-        db.query(AssetConnection).filter(
-            (AssetConnection.parent_asset_id == asset.id)
-            | (AssetConnection.child_asset_id == asset.id)
-        ).delete(synchronize_session=False)
-        # Delete documents
-        db.query(AssetDocument).filter(AssetDocument.asset_id == asset.id).delete(
-            synchronize_session=False
-        )
-        # Delete photos
-        db.query(AssetPhoto).filter(AssetPhoto.asset_id == asset.id).delete(
-            synchronize_session=False
-        )
-        # Delete interfaces
-        db.query(AssetInterface).filter(AssetInterface.asset_id == asset.id).delete(
-            synchronize_session=False
-        )
-        # Delete associated contacts (many-to-many table)
-        asset.contacts = []
-        # Delete print history connected
-        db.query(PrintHistory).filter(PrintHistory.asset_id == asset.id).delete(
-            synchronize_session=False
-        )
-        db.delete(asset)
+        _purge_asset(db, asset)
         count += 1
     db.commit()
     return {"detail": f"Trash emptied: {count} assets deleted"}
@@ -1810,7 +1831,7 @@ def hard_delete_asset(
     )
     if not asset:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.ASSET_NOT_FOUND)
-    db.delete(asset)
+    _purge_asset(db, asset)
     db.commit()
     return {"detail": "Asset deleted definitively"}
 

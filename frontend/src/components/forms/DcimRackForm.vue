@@ -8,57 +8,57 @@
     <Message v-if="error" severity="error" :closable="true" @close="error = ''">{{ error }}</Message>
     <div class="grid-2">
       <div class="p-field">
-        <label>{{ t('dcim.fields.name') }} *</label>
-        <InputText v-model="form.name" maxlength="100" class="w-full" />
+        <label class="required">{{ t('dcim.fields.name') }}</label>
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.name') })" v-model="form.name" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
-        <label>{{ t('dcim.fields.site') }} *</label>
-        <Dropdown v-model="form.site_id" :options="sites" optionLabel="label" optionValue="value" filter class="w-full" @change="form.location_id = null" />
+        <label class="required">{{ t('dcim.fields.site') }}</label>
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.site') })" v-model="form.site_id" :options="sites" optionLabel="label" optionValue="value" filter class="w-full" @change="form.location_id = null" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.location') }}</label>
-        <Dropdown v-model="form.location_id" :options="siteLocations" optionLabel="label" optionValue="value" filter showClear
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.location') })" v-model="form.location_id" :options="siteLocations" optionLabel="label" optionValue="value" filter showClear
                   :disabled="!form.site_id" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.role') }}</label>
-        <Dropdown v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.role') })" v-model="form.role_id" :options="roles" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.status') }}</label>
-        <Dropdown v-model="form.status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.status') })" v-model="form.status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.facilityId') }}</label>
-        <InputText v-model="form.facility_id" maxlength="50" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.facilityId') })" v-model="form.facility_id" maxlength="50" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.uHeight') }}</label>
-        <InputNumber v-model="form.u_height" :min="1" :max="100" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.uHeight') })" v-model="form.u_height" :min="1" :max="100" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.startingUnit') }}</label>
-        <InputNumber v-model="form.starting_unit" :min="1" :max="1000" :useGrouping="false" class="w-full" />
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.startingUnit') })" v-model="form.starting_unit" :min="1" :max="1000" :useGrouping="false" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.width') }}</label>
-        <Dropdown v-model="form.width" :options="widthOptions" optionLabel="label" optionValue="value" class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.width') })" v-model="form.width" :options="widthOptions" optionLabel="label" optionValue="value" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.airflow') }}</label>
-        <Dropdown v-model="form.airflow" :options="rackAirflowOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.airflow') })" v-model="form.airflow" :options="rackAirflowOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.formFactor') }}</label>
-        <Dropdown v-model="form.form_factor" :options="formFactorOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
+        <Dropdown :placeholder="t('common.placeholders.select', { field: t('dcim.fields.formFactor') })" v-model="form.form_factor" :options="formFactorOptions" optionLabel="label" optionValue="value" showClear class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.serial') }}</label>
-        <InputText v-model="form.serial" maxlength="100" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.serial') })" v-model="form.serial" maxlength="100" class="w-full" />
       </div>
       <div class="p-field">
         <label>{{ t('dcim.fields.assetTag') }}</label>
-        <InputText v-model="form.asset_tag" maxlength="100" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.assetTag') })" v-model="form.asset_tag" maxlength="100" class="w-full" />
       </div>
       <div class="p-field span-2">
         <label class="check"><Checkbox v-model="form.desc_units" binary /><span>{{ t('dcim.fields.descUnits') }}</span></label>
@@ -66,11 +66,11 @@
       </div>
       <div class="p-field span-2">
         <label>{{ t('dcim.fields.description') }}</label>
-        <InputText v-model="form.description" maxlength="200" class="w-full" />
+        <InputText :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.description') })" v-model="form.description" maxlength="200" class="w-full" />
       </div>
       <div class="p-field span-2">
         <label>{{ t('dcim.fields.comments') }}</label>
-        <Textarea v-model="form.comments" rows="3" autoResize class="w-full" />
+        <Textarea :placeholder="t('common.placeholders.enter', { field: t('dcim.fields.comments') })" v-model="form.comments" rows="3" autoResize class="w-full" />
       </div>
     </div>
     <template #footer>

@@ -2,7 +2,7 @@
   <div class="security-zone-form">
     <div class="p-fluid">
       <div class="field">
-        <label>{{ t('common.fields.name') }} *</label>
+        <label class="required">{{ t('common.fields.name') }}</label>
         <InputText 
           v-model="formData.name" 
           :placeholder="t('isa62443.securityZones.namePlaceholder')"
@@ -40,7 +40,7 @@
       </div>
       <div class="field">
         <label>{{ t('isa62443.securityZones.securityLevelTarget') }}</label>
-        <InputNumber 
+        <InputNumber :placeholder="t('common.placeholders.enter', { field: t('isa62443.securityZones.securityLevelTarget') })" 
           v-model="formData.security_level_target" 
           :min="1" 
           :max="4"

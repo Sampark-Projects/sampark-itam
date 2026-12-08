@@ -6,7 +6,7 @@
     <div v-else>
       <DataTable 
         :value="templates" 
-        :emptyMessage="t('notifications.noTemplates')"
+        :emptyMessage="t('common.messages.noData')"
         class="p-datatable-sm"
         :paginator="true"
         :rows="10"
@@ -24,31 +24,13 @@
             <Tag :value="data.enabled ? t('common.strings.yes') : t('common.strings.no')" :severity="data.enabled ? 'success' : 'danger'" />
           </template>
         </Column>
-        <Column :header="t('common.strings.actions')">
+        <Column :header="t('common.strings.actions')" style="width: 5rem">
           <template #body="{ data }">
-            <div class="flex gap-1">
-              <Button 
-                v-if="!data.tenant_id"
-                icon="pi pi-copy" 
-                class="p-button-rounded p-button-text p-button-sm"
-                @click="createOverride(data)"
-                :title="t('notifications.createOverride')"
-              />
-              <Button 
-                icon="pi pi-pencil" 
-                class="p-button-rounded p-button-text p-button-sm"
-                @click="editTemplate(data)"
-                :title="t('common.actions.edit')"
-                :disabled="!data.tenant_id"
-              />
-              <Button 
-                v-if="data.tenant_id && data.tenant_id !== null && data.tenant_id !== ''"
-                icon="pi pi-trash" 
-                class="p-button-rounded p-button-text p-button-sm p-button-danger"
-                @click="deleteOverride(data)"
-                :title="t('notifications.deleteOverride')"
-              />
-            </div>
+            <RowActionsMenu :items="[
+              { label: t('notifications.createOverride'), icon: 'pi pi-copy', visible: !data.tenant_id, command: () => createOverride(data) },
+              { label: t('common.actions.edit'), icon: 'pi pi-pencil', disabled: !data.tenant_id, command: () => editTemplate(data) },
+              { label: t('notifications.deleteOverride'), icon: 'pi pi-trash', visible: (data.tenant_id && data.tenant_id !== null && data.tenant_id !== ''), danger: true, command: () => deleteOverride(data) }
+            ]" />
           </template>
         </Column>
       </DataTable>
@@ -220,6 +202,7 @@ import api from '@/api/api'
 import { useConfirm } from '@/composables/useConfirm'
 import itNotifications from '@/locales/it/notifications.json'
 import enNotifications from '@/locales/en/notifications.json'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const { t, locale } = useI18n()
 const toast = useToast()

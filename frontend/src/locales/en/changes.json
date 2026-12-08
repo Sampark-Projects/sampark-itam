@@ -44,7 +44,9 @@
     "noParts": "No spare parts linked.",
     "inStock": "{n} in stock",
     "delete": "Delete this record? Parts used go back to stock.",
-    "required": "A title and a due date are required."
+    "required": "A title and a due date are required.",
+    "taskRequired": "Task is required",
+    "dueRequired": "Due date is required"
   },
   "parts": {
     "hint": "Stock of spare parts and the assets they fit. Parts used when completing maintenance are taken from stock.",
@@ -85,6 +87,9 @@
     "add": "Add plan",
     "hint": "A task is created 14 days before each due date; when it is completed the next one is due the interval after the work. Overdue tasks are e-mailed to the asset owner.",
     "required": "Enter the task, the interval and the first due date.",
-    "fromPlan": "From a maintenance plan"
+    "fromPlan": "From a maintenance plan",
+    "titleRequired": "Task is required",
+    "intervalRequired": "Interval is required",
+    "firstDueRequired": "First due date is required"
   }
 }

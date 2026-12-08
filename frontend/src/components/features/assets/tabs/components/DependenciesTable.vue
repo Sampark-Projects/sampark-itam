@@ -2,7 +2,7 @@
   <DataTable 
     :value="dependencies" 
     :loading="loading"
-    :emptyMessage="t('assetDependencies.noDependencies')"
+    :emptyMessage="t('common.messages.noData')"
     class="p-datatable-sm"
   >
     <Column :header="isDependents ? t('assetDependencies.dependentAsset') : t('assetDependencies.dependencyAsset')">
@@ -64,13 +64,11 @@
         />
       </template>
     </Column>
-    <Column v-if="canWrite" :header="t('common.strings.actions')">
+    <Column v-if="canWrite" :header="t('common.strings.actions')" style="width: 5rem">
       <template #body="{ data }">
-        <Button 
-          icon="pi pi-trash" 
-          class="p-button-rounded p-button-text p-button-danger" 
-          @click="$emit('delete', data.id)" 
-        />
+        <RowActionsMenu :items="[
+          { label: t('common.actions.delete'), icon: 'pi pi-trash', danger: true, command: () => $emit('delete', data.id) }
+        ]" />
       </template>
     </Column>
   </DataTable>
@@ -84,6 +82,7 @@ import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import Button from 'primevue/button'
 import Tooltip from 'primevue/tooltip'
+import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 
 const props = defineProps({
   dependencies: { type: Array, default: () => [] },
