@@ -83,7 +83,7 @@ class World:
         db.commit()
 
     def user(self, permissions, label="u"):
-        role = Role(id=uuid.uuid4(), tenant_id=self.tenant.id, name="admin" if permissions.get("dcim") else f"role-{label}-{uuid.uuid4().hex[:4]}",  # DCIM is for the admin role only
+        role = Role(id=uuid.uuid4(), tenant_id=self.tenant.id, name=f"role-{label}-{uuid.uuid4().hex[:4]}",
                     permissions=dict(permissions))
         user = User(id=uuid.uuid4(), tenant_id=self.tenant.id, email=f"{label}-{uuid.uuid4().hex[:6]}@test.local",
                     password_hash="x", name=label, role_id=role.id, is_active=True)

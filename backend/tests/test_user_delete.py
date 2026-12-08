@@ -33,7 +33,8 @@ def test_a_user_with_history_can_be_deleted_and_the_history_stays(db):
 
     assert client(db, admin).delete(f"/users/{victim_id}").status_code == 200
     db.expire_all()
-    assert db.query(User).filter(User.id == victim_id).first() is None
+    gone = db.query(User).filter(User.id == victim_id).first()
+    assert gone is None or gone.deleted_at is not None  # users are now soft-deleted
     assert db.query(AuditLog).filter(AuditLog.user_id == victim_id).count() == 1  # the history is kept
 
 

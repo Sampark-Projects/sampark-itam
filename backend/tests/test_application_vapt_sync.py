@@ -36,8 +36,14 @@ def on(monkeypatch):
     monkeypatch.setattr(settings, "VAPT_SYNC_TOKEN", "")
 
 
+@pytest.fixture(autouse=True)
+def own_customer_ids(monkeypatch):
+    monkeypatch.setattr(sync, "CUSTOMER_IDS", {})  # each test lists only the tenants it uses
+
+
 def world(db):
     w = World(db)
+    sync.CUSTOMER_IDS[w.tenant.slug] = "OR00068"  # this tenant has a customer id
     return w, client(db, w.user(ADMIN_DEFAULT_PERMISSIONS, "admin"))
 
 
@@ -156,3 +162,17 @@ def test_the_configured_address_loses_a_pasted_quote(monkeypatch):
         assert sync.endpoint_url() == URL
     monkeypatch.setattr(settings, "VAPT_SYNC_URL", "")
     assert not sync.enabled()
+
+
+def test_a_tenant_without_a_customer_id_is_not_copied(db, on, monkeypatch):
+    calls = other_side(monkeypatch, lambda r: httpx.Response(200))
+    w = World(db)  # not listed in CUSTOMER_IDS
+    c = client(db, w.user(ADMIN_DEFAULT_PERMISSIONS, "admin"))
+    assert c.post("/applications", json=BODY).json()["vapt_sync_status"] is None
+    assert sync.deliver_pending(db) == {"synced": 0, "retry": 0, "failed": 0, "skipped": 0} and calls == []
+
+
+def test_the_customer_id_belongs_to_the_sampark_tenant():
+    from pathlib import Path
+    source = Path(sync.__file__).read_text(encoding="utf-8")
+    assert 'CUSTOMER_IDS = {"eicher_tenant": "OR00068"}' in source

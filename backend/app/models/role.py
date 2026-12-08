@@ -6,16 +6,17 @@ from sqlalchemy.orm import relationship
 from app.database import Base
 
 
-ADMIN_ONLY_SECTIONS = ("dcim",)  # only the role named "admin" can have access to these, whatever a role is set to
+def role_key(name):
+    """A role name in one spelling, so "Super Admin", "super-admin" and "super_admin" are the same role."""
+    return (name or "").strip().lower().replace(" ", "_").replace("-", "_")
 
 
-def without_admin_only(role_name, permissions):
-    """A copy of `permissions` in which every admin-only section is 0 unless the role is the admin role."""
-    cleaned = dict(permissions or {})
-    if role_name != "admin":
-        for section in ADMIN_ONLY_SECTIONS:
-            cleaned[section] = 0
-    return cleaned
+def is_super_admin(name):
+    return role_key(name) == "super_admin"
+
+
+def is_admin_role(name):
+    return role_key(name) in ("admin", "super_admin")
 
 
 class Role(Base):
@@ -54,7 +55,7 @@ class Role(Base):
                 if section not in effective_permissions or effective_permissions[section] < level:
                     effective_permissions[section] = level
 
-        return without_admin_only(self.name, effective_permissions)
+        return effective_permissions
     
     def has_permission(self, section, min_level=1):
         """

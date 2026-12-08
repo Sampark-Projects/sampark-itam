@@ -146,7 +146,8 @@ def is_admin_user(user: User) -> bool:
     if not role:
         return False
     name = (getattr(role, "name", "") or "").lower()
-    return name == "admin"
+    from app.models.role import is_admin_role
+    return is_admin_role(name)
 
 
 def get_tenant_mfa_settings(tenant: Tenant) -> Tuple[MfaPolicy, int, Optional[datetime]]:

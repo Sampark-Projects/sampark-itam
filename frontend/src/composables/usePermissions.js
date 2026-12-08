@@ -38,7 +38,7 @@ export function usePermissions() {
   // Controlla se l'utente è admin (ha tutti i permessi)
   const isAdmin = computed(() => {
     const user = authStore.user
-    return user?.role?.name === 'admin'
+    return ['admin', 'super_admin'].includes(String(user?.role?.name || '').trim().toLowerCase().replace(/[\s-]+/g, '_'))
   })
 
   // Ottieni il livello di permesso per una sezione

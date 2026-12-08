@@ -346,3 +346,7 @@ VIEWER_DEFAULT_PERMISSIONS = {
     "ipam": 1,
     "dcim": 0,
 }
+
+
+# Super admin: every section at the highest level, DCIM included
+SUPER_ADMIN_DEFAULT_PERMISSIONS = {section: 4 for section in ALL_SECTIONS}
