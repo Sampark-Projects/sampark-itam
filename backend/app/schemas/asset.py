@@ -258,6 +258,14 @@ class AssetRead(AssetBase):
     contacts: List[Contact] = []
     protocols: Optional[List[str]] = []
 
+    @field_validator("protocols", mode="before")
+    @classmethod
+    def _protocols_as_list(cls, v):
+        # some rows hold {} (or an object) instead of a list: read it as a list so one bad row cannot break the asset list
+        if isinstance(v, dict):
+            return [str(k) for k in v.keys()]
+        return v
+
     model_config = ConfigDict(from_attributes=True)
 
 
