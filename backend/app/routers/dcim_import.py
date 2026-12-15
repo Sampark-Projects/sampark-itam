@@ -2,9 +2,12 @@
 
 The import path contains /import/, so it needs level 4 (full administration) on the `dcim` section; the export is a read (level 1)."""
 from datetime import datetime
+import uuid
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -35,12 +38,22 @@ def import_csv(kind: str, file: UploadFile = File(...), dry_run: bool = Form(Tru
     return result
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export/csv/{kind}")
+def export_filtered_csv(kind: str, body: ExportIds, audit: AuditContext = Depends(), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The same file, only for the records the list shows with its filters (racks and device types)."""
+    return export_csv(kind, audit, current_user, db, body.ids)
+
+
 @router.get("/export/csv/{kind}")
-def export_csv(kind: str, audit: AuditContext = Depends(), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def export_csv(kind: str, audit: AuditContext = Depends(), current_user: User = Depends(get_current_user), db: Session = Depends(get_db), ids: Optional[List[uuid.UUID]] = Query(None)):
     """racks, device-types or rack-positions as a CSV file with the columns the import reads."""
     if kind not in dcim_csv.KINDS:
         raise bad("Unknown kind of file", 404)
-    rows = dcim_csv.export_rows(db, current_user.tenant_id, kind)
+    rows = dcim_csv.export_rows(db, current_user.tenant_id, kind, ids)
     audit.log("export", "DcimCsvExport", None, f"Exported {len(rows)} {kind} to CSV", None, {"kind": kind, "rows": len(rows)})
     name = f"dcim-{kind}-{datetime.utcnow():%Y%m%d}.csv"
     return StreamingResponse(dcim_csv.write_csv(kind, rows), media_type="text/csv; charset=utf-8",

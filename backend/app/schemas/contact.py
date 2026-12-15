@@ -37,6 +37,8 @@ class Contact(ContactBase):
     locations: List[Any] = []
     suppliers: List[Any] = []
     assets: List[Any] = []
+    # assets (not deleted) linked to this contact: filled by the list endpoint
+    owned_assets_count: int = 0
 
     @field_serializer("sites", mode="plain")
     def serialize_sites(self, sites: Any):

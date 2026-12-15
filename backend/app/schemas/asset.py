@@ -172,6 +172,8 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
 
 
 class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
+    # contacts linked to the asset (owners); when sent, the asset keeps exactly these
+    contact_ids: Optional[List[uuid.UUID]] = None
     name: Optional[str] = Field(None, max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")
@@ -212,6 +214,7 @@ class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
 
 
 class AssetCreate(AssetRiskFieldsMixin, AssetLifecycleFields):
+    contact_ids: Optional[List[uuid.UUID]] = None
     name: str = Field(..., max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")

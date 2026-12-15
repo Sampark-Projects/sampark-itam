@@ -1,10 +1,20 @@
 # backend/models/user.py
 import uuid
-from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Integer
+from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, Integer, Table
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.sql import func
 from app.database import Base
 from sqlalchemy.orm import relationship
+
+
+# Plants (sites) a user is assigned to. A user without rows sees every plant; with rows, only those
+# plants and the units below them (see app/services/plant_scope.py).
+user_sites = Table(
+    "user_sites",
+    Base.metadata,
+    Column("user_id", UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("site_id", UUID(as_uuid=True), ForeignKey("sites.id", ondelete="CASCADE"), primary_key=True),
+)
 
 
 class User(Base):
@@ -47,7 +57,14 @@ class User(Base):
     mfa_locked_until = Column(DateTime, nullable=True)
     
     role = relationship("Role", back_populates="users", lazy="joined")
+    # plants the user is assigned to (empty = every plant)
+    assigned_sites = relationship("Site", secondary=user_sites, lazy="selectin")
     tenant = relationship("Tenant", lazy="joined")
     backup_codes = relationship(
         "UserBackupCode", back_populates="user", cascade="all, delete-orphan"
     )
+
+    @property
+    def site_ids(self):
+        """Ids of the assigned plants, as the API returns them."""
+        return [s.id for s in self.assigned_sites]

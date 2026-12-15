@@ -78,7 +78,7 @@
       </div>
     </div>
     <template #footer>
-      <Button :label="t('common.cancel')" class="p-button-text" @click="$emit('close')" />
+      <Button :label="t('common.actions.cancel')" class="p-button-text" @click="$emit('close')" />
       <Button :label="t('assettypes.import.confirm')" :disabled="isConfirmDisabled" @click="confirmImport" />
     </template>
   </Dialog>

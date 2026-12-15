@@ -7,7 +7,7 @@
     <div class="page-header">
       <h1>{{ t('dcim.racks.title') }}</h1>
       <div class="actions">
-        <DcimCsvTools kind="racks" @imported="onImported" @error="msg => message = { severity: 'error', text: msg }" />
+        <DcimCsvTools kind="racks" :export-ids="exportIds" @imported="onImported" @error="msg => message = { severity: 'error', text: msg }" />
         <Button :label="t('dcim.roles.manage')" icon="pi pi-tags" outlined @click="rolesOpen = true" />
         <Button v-if="canWrite('dcim')" :label="t('dcim.racks.new')" icon="pi pi-plus" severity="success" @click="openForm(null)" />
       </div>
@@ -37,6 +37,7 @@
                 :placeholder="t('dcim.fields.status')" class="filter" @change="reload" />
     </div>
 
+    <div class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2"><i class="pi pi-info-circle"></i>{{ $t('common.messages.totalRacks') }} <strong>{{ total }}</strong></div>
     <DataTable :value="racks" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[15, 25, 50, 100]" @page="onPage">
       <template #empty>{{ t('common.messages.noData') }}</template>
@@ -90,6 +91,7 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import api from '@/api/api'
+import { filteredIds } from '../utils/exportIds'
 import DcimCsvTools from '../components/features/dcim/DcimCsvTools.vue'
 import DcimRackRoles from '../components/features/dcim/DcimRackRoles.vue'
 import DcimRackForm from '../components/forms/DcimRackForm.vue'
@@ -119,6 +121,10 @@ const rolesOpen = ref(false)
 const editing = ref(null)
 
 let request = 0
+// ids of the racks the filters show: the export covers exactly those
+const exportIds = () => filteredIds(api.getDcimRacks, { search: search.value.trim() || undefined, site_id: siteFilter.value || undefined, role_id: roleFilter.value || undefined, status: statusFilter.value || undefined },
+  !!(search.value.trim() || siteFilter.value || roleFilter.value || statusFilter.value))
+
 async function load() {
   const mine = ++request
   loading.value = true

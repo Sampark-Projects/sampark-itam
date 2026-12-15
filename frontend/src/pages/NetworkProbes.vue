@@ -118,6 +118,7 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalProbes')"
       v-else
       :data="formattedProbes"
       :loading="loading"

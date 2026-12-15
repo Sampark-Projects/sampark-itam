@@ -9,9 +9,15 @@ _BULK_PATH_KEYWORDS = ("bulk", "/import/", "recalculate-all", "recalculate", "/e
 def _resolve_min_level(method: str, path: str) -> int:
     """Infer minimum RBAC level from HTTP method and route path."""
     path_lower = path.lower()
+    # moving several assets to the trash is the same right as moving one (delete, level 3), not a bulk import
+    if "bulk-soft-delete" in path_lower:
+        return 3
     if any(keyword in path_lower for keyword in _BULK_PATH_KEYWORDS):
         return 4
     method_upper = method.upper()
+    # a filtered export is a POST (the ids of the records do not fit a URL) but only reads
+    if method_upper == "POST" and "/export" in path_lower:
+        return 1
     if method_upper in ("GET", "HEAD", "OPTIONS"):
         return 1
     if method_upper == "DELETE":

@@ -74,7 +74,8 @@
                   :binary="true" 
                   :inputId="'remember'"
                 />
-                <label class="checkbox-label">{{ $t('login.strings.rememberMe') }}</label>
+                <!-- plain text on purpose: only the checkbox itself toggles Remember me -->
+                <span class="checkbox-label">{{ $t('login.strings.rememberMe') }}</span>
               </div>
             </div>
 
@@ -515,7 +516,8 @@ const handleSubmit = async () => {
 
 .checkbox-label {
   color: #6b7a71;
-  cursor: pointer;
+  cursor: default;
+  user-select: none;
 }
 
 /* Buttons */

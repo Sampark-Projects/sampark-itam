@@ -26,10 +26,15 @@
       </Column>
       <Column>
         <template #body="{ data }">
-          <router-link :to="`/assets/${data.asset_id}`"><Button :label="t('workflows.tasks.open')" icon="pi pi-arrow-right" size="small" text /></router-link>
+          <Button :label="t('workflows.tasks.open')" icon="pi pi-arrow-right" size="small" text @click="openWorkflow(data)" />
         </template>
       </Column>
     </DataTable>
+
+    <!-- the workflow of the chosen asset, without leaving this page -->
+    <Dialog v-model:visible="dialogOpen" modal :draggable="false" :header="dialogAsset?.name || t('workflows.card.title')" :style="{ width: '48rem', maxWidth: '96vw' }">
+      <AssetDetailWorkflow v-if="dialogAsset" :asset="dialogAsset" @changed="load" />
+    </Dialog>
   </div>
 </template>
 
@@ -40,6 +45,8 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import Dialog from 'primevue/dialog'
+import AssetDetailWorkflow from '../assets/AssetDetailWorkflow.vue'
 import api from '@/api/api'
 import { useDateFormatter } from '../../../composables/useDateFormatter'
 
@@ -48,7 +55,10 @@ const { formatDate } = useDateFormatter()
 const items = ref([])
 const loading = ref(false)
 
-onMounted(async () => {
+const dialogOpen = ref(false)
+const dialogAsset = ref(null)
+
+async function load() {
   loading.value = true
   try {
     const res = await api.getWorkflowTasks()
@@ -58,7 +68,14 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+function openWorkflow(row) {
+  dialogAsset.value = { id: row.asset_id, name: row.asset_name }
+  dialogOpen.value = true
+}
+
+onMounted(load)
 </script>
 
 <style scoped>

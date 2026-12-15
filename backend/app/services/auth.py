@@ -176,7 +176,11 @@ async def get_current_user(
     # Deactivated users must not keep using active sessions.
     if not user.is_active:
         raise ErrorCodeException(status_code=401, error_code=ErrorCode.ACCESS_DENIED)
-    
+
+    # a user assigned to plants only sees the data of those plants for the rest of this request
+    from app.services import plant_scope
+    plant_scope.activate(db, user)
+
     return user
 
 

@@ -18,9 +18,10 @@
           <Dropdown v-model="groupFilter" :options="groupOptions" optionLabel="label" optionValue="value" showClear :placeholder="t('ipam.vlans.allGroups')" class="filter" @change="reload" />
           <Dropdown v-model="statusFilter" :options="vlanStatusOptions" optionLabel="label" optionValue="value" showClear :placeholder="t('ipam.fields.allStatuses')" class="filter" @change="reload" />
           <span class="spacer"></span>
-          <IpamCsvTools kind="vlans" @imported="reload" @error="text => message = { severity: 'error', text }" />
+          <IpamCsvTools kind="vlans" :export-ids="exportIds" @imported="reload" @error="text => message = { severity: 'error', text }" />
           <Button v-if="canWrite('ipam')" :label="t('ipam.vlans.new')" icon="pi pi-plus" severity="success" @click="openVlan(null)" />
         </div>
+        <div class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2"><i class="pi pi-info-circle"></i>{{ $t('common.messages.totalVlans') }} <strong>{{ total }}</strong></div>
         <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                    :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
           <template #empty>{{ t('common.messages.noData') }}</template>
@@ -184,6 +185,7 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import api from '@/api/api'
+import { filteredIds } from '../utils/exportIds'
 import IpamCsvTools from '../components/features/ipam/IpamCsvTools.vue'
 import { usePermissions } from '../composables/usePermissions'
 import { useIpamChoices, useIpamLookups, statusSeverity } from '../composables/useIpam'
@@ -258,6 +260,10 @@ const rows = ref(50)
 const first = ref(0)
 
 let request = 0
+// ids of the VLANs the filters show: the export covers exactly those
+const exportIds = () => filteredIds(api.getIpamVlans, { search: search.value.trim() || undefined, group_id: groupFilter.value || undefined, status: statusFilter.value || undefined },
+  !!(search.value.trim() || groupFilter.value || statusFilter.value))
+
 async function load() {
   const mine = ++request
   loading.value = true

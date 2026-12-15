@@ -16,6 +16,11 @@
       </div>
     </Teleport>
 
+    <div v-if="totalLabel" class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2">
+      <i class="pi pi-info-circle"></i>
+      {{ totalLabel }} <strong>{{ totalCount }}</strong>
+    </div>
+
     <DataTable
       :value="dataWithOriginal"
       :filters="{}"
@@ -120,6 +125,12 @@
           <template #body="slotProps" v-else-if="col.field === 'is_active'">
             <slot name="body-is_active" :data="slotProps.data.__original || slotProps.data" />
           </template>
+          <template #body="slotProps" v-else-if="col.field === 'timestamp' && $slots['body-timestamp']">
+            <slot name="body-timestamp" :data="slotProps.data.__original || slotProps.data" />
+          </template>
+          <template #body="slotProps" v-else-if="col.field === 'owned_assets_count'">
+            <slot name="body-owned_assets_count" :data="slotProps.data.__original || slotProps.data" />
+          </template>
           <template #body="slotProps" v-else-if="col.bodyTemplate">
             <component 
               :is="col.bodyTemplate" 
@@ -167,6 +178,11 @@ const { t } = useI18n()
 
 // Props
 const props = defineProps({
+  // e.g. "Total sites": shown next to the search box with the number of rows
+  totalLabel: {
+    type: String,
+    default: ''
+  },
   data: {
     type: Array,
     default: () => []
@@ -356,6 +372,9 @@ const dataWithOriginal = computed(() => {
   // Per ogni riga, crea una shallow copy e aggiungi __original che punta all'oggetto asset originale
   return props.data.map(row => ({ ...row, __original: row }))
 })
+
+// Number shown in the "Total ..." label: server total when lazy, else the rows given
+const totalCount = computed(() => (props.lazy ? props.totalRecords : props.data.length))
 
 // Methods
 const exportCsv = () => {

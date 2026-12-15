@@ -1,5 +1,5 @@
 import uuid
-from typing import List
+from typing import List, Optional
 import csv
 from io import StringIO
 import pandas as pd
@@ -129,6 +129,8 @@ def create_user(
             password_change_required=user.password_change_required if hasattr(user, 'password_change_required') else False,
         )
         db.add(db_user)
+        if user.site_ids:
+            crud_users.set_user_sites(db, db_user, user.site_ids)
         db.commit()
         db.refresh(db_user)
         return db_user
@@ -146,10 +148,25 @@ def create_user(
         )
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export")
+def export_users_filtered(
+    body: ExportIds,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Same CSV, for the records the list shows (the ids travel in the body: a long list does not fit a URL)."""
+    return export_users_csv(current_user=current_user, db=db, ids=body.ids)
+
+
 @router.get("/export")
 def export_users_csv(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+    ids: Optional[List[uuid.UUID]] = Query(None),
 ):
+    """CSV of every record, or only the records in `ids` (the ones the list shows with its filters)."""
     users = (
         db.query(User)
         .options(joinedload(User.role))
@@ -159,6 +176,9 @@ def export_users_csv(
         )
         .all()
     )
+    if ids:
+        wanted = set(ids)
+        users = [r for r in users if r.id in wanted]
 
     def iter_csv():
         output = StringIO()
@@ -501,8 +521,10 @@ def reset_password(
     # Generate temporary password
     new_password = secrets.token_urlsafe(10)
     user.password_hash = get_password_hash(new_password)
+    # a temporary password must be replaced: the next login asks for a new one before letting the user in
+    user.password_change_required = True
     db.commit()
-    
+
     # Return the temporary password to the admin
     return {
         "detail": "Password reset successfully",

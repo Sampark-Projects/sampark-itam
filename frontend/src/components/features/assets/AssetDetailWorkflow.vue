@@ -12,12 +12,15 @@
 
     <p v-if="error" class="p-error">{{ error }}</p>
 
+    <!-- first fetch still running: do not flash the start buttons -->
+    <p v-if="!loaded" class="muted"><i class="pi pi-spin pi-spinner mr-2"></i>{{ t('common.messages.loading') }}</p>
+
     <!-- nothing running -->
-    <div v-if="!active">
+    <div v-else-if="!active">
       <p class="muted">{{ t('workflows.card.none') }}</p>
       <div v-if="canWrite('lifecycle')" class="flex gap-2 flex-wrap">
-        <Button :label="t('workflows.card.startOnboarding')" icon="pi pi-play" severity="secondary" outlined :loading="busy" @click="start('onboarding')" />
-        <Button :label="t('workflows.card.startRetirement')" icon="pi pi-power-off" severity="secondary" outlined :loading="busy" @click="start('retirement')" />
+        <Button :label="t('workflows.card.startOnboarding')" icon="pi pi-play" severity="secondary" outlined :loading="startingKind === 'onboarding'" :disabled="busy || isDone('onboarding')" @click="start('onboarding')" />
+        <Button :label="t('workflows.card.startRetirement')" icon="pi pi-power-off" severity="secondary" outlined :loading="startingKind === 'retirement'" :disabled="busy || isDone('retirement')" @click="start('retirement')" />
       </div>
     </div>
 
@@ -53,8 +56,8 @@
                 </label>
                 <Textarea v-model="comment" rows="2" autoResize class="w-full" :placeholder="t('workflows.card.comment') + (s.requires_comment ? ' *' : '')" />
                 <div class="flex gap-2 mt-2 flex-wrap">
-                  <Button :label="s.step_type === 'approval' ? t('workflows.card.approve') : t('workflows.card.complete')" icon="pi pi-check" :loading="busy" @click="act(s, 'complete')" />
-                  <Button v-if="s.step_type === 'approval'" :label="t('workflows.card.reject')" icon="pi pi-times" severity="danger" outlined :loading="busy" @click="act(s, 'reject')" />
+                  <Button :label="s.step_type === 'approval' ? t('workflows.card.approve') : t('workflows.card.complete')" icon="pi pi-check" :loading="actingOn === 'complete'" :disabled="busy" @click="act(s, 'complete')" />
+                  <Button v-if="s.step_type === 'approval'" :label="t('workflows.card.reject')" icon="pi pi-times" severity="danger" outlined :loading="actingOn === 'reject'" :disabled="busy" @click="act(s, 'reject')" />
                 </div>
               </template>
               <p v-else-if="s.self_approval_blocked" class="muted">{{ t('workflows.card.selfApproval') }}</p>
@@ -107,10 +110,15 @@ const { formatDate } = useDateFormatter()
 const runs = ref([])
 const error = ref('')
 const busy = ref(false)
+const actingOn = ref(null) // 'complete' or 'reject': only the clicked button shows the loader
+const loaded = ref(false) // true once the runs of the asset have been fetched
+const startingKind = ref(null) // which start button was clicked, so only it shows the loader
 const comment = ref('')
 const confirmed = ref(false)
 
 const active = computed(() => runs.value.find(r => r.status === 'in_progress') || null)
+// a workflow that was completed once cannot be started again
+const isDone = (kind) => runs.value.some(r => r.kind === kind && r.status === 'completed')
 const history = computed(() => runs.value.filter(r => r.status !== 'in_progress'))
 
 function markerIcon(step) {
@@ -126,6 +134,8 @@ async function load() {
     runs.value = Array.isArray(res.data) ? res.data : []
   } catch (err) {
     error.value = apiErrorText(err, t)
+  } finally {
+    loaded.value = true
   }
 }
 
@@ -137,6 +147,7 @@ function resetInputs() {
 async function start(kind) {
   error.value = ''
   busy.value = true
+  startingKind.value = kind
   try {
     await api.startWorkflowRun(props.asset.id, { kind })
     resetInputs()
@@ -146,6 +157,7 @@ async function start(kind) {
     error.value = apiErrorText(err, t)
   } finally {
     busy.value = false
+    startingKind.value = null
   }
 }
 
@@ -156,6 +168,7 @@ async function act(step, action) {
     return
   }
   busy.value = true
+  actingOn.value = action
   try {
     const payload = { comment: comment.value || null, confirmed: confirmed.value }
     if (action === 'reject') await api.rejectWorkflowStep(active.value.id, step.id, payload)
@@ -171,6 +184,7 @@ async function act(step, action) {
     await load()
   } finally {
     busy.value = false
+    actingOn.value = null
   }
 }
 

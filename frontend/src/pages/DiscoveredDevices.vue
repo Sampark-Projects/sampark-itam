@@ -72,6 +72,7 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalDevices')"
       :data="filteredFormattedDevices"
       :loading="loading"
       :columns="columnOptions"

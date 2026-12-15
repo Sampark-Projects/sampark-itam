@@ -45,15 +45,14 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalSuppliers')"
       :data="filteredSuppliers"
       :loading="loading"
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name','description','vat_number','city','country','email','phone']"
-      :selectionMode="!trashMode && canWrite('suppliers') ? 'multiple' : null"
-      :selection="selectedSuppliers"
+      :selectionMode="null"
       :showExport="false"
-      @selection-change="selectedSuppliers = $event"
       @filter-change="updateFilter"
       @refresh="fetchSuppliers"
     >
@@ -75,17 +74,6 @@
           :placeholder="t('common.fields.city')" 
           showClear 
           style="min-width: 150px" 
-        />
-      </template>
-
-      <template #actions>
-        <Button 
-          v-if="!trashMode && canWrite('suppliers')"
-          :label="t('common.actions.bulkEdit')" 
-          icon="pi pi-pencil" 
-          severity="warning"
-          :disabled="!selectedSuppliers.length" 
-          @click="openBulkEditDialog" 
         />
       </template>
 
@@ -112,59 +100,6 @@
         @submit="saveSupplier" 
         @cancel="close" 
       />
-    </BaseDialog>
-
-    <BaseDialog
-      v-model:visible="showBulkDialog"
-      :title="t('common.actions.bulkEdit')"
-      :showFooter="false"
-      @close="closeBulkDialog"
-    >
-      <div class="bulk-edit-form">
-        <div class="mb-4">
-          <p class="text-sm text-gray-600">
-            {{ t('common.actions.bulkEditInfo', { count: selectedSuppliers.length }) }}
-          </p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.country') }}</label>
-            <Dropdown
-              v-model="bulkData.country"
-              :options="countryOptions"
-              option-label="label"
-              option-value="value"
-              :placeholder="t('common.strings.select')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.city') }}</label>
-            <Dropdown
-              v-model="bulkData.city"
-              :options="cityOptions"
-              option-label="label"
-              option-value="value"
-              :placeholder="t('common.strings.select')"
-              class="w-full"
-            />
-          </div>
-        </div>
-        
-        <div class="flex justify-end gap-2 mt-6">
-          <Button 
-            :label="t('common.actions.cancel')" 
-            severity="secondary"
-            @click="closeBulkDialog" 
-          />
-          <Button 
-            :label="t('common.actions.save')" 
-            @click="saveBulkEdit" 
-          />
-        </div>
-      </div>
     </BaseDialog>
 
     <SupplierImportDialog
@@ -246,13 +181,6 @@ const trashMode = ref(false)
 // Import/Export
 const showImportDialog = ref(false)
 const importResult = ref(null)
-
-// Bulk edit
-const showBulkDialog = ref(false)
-const bulkData = ref({
-  country: null,
-  city: null
-})
 
 const columnOptions = computed(() => {
   const columns = [
@@ -336,41 +264,6 @@ function openCreateDialog() {
 
 function openEditDialog(supplier) {
   openEdit(t('common.actions.edit'), supplier)
-}
-
-function openBulkEditDialog() {
-  bulkData.value = {
-    country: null,
-    city: null
-  }
-  showBulkDialog.value = true
-}
-
-function closeBulkDialog() {
-  showBulkDialog.value = false
-  selectedSuppliers.value = []
-}
-
-async function saveBulkEdit() {
-  const updates = {}
-  if (bulkData.value.country !== null) updates.country = bulkData.value.country
-  if (bulkData.value.city !== null) updates.city = bulkData.value.city
-  
-  if (Object.keys(updates).length === 0) {
-    closeBulkDialog()
-    return
-  }
-  
-  await execute(async () => {
-    for (const supplier of selectedSuppliers.value) {
-      await api.updateSupplier(supplier.id, updates)
-    }
-    closeBulkDialog()
-    await fetchSuppliers()
-  }, {
-    successMessage: t('common.messages.bulkUpdated'),
-    errorContext: t('common.messages.bulkError')
-  })
 }
 
 async function saveSupplier(data) {
@@ -481,7 +374,7 @@ async function handleEmptyTrash() {
 // Export CSV
 async function exportCsv() {
   try {
-    const response = await api.exportSuppliersCsv();
+    const response = await api.exportSuppliersCsv(filteredSuppliers.value.length < suppliers.value.length ? filteredSuppliers.value.map(r => r.id) : undefined);
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');

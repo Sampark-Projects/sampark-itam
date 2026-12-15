@@ -144,11 +144,13 @@ def _yes(flag) -> str:
     return "yes" if flag else "no"
 
 
-def export_rows(db: Session, tenant_id, kind: str, vrf_id=None, global_table: bool = False) -> List[List]:
+def export_rows(db: Session, tenant_id, kind: str, vrf_id=None, global_table: bool = False, ids=None) -> List[List]:
     """The rows of one export, in the order of the lists. `vrf_id` or `global_table` limit it to one routing table."""
     if kind == "prefixes":
         query = db.query(IpamPrefix).filter(IpamPrefix.tenant_id == tenant_id)
         query = _table_filter(query, IpamPrefix, vrf_id, global_table)
+        if ids:
+            query = query.filter(IpamPrefix.id.in_(ids))
         vrfs, roles, sites, vlans = _names(db, IpamVrf, tenant_id), _names(db, IpamRole, tenant_id), _names(db, Site, tenant_id), _vlan_refs(db, tenant_id)
         out = []
         for p in query.order_by(IpamPrefix.vrf_id.is_(None).desc(), IpamPrefix.family, IpamPrefix.net_start, IpamPrefix.mask_length).all():
@@ -159,6 +161,8 @@ def export_rows(db: Session, tenant_id, kind: str, vrf_id=None, global_table: bo
     if kind == "ip-addresses":
         query = db.query(IpamIpAddress).filter(IpamIpAddress.tenant_id == tenant_id)
         query = _table_filter(query, IpamIpAddress, vrf_id, global_table)
+        if ids:
+            query = query.filter(IpamIpAddress.id.in_(ids))
         vrfs = _names(db, IpamVrf, tenant_id)
         ifaces = {i.id: (a.tag or a.name, i.name) for i, a in db.query(AssetInterface, Asset).join(Asset, Asset.id == AssetInterface.asset_id).filter(
             AssetInterface.tenant_id == tenant_id)}
@@ -170,6 +174,8 @@ def export_rows(db: Session, tenant_id, kind: str, vrf_id=None, global_table: bo
             out.append([a.address, vrfs.get(a.vrf_id, ""), a.status, a.role, a.dns_name, asset, iface, protocol, number, a.description])
         return out
     vlan_query = db.query(IpamVlan).filter(IpamVlan.tenant_id == tenant_id)
+    if ids:
+        vlan_query = vlan_query.filter(IpamVlan.id.in_(ids))
     groups, roles, sites = _names(db, IpamVlanGroup, tenant_id), _names(db, IpamRole, tenant_id), _names(db, Site, tenant_id)
     return [[v.vid, v.name, groups.get(v.group_id, ""), v.status, sites.get(v.site_id, ""), roles.get(v.role_id, ""), v.description]
             for v in vlan_query.order_by(IpamVlan.vid, IpamVlan.name).all()]

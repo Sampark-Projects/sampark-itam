@@ -23,6 +23,23 @@
         />
       </div>
       
+      <div class="p-field">
+        <label for="user_sites">{{ t('users.fields.plants') }}</label>
+        <MultiSelect
+          id="user_sites"
+          v-model="form.site_ids"
+          :options="siteOptions"
+          optionLabel="name"
+          optionValue="id"
+          :placeholder="t('users.fields.plantsPlaceholder')"
+          display="chip"
+          filter
+          showClear
+          :loading="sitesLoading"
+        />
+        <small class="text-600">{{ t('users.fields.plantsHint') }}</small>
+      </div>
+
       <div class="p-field" v-if="!props.user">
         <label :class="{ required: !props.user }" for="user_password_input">{{ t('users.fields.password') }}</label>
         <Password :placeholder="t('common.placeholders.enter', { field: t('users.fields.password') })" id="password" v-model="form.password" :feedback="false" :required="!props.user" toggleMask maxlength="100" inputId="user_password_input" />
@@ -41,10 +58,12 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
+import MultiSelect from 'primevue/multiselect'
+import api from '@/api/api'
 import Password from 'primevue/password'
 import Button from 'primevue/button'
 
@@ -62,7 +81,25 @@ const form = ref({
   name: '',
   email: '',
   role_id: '',
+  site_ids: [],
   password: ''
+})
+
+// plants the user may see; empty = every plant
+const sites = ref([])
+const sitesLoading = ref(false)
+const siteOptions = computed(() =>
+  [...sites.value].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })))
+onMounted(async () => {
+  sitesLoading.value = true
+  try {
+    const res = await api.getSites()
+    sites.value = Array.isArray(res.data) ? res.data : (res.data?.data || [])
+  } catch (e) {
+    sites.value = []
+  } finally {
+    sitesLoading.value = false
+  }
 })
 
 watch(
@@ -73,6 +110,7 @@ watch(
         name: user.name || '',
         email: user.email || '',
         role_id: user.role_id || '',
+        site_ids: [...(user.site_ids || [])],
         password: ''
       }
     } else {
@@ -80,6 +118,7 @@ watch(
         name: '',
         email: '',
         role_id: '',
+        site_ids: [],
         password: ''
       }
     }

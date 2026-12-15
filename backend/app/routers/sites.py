@@ -1,10 +1,11 @@
 import uuid
-from typing import List
+from pydantic import BaseModel
+from typing import List, Optional
 from datetime import datetime
 import csv
 from io import StringIO
 import pandas as pd
-from fastapi import UploadFile, File
+from fastapi import UploadFile, File, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import IntegrityError
 
@@ -97,16 +98,34 @@ def empty_sites_trash(
     return {"detail": f"Trash emptied: {count} sites deleted"}
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export")
+def export_sites_filtered(
+    body: ExportIds,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Same CSV, for the records the list shows (the ids travel in the body: a long list does not fit a URL)."""
+    return export_sites_csv(current_user=current_user, db=db, ids=body.ids)
+
+
 @router.get("/export")
 def export_sites_csv(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+    ids: Optional[List[uuid.UUID]] = Query(None),
 ):
+    """CSV of every record, or only the records in `ids` (the ones the list shows with its filters)."""
     sites = (
         db.query(Site)
         .filter(Site.tenant_id == current_user.tenant_id, Site.deleted_at == None)
         .all()
     )
     code_map = {s.id: s.code for s in sites}
+    if ids:
+        wanted = set(ids)
+        sites = [r for r in sites if r.id in wanted]
 
     def iter_csv():
         output = StringIO()
