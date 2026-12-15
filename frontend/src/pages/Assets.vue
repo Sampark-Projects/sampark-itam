@@ -16,10 +16,11 @@
       :locations="locations"
       :manufacturers="manufacturers"
       :suppliers="suppliers"
+      :contacts="contacts"
     >
       <template #trailing>
-        <div class="text-sm text-600">
-          <i class="pi pi-info-circle mr-2"></i>
+        <div class="flex align-items-center gap-2 text-sm text-600">
+          <i class="pi pi-info-circle"></i>
           {{ $t('assets.strings.totalAssets') }} <strong>{{ totalAssetsCount }}</strong>
         </div>
       </template>
@@ -67,6 +68,16 @@
           @click="clearFilter('manufacturer_id')"
         >
           {{ getManufacturerFilterLabel() }}
+          <i class="pi pi-times ml-2" style="font-size: 0.75rem"></i>
+        </span>
+
+        <!-- Contact (owner) Filter -->
+        <span
+          v-if="filters.contact_id.value"
+          class="p-tag p-tag-info active-filter-tag"
+          @click="clearFilter('contact_id')"
+        >
+          {{ getContactFilterLabel() }}
           <i class="pi pi-times ml-2" style="font-size: 0.75rem"></i>
         </span>
 
@@ -188,14 +199,6 @@
           <i class="pi pi-chevron-down export-chevron"></i>
         </Button>
         <Menu id="export_menu" ref="exportMenu" :model="exportMenuItems" :popup="true" />
-        <Button
-          v-if="!trashMode && canWrite('assets')"
-          :label="t('common.actions.bulkEdit')"
-          icon="pi pi-pencil" 
-          severity="warning"
-          :disabled="!selectedAssets.length" 
-          @click="showBulkDialog = true" 
-        />
         <Button 
           v-if="!trashMode && canDelete('assets')"
           :label="t('common.actions.moveToTrash')" 
@@ -262,27 +265,14 @@
 
       <template #body-actions="{ data }">
         <div class="flex gap-2">
-          <!-- Edit and Delete are in the three-dot menu, shown as words -->
+          <!-- Every row action, trash view included, is in the three-dot menu, shown as words -->
           <RowActionsMenu
-            v-if="!trashMode"
             :items="[
-              { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: canWrite('assets'), command: () => openEdit(t('assets.edit'), data) },
-              { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: canDelete('assets'), danger: true, command: () => deleteAsset(data.id) }
+              { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: !trashMode && canWrite('assets'), command: () => openEdit(t('assets.edit'), data) },
+              { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: !trashMode && canDelete('assets'), danger: true, command: () => deleteAsset(data.id) },
+              { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: trashMode && canWrite('assets'), command: () => restoreAsset(data.id) },
+              { label: t('common.actions.deletePermanently'), icon: 'pi pi-times', visible: trashMode && canDelete('assets'), danger: true, command: () => hardDeleteAsset(data.id) }
             ]"
-          />
-          <Button 
-            v-if="trashMode && canWrite('assets')" 
-            icon="pi pi-undo" 
-            size="small"
-            severity="success"
-            @click="restoreAsset(data.id)" 
-          />
-          <Button 
-            v-if="trashMode && canDelete('assets')" 
-            icon="pi pi-times" 
-            size="small"
-            severity="danger"
-            @click="hardDeleteAsset(data.id)" 
           />
         </div>
       </template>
@@ -323,17 +313,6 @@
     
 
 
-    <AssetsBulkActions
-      v-model:visible="showBulkDialog"
-      :assetStatusOptions="assetStatusOptions"
-      :sites="sites"
-      :assetTypes="assetTypes"
-      :areas="allAreas"
-      :locations="locations"
-      :manufacturers="manufacturers"
-      @bulkUpdate="onBulkUpdate"
-    />
-
     <AssetsTrashActions 
       :trashMode="trashMode"
       :isEmpty="!totalAssets"
@@ -367,7 +346,6 @@ import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
 import AssetImportDialog from '../components/dialogs/AssetImportDialog.vue'
 import AssetsHeader from '../components/features/assets/AssetsHeader.vue'
 import AssetsFilters from '../components/features/assets/AssetsFilters.vue'
-import AssetsBulkActions from '../components/features/assets/AssetsBulkActions.vue'
 import AssetsTrashActions from '../components/features/assets/AssetsTrashActions.vue'
 import { getRiskSeverity } from '../composables/useRiskLabels'
 
@@ -407,6 +385,7 @@ const { filters, globalSearch, selectedColumns, filterData, getApiParams, clearF
   location_id: { value: null, matchMode: 'equals' },
   manufacturer_id: { value: null, matchMode: 'equals' },
   supplier_id: { value: null, matchMode: 'equals' },
+  contact_id: { value: null, matchMode: 'equals' },
   business_criticality: { value: null, matchMode: 'equals' },
   risk_score_min: { value: null, matchMode: 'gte' },
   risk_score_max: { value: null, matchMode: 'lte' },
@@ -466,13 +445,13 @@ watch(assets, (newAssets) => {
 const sites = ref([])
 const manufacturers = ref([])
 const suppliers = ref([])
+const contacts = ref([])
 const assetTypes = ref([])
 const locations = ref([])
 const allAreas = ref([])
 const assetStatusOptions = ref([])
 const showImportDialog = ref(false)
 const selectedAssets = ref([])
-const showBulkDialog = ref(false)
 const trashMode = ref(false)
 
 function onEditCancel() {
@@ -577,6 +556,10 @@ function syncFiltersToUrl() {
     query.supplier_id = filters.value.supplier_id.value
   }
 
+  if (filters.value.contact_id?.value) {
+    query.contact_id = filters.value.contact_id.value
+  }
+
   if (filters.value.business_criticality?.value) {
     // Se c'è un valore originale salvato (da URL con virgole), usalo
     // Altrimenti usa il valore del filtro
@@ -643,6 +626,7 @@ watch(
     filters.value.location_id?.value,
     filters.value.manufacturer_id?.value,
     filters.value.supplier_id?.value,
+    filters.value.contact_id?.value,
     filters.value.business_criticality?.value,
     filters.value.risk_score_min?.value,
     filters.value.risk_score_max?.value,
@@ -698,6 +682,11 @@ watch(
 
       if ((newQuery.supplier_id || null) !== (filters.value.supplier_id?.value || null)) {
         filters.value.supplier_id.value = newQuery.supplier_id || null
+        filtersChanged = true
+      }
+
+      if ((newQuery.contact_id || null) !== (filters.value.contact_id?.value || null)) {
+        filters.value.contact_id.value = newQuery.contact_id || null
         filtersChanged = true
       }
 
@@ -795,6 +784,9 @@ function initializeFiltersFromQuery() {
   if (query.supplier_id) {
     filters.value.supplier_id.value = query.supplier_id
   }
+  if (query.contact_id) {
+    filters.value.contact_id.value = query.contact_id
+  }
 
   // Parse risk_score_min
   if (query.risk_score_min) {
@@ -859,6 +851,7 @@ onMounted(async () => {
   fetchAreas()
   fetchManufactures()
   fetchSuppliers()
+  fetchContacts()
   fetchAssetStatuses()
   try {
     await fetchAssets()
@@ -1038,6 +1031,33 @@ async function fetchSuppliers() {
   }
 }
 
+// the contact list is only for the owner filter: a failure leaves the filter empty
+async function fetchContacts() {
+  try {
+    const response = await api.getContacts()
+    const list = Array.isArray(response.data) ? response.data : (response.data?.data || [])
+    // keep a contact already loaded for the active filter (see below) when the full list does not hold it
+    const kept = contacts.value.filter(c => !list.some(l => l.id === c.id))
+    contacts.value = [...list, ...kept]
+  } catch (error) {
+    // the list stays as it is
+  }
+}
+
+// Coming from the contact list with ?contact_id=..., the full list can still be loading:
+// load just that contact so the filter shows its name at once
+watch(() => filters.value.contact_id?.value, async (id) => {
+  if (!id || contacts.value.some(c => c.id === id)) return
+  try {
+    const res = await api.getContact(id)
+    if (res.data?.id && !contacts.value.some(c => c.id === res.data.id)) {
+      contacts.value = [...contacts.value, res.data]
+    }
+  } catch (error) {
+    // an unknown contact keeps the empty label
+  }
+}, { immediate: true })
+
 async function fetchManufactures() {
   try {
     const response = await api.getManufacturers()
@@ -1156,18 +1176,6 @@ function onAssetImport(result) {
       detail: t('assets.messages.importedInfo'),
       life: 4000
     })
-  }
-}
-
-async function onBulkUpdate(bulkData) {
-  try {
-    const assetIds = selectedAssets.value.map(asset => asset.id)
-    await api.bulkUpdateAssets(assetIds, { [bulkData.field]: bulkData.value })
-    toast.add({ severity: 'success', summary: t('common.messages.success'), detail: t('assets.messages.bulkUpdated'), life: 3000 })
-    selectedAssets.value = []
-    await fetchAssets()
-  } catch (error) {
-    toast.add({ severity: 'error', summary: t('common.messages.error'), detail: t('assets.messages.bulkUpdateError'), life: 4000 })
   }
 }
 
@@ -1300,6 +1308,7 @@ const activeFiltersCount = computed(() => {
   if (filters.value.location_id?.value) count++
   if (filters.value.manufacturer_id?.value) count++
   if (filters.value.supplier_id?.value) count++
+  if (filters.value.contact_id?.value) count++
   if (filters.value.business_criticality?.value) count++
   if (filters.value.risk_score_min?.value !== null && filters.value.risk_score_min?.value !== undefined) count++
   if (filters.value.risk_score_max?.value !== null && filters.value.risk_score_max?.value !== undefined) count++
@@ -1344,6 +1353,12 @@ function getSupplierFilterLabel() {
   return supplier ? `${t('assets.tabs.suppliers')}: ${supplier.name}` : ''
 }
 
+function getContactFilterLabel() {
+  if (!filters.value.contact_id?.value) return ''
+  const contact = contacts.value.find(c => c.id === filters.value.contact_id.value)
+  return contact ? `${t('assets.strings.contactFilterLabel')}: ${contact.first_name || ''} ${contact.last_name || ''}`.trim() : ''
+}
+
 function clearFilter(filterName) {
   if (filters.value[filterName]) {
     // Per boolean, usa false invece di null
@@ -1363,6 +1378,7 @@ function clearAllFilters() {
   filters.value.location_id.value = null
   filters.value.manufacturer_id.value = null
   filters.value.supplier_id.value = null
+  filters.value.contact_id.value = null
   filters.value.business_criticality.value = null
   filters.value.risk_score_min.value = null
   filters.value.risk_score_max.value = null

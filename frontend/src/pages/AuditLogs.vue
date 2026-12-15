@@ -128,6 +128,7 @@
     <!-- Vista Tabella -->
     <div v-else>
       <BaseDataTable
+      :totalLabel="$t('common.messages.totalAuditLogs')"
         :data="logRows"
         :loading="loading"
         :columns="columnOptions"
@@ -264,6 +265,7 @@ import Dropdown from 'primevue/dropdown'
 import Calendar from 'primevue/calendar'
 import Tag from 'primevue/tag'
 import Avatar from 'primevue/avatar'
+import { parseServerDate } from '../composables/useDateFormatter'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -445,16 +447,19 @@ function getFormattedDescription(log) {
 
 function formatTimestamp(timestamp) {
   if (!timestamp) return '-'
-  const date = new Date(timestamp)
+  // a time without a zone mark is UTC: parse it as such, then show it in the viewer's own time zone (24 h, day first)
+  const date = parseServerDate(timestamp)
+  if (isNaN(date)) return '-'
   const locale = i18n.global.locale.value;
-  const dateLocale = locale === 'it' ? 'it-IT' : 'en-US';
+  const dateLocale = locale === 'it' ? 'it-IT' : 'en-GB';
   return date.toLocaleString(dateLocale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit'
+    second: '2-digit',
+    hour12: false
   })
 }
 

@@ -1,6 +1,7 @@
 import uuid
-from typing import List
-from fastapi import APIRouter, Depends, Request, UploadFile, File, Body
+from pydantic import BaseModel
+from typing import List, Optional
+from fastapi import APIRouter, Depends, Request, UploadFile, File, Body, Query
 from fastapi.responses import StreamingResponse
 from io import StringIO
 import pandas as pd
@@ -36,16 +37,34 @@ def list_contacts_trash(
     )
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export")
+def export_contacts_filtered(
+    body: ExportIds,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Same CSV, for the records the list shows (the ids travel in the body: a long list does not fit a URL)."""
+    return export_contacts_csv(current_user=current_user, db=db, ids=body.ids)
+
+
 @router.get("/export")
 @audit_log_action("export", "Contact", model_class=Contact)
 def export_contacts_csv(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+    ids: Optional[List[uuid.UUID]] = Query(None),
 ):
+    """CSV of every record, or only the records in `ids` (the ones the list shows with its filters)."""
     contacts = (
         db.query(Contact)
         .filter(Contact.tenant_id == current_user.tenant_id, Contact.deleted_at == None)
         .all()
     )
+    if ids:
+        wanted = set(ids)
+        contacts = [r for r in contacts if r.id in wanted]
 
     def iter_csv():
         output = StringIO()
@@ -247,13 +266,30 @@ def list_contacts(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return (
+    contacts = (
         db.query(Contact)
         .filter(Contact.tenant_id == current_user.tenant_id, Contact.deleted_at == None)
         .offset(skip)
         .limit(limit)
         .all()
     )
+    if contacts:
+        from sqlalchemy import func
+        from app.models.asset import Asset, asset_contacts
+        counts = dict(
+            db.query(asset_contacts.c.contact_id, func.count(asset_contacts.c.asset_id))
+            .join(Asset, Asset.id == asset_contacts.c.asset_id)
+            .filter(
+                asset_contacts.c.contact_id.in_([c.id for c in contacts]),
+                Asset.tenant_id == current_user.tenant_id,
+                Asset.deleted_at == None,
+            )
+            .group_by(asset_contacts.c.contact_id)
+            .all()
+        )
+        for c in contacts:
+            c.owned_assets_count = counts.get(c.id, 0)
+    return contacts
 
 
 @router.get("/{contact_id}", response_model=ContactSchema)

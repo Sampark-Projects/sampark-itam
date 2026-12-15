@@ -23,8 +23,10 @@
           optionValue="id"
           :placeholder="t('common.strings.select')"
           class="w-full"
-          :showClear="true"
+          :class="{ 'p-invalid': siteMissing }"
+          @change="siteMissing = false"
         />
+        <small v-if="siteMissing" class="p-error">{{ t('common.messages.fillThisField') }}</small>
       </div>
       <div class="p-field">
         <label for="area_id">{{ t('locations.fields.area') }}</label>
@@ -136,7 +138,14 @@ watch(
 }
 )
 
+// the site is required: say so here instead of letting the server fail
+const siteMissing = ref(false)
+
 function handleSubmit() {
+  if (!form.value.site_id) {
+    siteMissing.value = true
+    return
+  }
   emit('submit', { ...form.value })
 }
 </script>

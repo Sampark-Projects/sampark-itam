@@ -100,6 +100,7 @@ import AssetCustomFields from '../components/AssetCustomFields.vue'
 import AssetDetailTimelineTab from '../tabs/AssetDetailTimelineTab.vue'
 import api from '../../../../api/api'
 import DOMPurify from 'dompurify'
+import { unescapeNoteHtml } from '@/utils/richText'
 
 const props = defineProps({
   asset: { type: Object, required: true },
@@ -121,7 +122,7 @@ const reviewData = ref(null)
 
 const sanitizedDescription = computed(() => {
   if (!props.asset?.description) return ''
-  return DOMPurify.sanitize(props.asset.description)
+  return DOMPurify.sanitize(unescapeNoteHtml(props.asset.description))
 })
 
 const reviewStatusLabel = computed(() => {

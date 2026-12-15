@@ -69,7 +69,7 @@ import { apiErrorText } from '../../../utils/money'
 
 // kind: a name of the API (racks, device-types, rack-positions, cables, interfaces, mac-addresses, mac-bindings);
 // exportOnly: a view that can only be exported (mac-bindings); exportLabel: a button text for pages with two files
-const props = defineProps({ kind: { type: String, required: true }, exportOnly: { type: Boolean, default: false }, exportLabel: { type: String, default: '' } })
+const props = defineProps({ kind: { type: String, required: true }, exportOnly: { type: Boolean, default: false }, exportLabel: { type: String, default: '' }, exportIds: { type: Function, default: null } })
 const emit = defineEmits(['imported', 'error'])
 const { t } = useI18n()
 const { canBulkOperate } = usePermissions()
@@ -103,7 +103,8 @@ function onFile(event) { file.value = event.target.files?.[0] || null; changed()
 async function download() {
   exporting.value = true
   try {
-    const res = await api.exportDcimCsv(props.kind)
+    const ids = props.exportIds ? await props.exportIds() : null
+    const res = await api.exportDcimCsv(props.kind, ids)
     const url = URL.createObjectURL(new Blob([res.data], { type: 'text/csv' }))
     const link = document.createElement('a')
     link.href = url

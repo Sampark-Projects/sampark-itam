@@ -230,7 +230,7 @@
             <Button v-if="detail.can_edit" :label="t('procurement.edit')" icon="pi pi-pencil" size="small" outlined @click="openForm(detail)" />
             <Button v-for="target in detail.allowed_targets" :key="target" :label="t(`procurement.actions.${target}`)" size="small"
                     :severity="target === 'rejected' || target === 'cancelled' ? 'danger' : (target === 'approved' ? 'success' : undefined)"
-                    :outlined="target === 'draft' || target === 'cancelled'" :loading="busy" @click="move(target)" />
+                    :outlined="target === 'draft' || target === 'cancelled'" :loading="movingTarget === target" :disabled="busy" @click="move(target)" />
           </div>
         </div>
       </template>
@@ -366,6 +366,7 @@ const detailOpen = ref(false)
 const detailError = ref('')
 const action = ref({ note: '', po_number: '' })
 const busy = ref(false)
+const movingTarget = ref(null) // the status button that was clicked: only it shows the loader
 const canReceive = computed(() => canWrite('lifecycle') && detail.value && ['approved', 'ordered', 'received'].includes(detail.value.status))
 
 function showDetail(data) {
@@ -519,6 +520,7 @@ async function removePo() {
 
 async function move(target) {
   busy.value = true
+  movingTarget.value = target
   detailError.value = ''
   try {
     const res = await api.transitionPurchaseOrder(detail.value.id, { target, note: action.value.note || null, po_number: action.value.po_number || null })
@@ -537,6 +539,7 @@ async function move(target) {
     detailError.value = apiErrorText(err, t)
   } finally {
     busy.value = false
+    movingTarget.value = null
   }
 }
 

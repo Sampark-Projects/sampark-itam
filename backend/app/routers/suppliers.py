@@ -1,8 +1,9 @@
 import uuid
+from pydantic import BaseModel
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 import csv
-from fastapi import APIRouter, Depends, status, Request, UploadFile, File
+from fastapi import APIRouter, Depends, status, Request, UploadFile, File, Query
 from fastapi.responses import StreamingResponse, FileResponse
 from io import StringIO
 import pandas as pd
@@ -59,10 +60,25 @@ def list_suppliers_trash(
     )
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export")
+def export_suppliers_filtered(
+    body: ExportIds,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Same CSV, for the records the list shows (the ids travel in the body: a long list does not fit a URL)."""
+    return export_suppliers_csv(current_user=current_user, db=db, ids=body.ids)
+
+
 @router.get("/export")
 def export_suppliers_csv(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+    ids: Optional[List[uuid.UUID]] = Query(None),
 ):
+    """CSV of every record, or only the records in `ids` (the ones the list shows with its filters)."""
     suppliers = (
         db.query(Supplier)
         .filter(
@@ -70,6 +86,9 @@ def export_suppliers_csv(
         )
         .all()
     )
+    if ids:
+        wanted = set(ids)
+        suppliers = [r for r in suppliers if r.id in wanted]
 
     def iter_csv():
         output = StringIO()

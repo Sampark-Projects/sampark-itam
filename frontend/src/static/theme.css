@@ -629,6 +629,22 @@ label.required::after {
 .sk-confirm-dialog .p-dialog-footer > div { justify-content: center !important; }
 .sk-confirm-dialog .confirm-content { text-align: center; }
 
+/* Centered titles: the title stays in the middle and the close (X) button sits at the right edge of the header,
+   instead of next to the title */
+.change-dialog .p-dialog-header, .sk-center-dialog .p-dialog-header,
+.p-confirm-dialog .p-dialog-header, .sk-confirm-dialog .p-dialog-header { position: relative; }
+.change-dialog .p-dialog-header .p-dialog-title, .sk-center-dialog .p-dialog-header .p-dialog-title { flex: 1; text-align: center; padding: 0 2.5rem; }
+.change-dialog .p-dialog-header .p-dialog-header-icons, .sk-center-dialog .p-dialog-header .p-dialog-header-icons,
+.p-confirm-dialog .p-dialog-header .p-dialog-header-icons, .sk-confirm-dialog .p-dialog-header .p-dialog-header-icons {
+  position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+}
+
 /* ---------- Detail page header: Back button and title on one line ---------- */
 .page-header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .page-header-row h1 { margin: 0; }
+
+/* "No Data Available" / "No Data Found": centered in the table */
+.p-datatable .p-datatable-tbody > tr.p-datatable-emptymessage > td {
+  text-align: center;
+  padding: 2rem 1rem;
+}

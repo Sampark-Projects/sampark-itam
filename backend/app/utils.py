@@ -46,6 +46,32 @@ def sanitize_text_fields(data: dict, fields: list) -> dict:
     return sanitized
 
 
+RICH_TEXT_TAGS = [
+    "p", "br", "strong", "b", "em", "i", "u", "s", "ol", "ul", "li", "a",
+    "h1", "h2", "h3", "blockquote", "pre", "code", "span", "img",
+]
+RICH_TEXT_ATTRIBUTES = {
+    "a": ["href", "title", "target", "rel"],
+    "img": ["src", "alt", "title"],
+    "span": ["class", "style"],
+    "p": ["class"], "li": ["class"], "ol": ["class"], "ul": ["class"],
+}
+
+
+def sanitize_rich_text_fields(data: dict, fields: list) -> dict:
+    """Like sanitize_text_fields, but for fields written with the rich-text editor:
+    harmless formatting tags are kept (not escaped into visible text) and anything
+    else, scripts included, is removed."""
+    sanitized = data.copy()
+    for field in fields:
+        if field in sanitized and isinstance(sanitized[field], str):
+            sanitized[field] = bleach.clean(
+                sanitized[field], tags=RICH_TEXT_TAGS, attributes=RICH_TEXT_ATTRIBUTES,
+                protocols=["http", "https", "mailto", "data"], strip=True,
+            )
+    return sanitized
+
+
 def build_tenant_filter(model_class, tenant_id: uuid.UUID):
     """Build a filter for tenant"""
     return model_class.tenant_id == tenant_id

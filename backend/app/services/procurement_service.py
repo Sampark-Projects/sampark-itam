@@ -74,6 +74,17 @@ def _may_decide(order: PurchaseOrder, user: User, approvals: List[PurchaseApprov
                                order.requested_by, {a.user_id for a in approvals})
 
 
+def _may_cancel(order: PurchaseOrder, user: User, approvals: List[PurchaseApproval]) -> bool:
+    """Who may cancel a request: the person who created it, an approver of it (the one chosen for the current level
+    or one who already decided it), or a super admin."""
+    from app.models.role import is_super_admin
+    if order.requested_by == user.id:
+        return True
+    if user.role is not None and is_super_admin(user.role.name):
+        return True
+    return _may_decide(order, user, approvals) or user.id in {a.user_id for a in approvals}
+
+
 def get_order(db: Session, tenant_id, order_id) -> PurchaseOrder:
     order = db.query(PurchaseOrder).filter(PurchaseOrder.id == order_id, PurchaseOrder.tenant_id == tenant_id).first()
     if not order:
@@ -180,7 +191,9 @@ def transition(db: Session, order: PurchaseOrder, user: User, target: str, note:
                             po_number, len(order.lines), note)
     except pl.ProcurementInputError as exc:
         raise _bad(str(exc), 409)
-    if target in ("draft", "cancelled") and order.requested_by != user.id and not can_decide(user):
+    if target == "draft" and order.requested_by != user.id and not can_decide(user):
+        raise ErrorCodeException(status_code=403, error_code=ErrorCode.PROCUREMENT_NOT_ALLOWED)
+    if target == "cancelled" and not _may_cancel(order, user, approvals):
         raise ErrorCodeException(status_code=403, error_code=ErrorCode.PROCUREMENT_NOT_ALLOWED)
     now = datetime.utcnow()
     clean_note = (note or "").strip() or None
@@ -333,6 +346,9 @@ def serialize(db: Session, order: PurchaseOrder, user: User, names: Optional[Dic
         "approval": _approval_view(db, order, user, names),
         "created_at": order.created_at, "total": pl.total(lines), "lines": lines,
         "ordered_quantity": sum(l["quantity"] for l in lines), "received_quantity": sum(l["received"] for l in lines),
-        "allowed_targets": pl.allowed_targets(order.status, order.requested_by == user.id, _may_decide(order, user, approvals)),
+        "allowed_targets": [
+            t for t in pl.allowed_targets(order.status, order.requested_by == user.id, _may_decide(order, user, approvals))
+            if t != "cancelled" or _may_cancel(order, user, approvals)
+        ],
         "can_edit": order.status in pl.EDITABLE and (order.requested_by == user.id or can_decide(user)),
     }

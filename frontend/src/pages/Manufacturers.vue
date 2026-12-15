@@ -45,29 +45,17 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalManufacturers')"
       :data="filteredManufacturers"
       :loading="loading"
       :columns="columnOptions"
       :filters="filters"
       :globalFilterFields="['name','description','website','email','phone']"
-      :selectionMode="!trashMode && canWrite('manufacturers') ? 'multiple' : null"
-      :selection="selectedManufacturers"
+      :selectionMode="null"
       :showExport="false"
-      @selection-change="selectedManufacturers = $event"
       @filter-change="updateFilter"
       @refresh="fetchManufacturers"
     >
-      <template #actions>
-        <Button 
-          v-if="!trashMode && canWrite('manufacturers')"
-          :label="t('common.actions.bulkEdit')" 
-          icon="pi pi-pencil" 
-          severity="warning"
-          :disabled="!selectedManufacturers.length" 
-          @click="openBulkEditDialog" 
-        />
-      </template>
-
       <template #body-actions="{ data }">
         <RowActionsMenu :items="[
           { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
@@ -91,72 +79,6 @@
         @submit="saveManufacturer" 
         @cancel="close" 
       />
-    </BaseDialog>
-
-    <BaseDialog
-      v-model:visible="showBulkDialog"
-      :title="t('common.actions.bulkEdit')"
-      :showFooter="false"
-      @close="closeBulkDialog"
-    >
-      <div class="bulk-edit-form">
-        <div class="mb-4">
-          <p class="text-sm text-gray-600">
-            {{ t('common.actions.bulkEditInfo', { count: selectedManufacturers.length }) }}
-          </p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.website') }}</label>
-            <InputText
-              v-model="bulkData.website"
-              :placeholder="t('common.enter')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.email') }}</label>
-            <InputText
-              v-model="bulkData.email"
-              :placeholder="t('common.enter')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.phone') }}</label>
-            <InputText
-              v-model="bulkData.phone"
-              :placeholder="t('common.enter')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.description') }}</label>
-            <Textarea
-              v-model="bulkData.description"
-              :placeholder="t('common.fields.description')"
-              class="w-full"
-              rows="3"
-            />
-          </div>
-        </div>
-        
-        <div class="flex justify-end gap-2 mt-6">
-          <Button 
-            :label="t('common.actions.cancel')" 
-            severity="secondary"
-            @click="closeBulkDialog" 
-          />
-          <Button 
-            :label="t('common.actions.save')" 
-            @click="saveBulkEdit" 
-          />
-        </div>
-      </div>
     </BaseDialog>
 
     <ManufacturerImportDialog
@@ -238,15 +160,6 @@ const trashMode = ref(false)
 const showImportDialog = ref(false)
 const importResult = ref(null)
 
-// Bulk edit
-const showBulkDialog = ref(false)
-const bulkData = ref({
-  website: '',
-  email: '',
-  phone: '',
-  description: ''
-})
-
 const columnOptions = computed(() => {
   const columns = [
     { field: 'name', header: t('common.fields.name'), sortable: true },
@@ -305,45 +218,6 @@ function openCreateDialog() {
 
 function openEditDialog(manufacturer) {
   openEdit(t('common.actions.edit'), manufacturer)
-}
-
-function openBulkEditDialog() {
-  bulkData.value = {
-    website: '',
-    email: '',
-    phone: '',
-    description: ''
-  }
-  showBulkDialog.value = true
-}
-
-function closeBulkDialog() {
-  showBulkDialog.value = false
-  selectedManufacturers.value = []
-}
-
-async function saveBulkEdit() {
-  const updates = {}
-  if (bulkData.value.website !== '') updates.website = bulkData.value.website
-  if (bulkData.value.email !== '') updates.email = bulkData.value.email
-  if (bulkData.value.phone !== '') updates.phone = bulkData.value.phone
-  if (bulkData.value.description !== '') updates.description = bulkData.value.description
-  
-  if (Object.keys(updates).length === 0) {
-    closeBulkDialog()
-    return
-  }
-  
-  await execute(async () => {
-    for (const manufacturer of selectedManufacturers.value) {
-      await api.updateManufacturer(manufacturer.id, updates)
-    }
-    closeBulkDialog()
-    await fetchManufacturers()
-  }, {
-    successMessage: t('common.bulkUpdated'),
-    errorContext: t('common.bulkUpdateError')
-  })
 }
 
 async function saveManufacturer(data) {
@@ -454,7 +328,7 @@ async function handleEmptyTrash() {
 // Export CSV
 async function exportCsv() {
   try {
-    const response = await api.exportManufacturersCsv();
+    const response = await api.exportManufacturersCsv(filteredManufacturers.value.length < manufacturers.value.length ? filteredManufacturers.value.map(r => r.id) : undefined);
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');

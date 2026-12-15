@@ -2,6 +2,9 @@
   "title": "Users",
   "fields": {
     "role": "Role",
+    "plants": "Plants",
+    "plantsPlaceholder": "All plants",
+    "plantsHint": "Leave empty for access to every plant. Otherwise the user sees only the assets, sites, locations and areas of the selected plants and their units.",
     "status": "Status",
     "lastLogin": "Last Login",
     "resetPassword": "Reset Password",

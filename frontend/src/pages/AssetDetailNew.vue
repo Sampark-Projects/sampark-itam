@@ -114,7 +114,7 @@
       <AssetForm v-if="asset" :asset="asset" :sites="sites" :assetTypes="assetTypes" :allLocations="allLocations" :allAreas="allAreas" :manufacturers="manufacturers" :assetStatusOptions="assetStatusOptions" :securityZones="securityZones" @submit="onAssetEditSubmit" @cancel="showEditDialog = false" />
     </Dialog>
     <PrintDialog v-model:visible="showPrintDialog" :data="asset" />
-    <Dialog v-model:visible="showNoteDialog" :header="t('assets.notes.editNote')" modal style="width: 600px" :closable="true" :dismissableMask="true">
+    <Dialog v-model:visible="showNoteDialog" :header="asset?.description ? t('assets.notes.editNote') : t('assets.notes.addNote')" modal style="width: 600px" :closable="true" :dismissableMask="true">
       <template #default>
         <QuillEditor v-model:content="noteDraft" contentType="html" style="min-height:200px" />
         <div class="flex justify-content-end gap-2 mt-3">
@@ -156,6 +156,7 @@ import AssetDetailRelationsTab from '../components/features/assets/macrosections
 import AssetDetailSecurityTab from '../components/features/assets/macrosections/AssetDetailSecurityTab.vue'
 import AssetDetailManagementTab from '../components/features/assets/macrosections/AssetDetailManagementTab.vue'
 import { getAlertTier } from '../composables/useRiskLabels'
+import { unescapeNoteHtml } from '@/utils/richText'
 
 const { loadTemplates } = usePrint()
 
@@ -269,7 +270,7 @@ async function fetchAsset() {
   try {
     const res = await api.getAsset(route.params.id)
     asset.value = res.data
-    noteDraft.value = asset.value.description || ''
+    noteDraft.value = unescapeNoteHtml(asset.value.description)
     
     // Ripristina ultima tab visitata
     const lastTab = localStorage.getItem('assetDetailLastTab')
@@ -337,10 +338,22 @@ function openPrintDialog() {
   showPrintDialog.value = true
 }
 
+// an empty rich-text editor still holds markup like <p><br></p>: that is no note, so the button must say "Add note"
+function cleanNote(html) {
+  const text = (html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+  return text || /<img/i.test(html || '') ? html : ''
+}
+
 async function saveNote() {
   try {
-    await api.updateAsset(asset.value.id, { description: noteDraft.value })
-    asset.value.description = noteDraft.value
+    const note = cleanNote(noteDraft.value)
+    if (!note) {
+      // an empty note is not saved: say so and keep the dialog open
+      toast.add({ severity: 'warn', summary: t('common.messages.warning'), detail: t('assets.notes.cannotBeEmpty'), life: 3000 })
+      return
+    }
+    await api.updateAsset(asset.value.id, { description: note })
+    asset.value.description = note
     showNoteDialog.value = false
     toast.add({
       severity: 'success',

@@ -64,9 +64,20 @@ def authenticate_user(db: Session, email: str, password: str, tenant_id: uuid.UU
     return user
 
 
+def set_user_sites(db: Session, db_user: User, site_ids) -> None:
+    """Assign the user to exactly these plants of their tenant (an empty list lifts the restriction)."""
+    from app.models.site import Site
+    db_user.assigned_sites = (
+        db.query(Site).filter(Site.id.in_(site_ids), Site.tenant_id == db_user.tenant_id).all() if site_ids else []
+    )
+
+
 def update_user(db: Session, db_user: User, user_update: UserUpdate) -> Optional[User]:
     """Update an existing user"""
     update_data = user_update.model_dump(exclude_unset=True)
+    site_ids = update_data.pop("site_ids", None)
+    if site_ids is not None:
+        set_user_sites(db, db_user, site_ids)
     if "password" in update_data:
         update_data["password_hash"] = pwd_context.hash(update_data.pop("password"))
     for key, value in update_data.items():

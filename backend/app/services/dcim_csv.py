@@ -115,12 +115,14 @@ def _units(value) -> str:
 
 # --- export -----------------------------------------------------------------------------------
 
-def export_rows(db: Session, tenant_id, kind: str) -> List[List]:
+def export_rows(db: Session, tenant_id, kind: str, ids=None) -> List[List]:
     if kind == "racks":
         sites = {r.id: r.name for r in db.query(Site.id, Site.name).filter(Site.tenant_id == tenant_id)}
         locations = {r.id: r.name for r in db.query(Location.id, Location.name).filter(Location.tenant_id == tenant_id)}
         roles = {r.id: r.name for r in db.query(DcimRackRole.id, DcimRackRole.name).filter(DcimRackRole.tenant_id == tenant_id)}
         racks = db.query(DcimRack).filter(DcimRack.tenant_id == tenant_id).all()
+        if ids:
+            racks = [r for r in racks if r.id in set(ids)]
         racks.sort(key=lambda r: (sites.get(r.site_id, "").lower(), r.name.lower()))
         return [[r.name, sites.get(r.site_id, ""), locations.get(r.location_id, ""), roles.get(r.role_id, ""), r.status, r.facility_id or "",
                  r.u_height, r.starting_unit, r.width, _yes(r.desc_units), r.serial or "", r.asset_tag or "", r.airflow or "", r.form_factor or "", r.description or ""]
@@ -128,6 +130,8 @@ def export_rows(db: Session, tenant_id, kind: str) -> List[List]:
     if kind == "device-types":
         rows = db.query(DcimDeviceType, Manufacturer.name).join(Manufacturer, Manufacturer.id == DcimDeviceType.manufacturer_id).filter(
             DcimDeviceType.tenant_id == tenant_id).order_by(func.lower(Manufacturer.name), func.lower(DcimDeviceType.model)).all()
+        if ids:
+            rows = [(t, maker) for t, maker in rows if t.id in set(ids)]
         return [[maker, t.model, _units(t.u_height), _yes(t.is_full_depth), t.airflow or "", t.part_number or "", t.description or ""] for t, maker in rows]
     if kind == "cables":
         return _export_cables(db, tenant_id)

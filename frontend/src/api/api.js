@@ -1133,8 +1133,11 @@ export default {
   initDefaultTemplates() {
     return api.post('/print/templates/init-defaults')
   },
-  exportSuppliersCsv() {
-    return api.get('/suppliers/export', { responseType: 'blob' });
+  exportSuppliersCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/suppliers/export', { ids }, { responseType: 'blob' })
+      : api.get('/suppliers/export', { responseType: 'blob' })
   },
   previewSupplierImportXlsx(file) {
     const formData = new FormData();
@@ -1150,8 +1153,11 @@ export default {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
-  exportContactsCsv() {
-    return api.get('/contacts/export', { responseType: 'blob' });
+  exportContactsCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/contacts/export', { ids }, { responseType: 'blob' })
+      : api.get('/contacts/export', { responseType: 'blob' })
   },
   previewContactImportXlsx(file) {
     const formData = new FormData();
@@ -1167,11 +1173,17 @@ export default {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
-  exportManufacturersCsv() {
-    return api.get('/manufacturers/export', { responseType: 'blob' });
+  exportManufacturersCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/manufacturers/export', { ids }, { responseType: 'blob' })
+      : api.get('/manufacturers/export', { responseType: 'blob' })
   },
-  exportUsersCsv() {
-    return api.get('/users/export', { responseType: 'blob' });
+  exportUsersCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/users/export', { ids }, { responseType: 'blob' })
+      : api.get('/users/export', { responseType: 'blob' })
   },
   previewUserImportXlsx(file) {
     const formData = new FormData();
@@ -1187,8 +1199,11 @@ export default {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
-  exportSitesCsv() {
-    return api.get('/sites/export', { responseType: 'blob' });
+  exportSitesCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/sites/export', { ids }, { responseType: 'blob' })
+      : api.get('/sites/export', { responseType: 'blob' })
   },
   previewSiteImportXlsx(file) {
     const formData = new FormData();
@@ -1204,8 +1219,11 @@ export default {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
-  exportLocationsCsv() {
-    return api.get('/locations/export', { responseType: 'blob' });
+  exportLocationsCsv(ids) {
+    // ids = the records the list shows with its filters; without them every record is exported
+    return ids && ids.length
+      ? api.post('/locations/export', { ids }, { responseType: 'blob' })
+      : api.get('/locations/export', { responseType: 'blob' })
   },
   previewLocationImportXlsx(file) {
     const formData = new FormData();
@@ -1404,7 +1422,10 @@ export default {
   deleteIpamAddress(id) { return api.delete(`/ipam/ip-addresses/${id}`) },
   searchIpamInterfaces(q) { return api.get('/ipam/asset-interfaces', { params: { q } }) },
   importIpamAssetInterfaces(data) { return api.post('/ipam/import/asset-interfaces', data) },
-  exportIpamCsv(kind, params = {}) { return api.get(`/ipam/export/${kind}`, { params, responseType: 'blob' }) },
+  exportIpamCsv(kind, params = {}, ids = null) {
+    // ids = the records the list shows with its filters (a POST: the ids do not fit a URL)
+    return ids && ids.length ? api.post(`/ipam/export/${kind}`, { ids }, { responseType: 'blob' }) : api.get(`/ipam/export/${kind}`, { params, responseType: 'blob' })
+  },
   importIpamCsv(kind, file, options = {}) {
     const form = new FormData()
     form.append('file', file)
@@ -1451,7 +1472,9 @@ export default {
   getDcimMacBindings(params = {}) { return api.get('/dcim/mac-bindings', { params }) },
   getDcimPurdueReport(params = {}) { return api.get('/dcim/purdue/report', { params }) },
   createDcimPurdueRoles() { return api.post('/dcim/purdue/roles') },
-  exportDcimCsv(kind) { return api.get(`/dcim/export/csv/${kind}`, { responseType: 'blob' }) },
+  exportDcimCsv(kind, ids = null) {
+    return ids && ids.length ? api.post(`/dcim/export/csv/${kind}`, { ids }, { responseType: 'blob' }) : api.get(`/dcim/export/csv/${kind}`, { responseType: 'blob' })
+  },
   importDcimCsv(kind, file, options = {}) {
     const form = new FormData()
     form.append('file', file)

@@ -106,7 +106,7 @@
           :label="asset.description ? t('assets.notes.editNote') : t('assets.notes.addNote')"
           @click="openNoteDialog"
         />
-        <Dialog v-model:visible="showNoteDialog" :header="t('assets.notes.editNote')" modal style="width: 600px" :closable="true" :dismissableMask="true">
+        <Dialog v-model:visible="showNoteDialog" :header="asset?.description ? t('assets.notes.editNote') : t('assets.notes.addNote')" modal style="width: 600px" :closable="true" :dismissableMask="true">
           <template #default>
             <QuillEditor v-model:content="noteDraft" contentType="html" style="min-height:200px" />
             <div class="flex justify-content-end gap-2 mt-3">
@@ -248,6 +248,7 @@ import AssetDetailConnectionsTab from '../components/features/assets/tabs/AssetD
 import AssetDetailCommunicationsTab from '../components/features/assets/tabs/AssetDetailCommunicationsTab.vue'
 import AssetDetailIEC62443Tab from '../components/features/assets/tabs/AssetDetailIEC62443Tab.vue'
 import DOMPurify from 'dompurify'
+import { unescapeNoteHtml } from '@/utils/richText'
 const { loadTemplates } = usePrint()
 
 const route = useRoute()
@@ -534,12 +535,24 @@ const showNoteDialog = ref(false)
 const noteDraft = ref('')
 function openNoteDialog() { showNoteDialog.value = true }
 watch(showNoteDialog, (val) => {
-  if (val) noteDraft.value = asset.value?.description || ''
+  if (val) noteDraft.value = unescapeNoteHtml(asset.value?.description)
 })
+// an empty rich-text editor still holds markup like <p><br></p>: that is no note, so the button must say "Add note"
+function cleanNote(html) {
+  const text = (html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+  return text || /<img/i.test(html || '') ? html : ''
+}
+
 async function saveNote() {
   try {
-    await api.updateAsset(asset.value.id, { description: noteDraft.value })
-    asset.value.description = noteDraft.value
+    const note = cleanNote(noteDraft.value)
+    if (!note) {
+      // an empty note is not saved: say so and keep the dialog open
+      toast.add({ severity: 'warn', summary: t('common.messages.warning'), detail: t('assets.notes.cannotBeEmpty'), life: 3000 })
+      return
+    }
+    await api.updateAsset(asset.value.id, { description: note })
+    asset.value.description = note
     showNoteDialog.value = false
     toast.add({ severity: 'success', summary: t('common.messages.success'), detail: t('assets.messages.noteSaved'), life: 2000 })
   } catch (e) {
@@ -547,7 +560,7 @@ async function saveNote() {
   }
 }
 
-const sanitizedDescription = computed(() => asset.value?.description ? DOMPurify.sanitize(asset.value.description) : '')
+const sanitizedDescription = computed(() => asset.value?.description ? DOMPurify.sanitize(unescapeNoteHtml(asset.value.description)) : '')
 
 </script>
 

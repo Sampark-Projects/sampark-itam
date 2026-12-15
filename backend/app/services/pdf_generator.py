@@ -471,6 +471,147 @@ class PDFGenerator:
         )
         return table
 
+    # --- every other detail of the asset (the first sheet showed only the main fields) ---
+    _EXTRA_LABELS = {
+        "en": {
+            "sections": {"general": "General", "lifecycle": "Lifecycle and procurement", "security": "ISA/IEC 62443",
+                         "review": "Review", "placement": "Placement", "vulnerabilities": "Vulnerabilities",
+                         "maintenance": "Maintenance", "documents": "Documents"},
+            "fields": {
+                "tag": "Tag", "description": "Description", "last_seen": "Last seen", "last_update_date": "Last update",
+                "created_at": "Created", "updated_at": "Updated", "update_status": "Update status",
+                "parent_asset": "Component of", "controller_asset": "Controller",
+                "safety_relevance": "Safety relevance", "requisition_number": "Requisition number",
+                "purchase_order_number": "Purchase order", "purchase_date": "Purchase date", "purchase_cost": "Purchase cost",
+                "cost_currency": "Currency", "expected_delivery_date": "Expected delivery", "received_date": "Received",
+                "commissioned_date": "Commissioned", "acceptance_date": "Accepted", "acceptance_signed_by": "Accepted by",
+                "warranty_expiry_date": "Warranty expires", "amc_expiry_date": "AMC expires", "support_expiry_date": "Support expires",
+                "licence_expiry_date": "Licence expires", "plant_owner": "Plant owner", "amc_partner": "AMC partner",
+                "disposal_method": "Disposal method", "disposal_date": "Disposal date", "disposal_reference": "Disposal reference",
+                "archived_at": "Archived", "order_mismatch_note": "Delivery note",
+                "security_level_target": "Target security level", "security_level_achieved": "Achieved security level",
+                "isa62443_compliance_status": "Compliance status", "isa62443_last_assessment": "Last assessment",
+                "last_review_date": "Last review", "next_review_date": "Next review", "review_status": "Review status",
+                "review_interval_months": "Review interval (months)", "review_notes": "Review notes",
+                "rack": "Rack", "rack_position": "Rack position", "rack_face": "Rack face", "airflow": "Airflow",
+                "map_x": "Map X", "map_y": "Map Y",
+            },
+            "vuln": ["CVE", "Title", "Severity", "CVSS", "Status"],
+            "maint": ["Type", "Status", "Title", "Due", "Done", "By / vendor", "Cost"],
+            "doc": ["Name", "Description", "Uploaded"],
+        },
+        "it": {
+            "sections": {"general": "Generale", "lifecycle": "Ciclo di vita e acquisto", "security": "ISA/IEC 62443",
+                         "review": "Revisione", "placement": "Posizione", "vulnerabilities": "Vulnerabilità",
+                         "maintenance": "Manutenzione", "documents": "Documenti"},
+            "fields": {
+                "tag": "Tag", "description": "Descrizione", "last_seen": "Ultimo rilevamento", "last_update_date": "Ultimo aggiornamento",
+                "created_at": "Creato", "updated_at": "Modificato", "update_status": "Stato aggiornamento",
+                "parent_asset": "Componente di", "controller_asset": "Controllore",
+                "safety_relevance": "Rilevanza safety", "requisition_number": "Numero richiesta",
+                "purchase_order_number": "Ordine di acquisto", "purchase_date": "Data acquisto", "purchase_cost": "Costo acquisto",
+                "cost_currency": "Valuta", "expected_delivery_date": "Consegna prevista", "received_date": "Ricevuto",
+                "commissioned_date": "Messa in servizio", "acceptance_date": "Accettato", "acceptance_signed_by": "Accettato da",
+                "warranty_expiry_date": "Scadenza garanzia", "amc_expiry_date": "Scadenza AMC", "support_expiry_date": "Scadenza supporto",
+                "licence_expiry_date": "Scadenza licenza", "plant_owner": "Responsabile impianto", "amc_partner": "Partner AMC",
+                "disposal_method": "Metodo di dismissione", "disposal_date": "Data dismissione", "disposal_reference": "Riferimento dismissione",
+                "archived_at": "Archiviato", "order_mismatch_note": "Nota consegna",
+                "security_level_target": "Livello di sicurezza obiettivo", "security_level_achieved": "Livello di sicurezza raggiunto",
+                "isa62443_compliance_status": "Stato conformità", "isa62443_last_assessment": "Ultima valutazione",
+                "last_review_date": "Ultima revisione", "next_review_date": "Prossima revisione", "review_status": "Stato revisione",
+                "review_interval_months": "Intervallo revisione (mesi)", "review_notes": "Note di revisione",
+                "rack": "Rack", "rack_position": "Posizione rack", "rack_face": "Lato rack", "airflow": "Flusso d'aria",
+                "map_x": "Mappa X", "map_y": "Mappa Y",
+            },
+            "vuln": ["CVE", "Titolo", "Gravità", "CVSS", "Stato"],
+            "maint": ["Tipo", "Stato", "Titolo", "Scadenza", "Eseguito", "Da / fornitore", "Costo"],
+            "doc": ["Nome", "Descrizione", "Caricato"],
+        },
+    }
+
+    def _grid_table(self, header, rows, widths, fill="#d5f5e3", text="#145a32"):
+        data = [header] + rows
+        table = Table(data, colWidths=[w * mm for w in widths], repeatRows=1)
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(fill)),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(text)),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2), ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("GRID", (0, 0), (-1, -1), 0.2, colors.lightgrey),
+        ]))
+        return table
+
+    def _extra_asset_sections(self, asset, translations, language):
+        """The remaining details of the asset as extra blocks of the sheet; a block with no data is left out."""
+        L = self._EXTRA_LABELS.get(normalize_print_language(language), self._EXTRA_LABELS["en"])
+        fields, titles = L["fields"], L["sections"]
+        fmt = lambda v: self._format_value(v, translations)  # noqa: E731
+        story = []
+
+        def title(key):
+            story.append(Paragraph(self._xml(titles[key]), self.styles["SectionTitle"]))
+
+        def grid(pairs):
+            pairs = [(k, v) for k, v in pairs if v not in (None, "")]
+            if not pairs:
+                return False
+            cells = [self._labeled(fields.get(k, k), fmt(v)) for k, v in pairs]
+            while len(cells) % 3:
+                cells.append(self._para(""))
+            rows = [cells[i:i + 3] for i in range(0, len(cells), 3)]
+            table = Table(rows, colWidths=[60 * mm, 60 * mm, 55 * mm])
+            table.setStyle(self._info_table_style())
+            story.append(table)
+            story.append(Spacer(1, 4))
+            return True
+
+        groups = asset.get("detail_groups") or {}
+        general = [("tag", asset.get("tag")), ("update_status", (groups.get("general") or {}).get("update_status")),
+                   ("parent_asset", (groups.get("general") or {}).get("parent_asset")),
+                   ("controller_asset", (groups.get("general") or {}).get("controller_asset")),
+                   ("last_seen", asset.get("last_seen")), ("last_update_date", asset.get("last_update_date")),
+                   ("created_at", asset.get("created_at")), ("updated_at", asset.get("updated_at"))]
+        if any(v not in (None, "") for _, v in general) or asset.get("description"):
+            title("general")
+            grid(general)
+            if asset.get("description"):
+                story.append(self._labeled(fields["description"], fmt(asset.get("description"))))
+                story.append(Spacer(1, 4))
+        for key in ("lifecycle", "security", "review", "placement"):
+            pairs = list((groups.get(key) or {}).items())
+            if key == "placement":  # the rack first
+                pairs.sort(key=lambda p: p[0] != "rack")
+            if any(v not in (None, "") for _, v in pairs):
+                title(key)
+                grid(pairs)
+
+        vulns = asset.get("vulnerabilities") or []
+        if vulns:
+            title("vulnerabilities")
+            rows = [[fmt(v.get("cve_id")), Paragraph(self._xml(fmt(v.get("title"))), self.styles["InfoText"]), fmt(v.get("severity")),
+                     fmt(v.get("cvss")), fmt(v.get("status"))] for v in vulns]
+            story.append(self._grid_table(L["vuln"], rows, [28, 74, 22, 14, 37], "#fadbd8", "#78281f"))
+            story.append(Spacer(1, 4))
+        maint = asset.get("maintenance") or []
+        if maint:
+            title("maintenance")
+            rows = [[fmt(m.get("kind")), fmt(m.get("status")), Paragraph(self._xml(fmt(m.get("title"))), self.styles["InfoText"]),
+                     fmt(m.get("due_date")), fmt(m.get("performed_on")),
+                     Paragraph(self._xml(fmt(m.get("performed_by") or m.get("vendor"))), self.styles["InfoText"]), fmt(m.get("cost"))] for m in maint]
+            story.append(self._grid_table(L["maint"], rows, [20, 16, 50, 21, 21, 31, 21], "#d6eaf8", "#1b4f72"))
+            story.append(Spacer(1, 4))
+        docs = asset.get("documents") or []
+        if docs:
+            title("documents")
+            rows = [[Paragraph(self._xml(fmt(d.get("name"))), self.styles["InfoText"]),
+                     Paragraph(self._xml(fmt(d.get("description"))), self.styles["InfoText"]), fmt(d.get("uploaded_at"))] for d in docs]
+            story.append(self._grid_table(L["doc"], rows, [70, 75, 30], "#e8daef", "#4a235a"))
+            story.append(Spacer(1, 4))
+        return story
+
     def _get_translations(self, language: str) -> Dict[str, str]:
         lang = normalize_print_language(language)
         return _ASSET_I18N.get(lang, _ASSET_I18N["en"])
@@ -893,6 +1034,8 @@ class PDFGenerator:
                     )
                 )
                 story.append(custom_table)
+
+        story.extend(self._extra_asset_sections(asset, translations, language))
 
         if option_enabled(options, "includeQR", "include_qr", default=True):
             base_url = os.getenv("FRONTEND_URL", "http://localhost:3000")

@@ -40,30 +40,29 @@
     </div>
     
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalContacts')"
       :data="[...filteredContacts]"
       :loading="loading"
       :columns="columnOptions"
       :filters="filters"
       :global-search="globalSearch"
       :selected-columns="selectedColumns"
-      :selectionMode="!trashMode && canWrite('contacts') ? 'multiple' : null"
-      :selection="selectedContacts"
+      :selectionMode="null"
       :showExport="false"
-      @selection-change="selectedContacts = $event"
       @filter-change="updateFilter"
       @refresh="fetchContacts"
     >
-      <template #actions>
-        <Button 
-          v-if="!trashMode && canWrite('contacts')"
-          :label="t('common.actions.bulkEdit')" 
-          icon="pi pi-pencil" 
-          severity="warning"
-          :disabled="!selectedContacts.length" 
-          @click="openBulkEditDialog" 
-        />
-      </template>
       
+      <template #body-owned_assets_count="{ data }">
+        <a
+          v-if="data.owned_assets_count > 0"
+          href="#"
+          class="owned-assets-link"
+          @click.prevent="router.push({ name: 'Assets', query: { contact_id: data.id } })"
+        >{{ data.owned_assets_count }}</a>
+        <span v-else class="text-500">0</span>
+      </template>
+
       <template #body-actions="{ data }">
         <RowActionsMenu :items="[
           { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => goToDetail(data.id) },
@@ -89,55 +88,6 @@
       />
     </BaseDialog>
     
-    <BaseDialog
-      v-model:visible="showBulkDialog"
-      :title="t('common.actions.bulkEdit')"
-      :showFooter="false"
-      @close="closeBulkDialog"
-    >
-      <div class="bulk-edit-form">
-        <div class="mb-4">
-          <p class="text-sm text-gray-600">
-            {{ t('common.actions.bulkEditInfo', { count: selectedContacts.length }) }}
-          </p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.type') }}</label>
-            <Dropdown
-              v-model="bulkData.type"
-              :options="typeOptions"
-              option-label="label"
-              option-value="value"
-              :placeholder="t('common.strings.select')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.notes') }}</label>
-            <InputText
-              v-model="bulkData.notes"
-              :placeholder="t('contacts.strings.notes_placeholder')"
-              class="w-full"
-            />
-          </div>
-        </div>
-        
-        <div class="flex justify-end gap-2 mt-6">
-          <Button 
-            :label="t('common.actions.cancel')" 
-            severity="secondary"
-            @click="closeBulkDialog" 
-          />
-          <Button 
-            :label="t('common.actions.save')" 
-            @click="saveBulkEdit" 
-          />
-        </div>
-      </div>
-    </BaseDialog>
     
     <div v-if="trashMode && canDelete('contacts')" class="mt-4 flex justify-content-end">
       <Button 
@@ -220,13 +170,6 @@ const trashMode = ref(false)
 const showImportDialog = ref(false)
 const importResult = ref(null)
 
-// Bulk edit
-const showBulkDialog = ref(false)
-const bulkData = ref({
-  type: null,
-  notes: ''
-})
-
 const columnOptions = computed(() => {
   const columns = [
     { field: 'fullName', header: t('contacts.fields.fullName'), sortable: true },
@@ -234,6 +177,7 @@ const columnOptions = computed(() => {
     { field: 'phone1', header: t('contacts.fields.phone1'), sortable: false },
     { field: 'phone2', header: t('contacts.fields.phone2'), sortable: false },
     { field: 'type', header: t('contacts.fields.type'), sortable: true },
+    { field: 'owned_assets_count', header: t('contacts.fields.ownedAssets'), sortable: true },
     { field: 'notes', header: t('contacts.fields.notes'), sortable: false }
   ]
   
@@ -304,41 +248,6 @@ function openCreateDialog() {
 
 function openEditDialog(contact) {
   openEdit(t('common.actions.edit'), contact)
-}
-
-function openBulkEditDialog() {
-  bulkData.value = {
-    type: null,
-    notes: ''
-  }
-  showBulkDialog.value = true
-}
-
-function closeBulkDialog() {
-  showBulkDialog.value = false
-  selectedContacts.value = []
-}
-
-async function saveBulkEdit() {
-  const updates = {}
-  if (bulkData.value.type !== null) updates.type = bulkData.value.type
-  if (bulkData.value.notes !== '') updates.notes = bulkData.value.notes
-  
-  if (Object.keys(updates).length === 0) {
-    closeBulkDialog()
-    return
-  }
-  
-  await execute(async () => {
-    for (const contact of selectedContacts.value) {
-      await api.updateContact(contact.id, updates)
-    }
-    closeBulkDialog()
-    await fetchContacts()
-  }, {
-    successMessage: t('common.messages.bulkupdated'),
-    errorContext: t('contacts.messages.bulkUpdateError')
-  })
 }
 
 async function saveContact(data) {
@@ -451,7 +360,7 @@ function updateFilter(newFilters) {
 // Export CSV
 async function exportCsv() {
   try {
-    const response = await api.exportContactsCsv();
+    const response = await api.exportContactsCsv(filteredContacts.value.length < contacts.value.length ? filteredContacts.value.map(r => r.id) : undefined);
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');

@@ -41,6 +41,7 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalSites')"
       :data="filteredSites"
       :loading="loading"
       :columns="columnOptions"
@@ -442,7 +443,7 @@ async function handleEmptyTrash() {
 // Export CSV
 async function exportCsv() {
   try {
-    const response = await api.exportSitesCsv()
+    const response = await api.exportSitesCsv(filteredSites.value.length < sites.value.length ? filteredSites.value.map(r => r.id) : undefined)
     const blob = new Blob([response.data], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')

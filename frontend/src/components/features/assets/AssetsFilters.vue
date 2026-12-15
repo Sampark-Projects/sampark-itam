@@ -55,6 +55,17 @@
         filter
         style="min-width: 150px"
       />
+      <Dropdown
+        id="filter_contact"
+        v-model="filters.contact_id.value"
+        :options="sortedContacts"
+        optionLabel="fullName"
+        optionValue="id"
+        :placeholder="t('assets.strings.filterbyContact')"
+        showClear
+        filter
+        style="min-width: 150px"
+      />
       <Button 
         icon="pi pi-filter" 
         :label="showAdvanced ? t('common.actions.hide') : t('assets.strings.advancedFilters')"
@@ -154,7 +165,8 @@ const props = defineProps({
   assetTypes: { type: Array, default: () => [] },
   locations: { type: Array, default: () => [] },
   manufacturers: { type: Array, default: () => [] },
-  suppliers: { type: Array, default: () => [] }
+  suppliers: { type: Array, default: () => [] },
+  contacts: { type: Array, default: () => [] }
 })
 
 const { t } = useI18n()
@@ -166,6 +178,11 @@ const byName = (list) =>
   [...list].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }))
 const sortedManufacturers = computed(() => byName(props.manufacturers))
 const sortedSuppliers = computed(() => byName(props.suppliers))
+// contacts have first and last name instead of a name
+const sortedContacts = computed(() =>
+  props.contacts
+    .map(c => ({ id: c.id, fullName: `${c.first_name || ''} ${c.last_name || ''}`.trim() }))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, undefined, { sensitivity: 'base' })))
 
 // Mostra i filtri avanzati se il filtro has_critical_vulns è attivo
 import { watch } from 'vue'

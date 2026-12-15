@@ -8,7 +8,7 @@
     <div class="page-header">
       <h1>{{ t('dcim.types.title') }}</h1>
       <div class="actions">
-        <DcimCsvTools kind="device-types" @imported="onImported" @error="msg => message = { severity: 'error', text: msg }" />
+        <DcimCsvTools kind="device-types" :export-ids="exportIds" @imported="onImported" @error="msg => message = { severity: 'error', text: msg }" />
         <Button v-if="canWrite('dcim')" :label="t('dcim.types.new')" icon="pi pi-plus" severity="success" @click="openForm(null)" />
       </div>
     </div>
@@ -25,6 +25,7 @@
       <label class="check"><Checkbox v-model="heightMissing" binary @change="reload" /><span>{{ t('dcim.types.onlyNoHeight') }}</span></label>
     </div>
 
+    <div class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2"><i class="pi pi-info-circle"></i>{{ $t('common.messages.totalDeviceTypes') }} <strong>{{ total }}</strong></div>
     <DataTable :value="types" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
       <template #empty>{{ t('common.messages.noData') }}</template>
@@ -68,6 +69,7 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import api from '@/api/api'
+import { filteredIds } from '../utils/exportIds'
 import DcimCsvTools from '../components/features/dcim/DcimCsvTools.vue'
 import DcimDeviceTypeForm from '../components/forms/DcimDeviceTypeForm.vue'
 import { usePermissions } from '../composables/usePermissions'
@@ -93,6 +95,10 @@ const formOpen = ref(false)
 const editing = ref(null)
 
 let request = 0
+// ids of the device types the filters show: the export covers exactly those
+const exportIds = () => filteredIds(api.getDcimDeviceTypes, { search: search.value.trim() || undefined, manufacturer_id: makerFilter.value || undefined, height_missing: heightMissing.value || undefined },
+  !!(search.value.trim() || makerFilter.value || heightMissing.value))
+
 async function load() {
   const mine = ++request
   loading.value = true

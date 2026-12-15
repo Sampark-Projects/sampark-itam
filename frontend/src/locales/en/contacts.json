@@ -19,6 +19,7 @@
   },
   "fields": {
     "fullName": "Full name",
+    "ownedAssets": "Owned assets",
     "firstName": "First name",
     "lastName": "Last name",
     "phone1": "Phone 1",
