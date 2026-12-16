@@ -86,6 +86,7 @@ class Asset(Base):
     )
     location_id = Column(UUID(as_uuid=True), ForeignKey("locations.id"), nullable=True)
     area_id = Column(UUID(as_uuid=True), ForeignKey("areas.id"), nullable=True)
+    line_id = Column(UUID(as_uuid=True), ForeignKey("lines.id"), nullable=True, index=True)
     manufacturer_id = Column(
         UUID(as_uuid=True), ForeignKey("manufacturers.id"), nullable=True, index=True
     )
@@ -207,6 +208,7 @@ class Asset(Base):
     suppliers = relationship("Supplier", secondary=asset_suppliers, backref="assets")
     location = relationship("Location", back_populates="assets")
     area = relationship("Area", back_populates="assets")
+    line = relationship("Line", back_populates="assets")
     interfaces = relationship(
         "AssetInterface", back_populates="asset", cascade="all, delete-orphan"
     )

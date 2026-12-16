@@ -37,7 +37,11 @@
           <dt>{{ t('assets.fields.area') }}</dt>
           <dd :class="{ 'is-empty': !asset.area_name }">{{ asset.area_name || t('common.strings.na') }}</dd>
         </div>
-        <div class="dfield dfield-wide">
+        <div class="dfield" v-if="asset.line_name">
+          <dt>{{ t('assets.fields.line') }}</dt>
+          <dd>{{ asset.line_name }}</dd>
+        </div>
+        <div class="dfield">
           <dt>{{ t('assets.fields.location') }}</dt>
           <dd :class="{ 'is-empty': !asset.location?.name }">{{ asset.location?.name || t('common.strings.na') }}</dd>
         </div>

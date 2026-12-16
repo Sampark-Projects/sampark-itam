@@ -306,6 +306,30 @@ export default {
   hardDeleteArea(id) {
     return api.delete(`/areas/${id}/hard`)
   },
+  getLines(params = {}) {
+    return api.get('/lines', { params })
+  },
+  getLinesTrash(params = {}) {
+    return api.get('/lines/trash', { params })
+  },
+  getLine(id) {
+    return api.get(`/lines/${id}`)
+  },
+  createLine(lineData) {
+    return api.post('/lines', lineData)
+  },
+  updateLine(id, lineData) {
+    return api.put(`/lines/${id}`, lineData)
+  },
+  deleteLine(id) {
+    return api.delete(`/lines/${id}`)
+  },
+  restoreLine(id) {
+    return api.patch(`/lines/${id}/restore`)
+  },
+  hardDeleteLine(id) {
+    return api.delete(`/lines/${id}/hard`)
+  },
   emptyAreasTrash() {
     return api.delete('/areas/trash/empty')
   },

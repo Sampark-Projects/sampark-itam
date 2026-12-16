@@ -15,6 +15,7 @@
       :assetTypes="assetTypes"
       :locations="locations"
       :manufacturers="manufacturers"
+      :lines="lines"
       :suppliers="suppliers"
       :contacts="contacts"
     >
@@ -62,6 +63,16 @@
         </span>
         
         <!-- Manufacturer Filter -->
+        <!-- Line Filter -->
+        <span
+          v-if="filters.line_id?.value"
+          class="p-tag p-tag-info active-filter-tag"
+          @click="clearFilter('line_id')"
+        >
+          {{ getLineFilterLabel() }}
+          <i class="pi pi-times ml-2" style="font-size: 0.75rem"></i>
+        </span>
+
         <span
           v-if="filters.manufacturer_id.value"
           class="p-tag p-tag-info active-filter-tag"
@@ -363,6 +374,7 @@ const allColumns = [
   { field: 'logical_port', header: t('assets.fields.logicalPort'), sortable: false },
   { field: 'site.name', header: t('common.fields.site') },
   { field: 'area_name', header: t('areas.fields.name') },
+  { field: 'line_name', header: t('assets.fields.line'), sortable: true, addedLater: true },
   { field: 'location.name', header: t('locations.fields.name') },
   { field: 'status.name', header: t('common.fields.status') },
   { field: 'manufacturer.name', header: t('assets.fields.manufacturer') },
@@ -384,6 +396,7 @@ const { filters, globalSearch, selectedColumns, filterData, getApiParams, clearF
   asset_type_id: { value: null, matchMode: 'equals' },
   location_id: { value: null, matchMode: 'equals' },
   manufacturer_id: { value: null, matchMode: 'equals' },
+  line_id: { value: null, matchMode: 'equals' },
   supplier_id: { value: null, matchMode: 'equals' },
   contact_id: { value: null, matchMode: 'equals' },
   business_criticality: { value: null, matchMode: 'equals' },
@@ -444,6 +457,7 @@ watch(assets, (newAssets) => {
 }, { immediate: true })
 const sites = ref([])
 const manufacturers = ref([])
+const lines = ref([])
 const suppliers = ref([])
 const contacts = ref([])
 const assetTypes = ref([])
@@ -552,6 +566,10 @@ function syncFiltersToUrl() {
     query.manufacturer_id = filters.value.manufacturer_id.value
   }
 
+  if (filters.value.line_id?.value) {
+    query.line_id = filters.value.line_id.value
+  }
+
   if (filters.value.supplier_id?.value) {
     query.supplier_id = filters.value.supplier_id.value
   }
@@ -625,6 +643,7 @@ watch(
     filters.value.asset_type_id?.value,
     filters.value.location_id?.value,
     filters.value.manufacturer_id?.value,
+    filters.value.line_id?.value,
     filters.value.supplier_id?.value,
     filters.value.contact_id?.value,
     filters.value.business_criticality?.value,
@@ -677,6 +696,11 @@ watch(
       
       if ((newQuery.manufacturer_id || null) !== (filters.value.manufacturer_id?.value || null)) {
         filters.value.manufacturer_id.value = newQuery.manufacturer_id || null
+        filtersChanged = true
+      }
+
+      if ((newQuery.line_id || null) !== (filters.value.line_id?.value || null)) {
+        filters.value.line_id.value = newQuery.line_id || null
         filtersChanged = true
       }
 
@@ -781,6 +805,9 @@ function initializeFiltersFromQuery() {
   if (query.manufacturer_id) {
     filters.value.manufacturer_id.value = query.manufacturer_id
   }
+  if (query.line_id) {
+    filters.value.line_id.value = query.line_id
+  }
   if (query.supplier_id) {
     filters.value.supplier_id.value = query.supplier_id
   }
@@ -850,6 +877,7 @@ onMounted(async () => {
   fetchLocations()
   fetchAreas()
   fetchManufactures()
+  fetchLines()
   fetchSuppliers()
   fetchContacts()
   fetchAssetStatuses()
@@ -1057,6 +1085,16 @@ watch(() => filters.value.contact_id?.value, async (id) => {
     // an unknown contact keeps the empty label
   }
 }, { immediate: true })
+
+// Lines are optional: a tenant without any (or a user without access to them) just gets no Line filter
+async function fetchLines() {
+  try {
+    const response = await api.getLines()
+    lines.value = response.data
+  } catch (error) {
+    lines.value = []
+  }
+}
 
 async function fetchManufactures() {
   try {
@@ -1307,6 +1345,7 @@ const activeFiltersCount = computed(() => {
   if (filters.value.asset_type_id?.value) count++
   if (filters.value.location_id?.value) count++
   if (filters.value.manufacturer_id?.value) count++
+  if (filters.value.line_id?.value) count++
   if (filters.value.supplier_id?.value) count++
   if (filters.value.contact_id?.value) count++
   if (filters.value.business_criticality?.value) count++
@@ -1347,6 +1386,12 @@ function getManufacturerFilterLabel() {
   return manufacturer ? `${t('assets.fields.manufacturer')}: ${manufacturer.name}` : ''
 }
 
+function getLineFilterLabel() {
+  if (!filters.value.line_id?.value) return ''
+  const line = lines.value.find(l => l.id === filters.value.line_id.value)
+  return line ? `${t('assets.fields.line')}: ${line.name}` : ''
+}
+
 function getSupplierFilterLabel() {
   if (!filters.value.supplier_id?.value) return ''
   const supplier = suppliers.value.find(s => s.id === filters.value.supplier_id.value)
@@ -1377,6 +1422,7 @@ function clearAllFilters() {
   filters.value.asset_type_id.value = null
   filters.value.location_id.value = null
   filters.value.manufacturer_id.value = null
+  filters.value.line_id.value = null
   filters.value.supplier_id.value = null
   filters.value.contact_id.value = null
   filters.value.business_criticality.value = null

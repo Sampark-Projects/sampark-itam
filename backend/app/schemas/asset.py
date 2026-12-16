@@ -109,6 +109,7 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID]
     location_id: Optional[uuid.UUID]
     area_id: Optional[uuid.UUID]
+    line_id: Optional[uuid.UUID] = None
     name: str = Field(..., max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")
@@ -139,6 +140,8 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
     location: Optional[LocationRead] = None
     area_name: Optional[str] = None
     area_code: Optional[str] = None
+    line_name: Optional[str] = None
+    line_code: Optional[str] = None
     status: Optional[AssetStatusSchema] = None
 
     # Risk Scoring fields
@@ -199,6 +202,7 @@ class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID] = None
     location_id: Optional[uuid.UUID] = None
     area_id: Optional[uuid.UUID] = None
+    line_id: Optional[uuid.UUID] = None
     status_id: Optional[uuid.UUID] = None
     security_zone_id: Optional[uuid.UUID] = None
 
@@ -237,6 +241,7 @@ class AssetCreate(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID] = None
     location_id: Optional[uuid.UUID] = None
     area_id: Optional[uuid.UUID] = None
+    line_id: Optional[uuid.UUID] = None
     map_x: Optional[float] = None
     map_y: Optional[float] = None
     status_id: Optional[uuid.UUID] = None

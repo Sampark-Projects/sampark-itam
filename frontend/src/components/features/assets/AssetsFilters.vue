@@ -34,23 +34,13 @@
         style="min-width: 150px"
       />
       <Dropdown
-        id="filter_manufacturer"
-        v-model="filters.manufacturer_id.value"
-        :options="sortedManufacturers"
+        v-if="sortedLines.length"
+        id="filter_line"
+        v-model="filters.line_id.value"
+        :options="sortedLines"
         optionLabel="name"
         optionValue="id"
-        :placeholder="t('assets.strings.filterbyManufacturer')"
-        showClear
-        filter
-        style="min-width: 150px"
-      />
-      <Dropdown
-        id="filter_supplier"
-        v-model="filters.supplier_id.value"
-        :options="sortedSuppliers"
-        optionLabel="name"
-        optionValue="id"
-        :placeholder="t('assets.strings.filterbySupplier')"
+        :placeholder="t('assets.strings.filterbyLine')"
         showClear
         filter
         style="min-width: 150px"
@@ -80,6 +70,34 @@
     <!-- Filtri avanzati (espandibili) -->
     <div v-show="showAdvanced" class="filters-advanced">
       <div class="advanced-filters-content">
+        <div class="filter-group">
+          <label for="filter_manufacturer">{{ t('assets.fields.manufacturer') }}</label>
+          <Dropdown
+            id="filter_manufacturer"
+            v-model="filters.manufacturer_id.value"
+            :options="sortedManufacturers"
+            optionLabel="name"
+            optionValue="id"
+            :placeholder="t('assets.strings.filterbyManufacturer')"
+            showClear
+            filter
+            style="min-width: 200px"
+          />
+        </div>
+        <div class="filter-group">
+          <label for="filter_supplier">{{ t('assets.fields.supplier') }}</label>
+          <Dropdown
+            id="filter_supplier"
+            v-model="filters.supplier_id.value"
+            :options="sortedSuppliers"
+            optionLabel="name"
+            optionValue="id"
+            :placeholder="t('assets.strings.filterbySupplier')"
+            showClear
+            filter
+            style="min-width: 200px"
+          />
+        </div>
         <div class="filter-group">
           <label for="filter_location">{{ t('locations.fields.name') }}</label>
           <Dropdown
@@ -165,6 +183,7 @@ const props = defineProps({
   assetTypes: { type: Array, default: () => [] },
   locations: { type: Array, default: () => [] },
   manufacturers: { type: Array, default: () => [] },
+  lines: { type: Array, default: () => [] },
   suppliers: { type: Array, default: () => [] },
   contacts: { type: Array, default: () => [] }
 })
@@ -177,6 +196,8 @@ const showAdvanced = ref(false)
 const byName = (list) =>
   [...list].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }))
 const sortedManufacturers = computed(() => byName(props.manufacturers))
+// the Line filter only shows when the tenant has lines
+const sortedLines = computed(() => byName(props.lines))
 const sortedSuppliers = computed(() => byName(props.suppliers))
 // contacts have first and last name instead of a name
 const sortedContacts = computed(() =>
@@ -190,6 +211,10 @@ watch(() => props.filters.has_critical_vulns?.value, (newValue) => {
   if (newValue) {
     showAdvanced.value = true
   }
+}, { immediate: true })
+// the manufacturer and supplier filters live in the advanced panel: open it when one is active (e.g. from a link)
+watch(() => [props.filters.manufacturer_id?.value, props.filters.supplier_id?.value], ([m, sp]) => {
+  if (m || sp) showAdvanced.value = true
 }, { immediate: true })
 
 const businessCriticalityOptions = [

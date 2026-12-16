@@ -63,6 +63,25 @@
           </div>
         </div>
 
+        <!-- Line: optional, only offered when the tenant has created lines (Registry > Lines) -->
+        <div v-if="allLines.length" class="col-12 md:col-4">
+          <div class="p-field">
+            <label for="line_id">{{ t('assets.fields.line') }}</label>
+            <Dropdown
+              id="line_id"
+              v-model="form.line_id"
+              :options="filteredLines"
+              optionLabel="name"
+              optionValue="id"
+              :disabled="!form.site_id"
+              showClear
+              filter
+              :placeholder="t('common.strings.select')"
+              class="w-full"
+            />
+          </div>
+        </div>
+
         <!-- DEPRECATED: security_zone_id field removed. Use IEC 62443 tab in Asset Detail to manage zone memberships with roles -->
       </div>
     </template>
@@ -70,10 +89,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Card from 'primevue/card'
 import Dropdown from 'primevue/dropdown'
+import api from '@/api/api'
 
 const props = defineProps({
   form: { type: Object, required: true },
@@ -87,6 +107,24 @@ const props = defineProps({
 const emit = defineEmits(['site-change', 'area-change'])
 
 const { t } = useI18n()
+
+// Lines are optional: a tenant without lines (or a user without access to them) never sees the field
+const allLines = ref([])
+onMounted(async () => {
+  try {
+    allLines.value = (await api.getLines()).data || []
+  } catch (error) {
+    allLines.value = []
+  }
+})
+
+// the lines of the chosen site; with an area chosen, the lines of that area or of no particular area
+const filteredLines = computed(() =>
+  allLines.value.filter(line =>
+    line.site_id === props.form.site_id &&
+    (!props.form.area_id || !line.area_id || line.area_id === props.form.area_id)
+  )
+)
 
 const filteredAreas = computed(() =>
   props.allAreas.filter(area => area.site_id === props.form.site_id)
@@ -117,12 +155,16 @@ function onSiteChange() {
   // Reset area e location quando cambia il sito
   props.form.area_id = null
   props.form.location_id = null
+  props.form.line_id = null
   emit('site-change', props.form.site_id)
 }
 
 function onAreaChange() {
   // Reset location quando cambia l'area
   props.form.location_id = null
+  // keep the line unless it belongs to another area
+  const line = allLines.value.find(l => l.id === props.form.line_id)
+  if (line && line.area_id && line.area_id !== props.form.area_id) props.form.line_id = null
   emit('area-change', props.form.area_id)
 }
 </script>
