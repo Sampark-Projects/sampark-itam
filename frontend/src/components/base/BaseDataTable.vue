@@ -129,7 +129,7 @@
             <slot name="body-timestamp" :data="slotProps.data.__original || slotProps.data" />
           </template>
           <template #body="slotProps" v-else-if="col.field === 'owned_assets_count'">
-            <slot name="body-owned_assets_count" :data="slotProps.data.__original || slotProps.data" />
+            <slot name="body-owned_assets_count" :data="slotProps.data.__original || slotProps.data" /></template><template #body="slotProps" v-else-if="col.field === 'asset_count' && $slots['body-asset_count']"><slot name="body-asset_count" :data="slotProps.data.__original || slotProps.data" />
           </template>
           <template #body="slotProps" v-else-if="col.bodyTemplate">
             <component 

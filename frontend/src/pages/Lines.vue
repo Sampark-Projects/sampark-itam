@@ -48,9 +48,14 @@
         />
       </template>
 
+      <!-- the number of assets opens the asset list filtered by this line -->
+      <template #body-asset_count="{ data }">
+        <a v-if="data.asset_count && !trashMode" class="asset-count-link" href="#" @click.prevent="viewAssets(data)">{{ data.asset_count }}</a>
+        <span v-else>{{ data.asset_count }}</span>
+      </template>
+
       <template #body-actions="{ data }">
         <RowActionsMenu :items="[
-          { label: t('lines.fields.assets'), icon: 'pi pi-server', visible: !trashMode, command: () => viewAssets(data) },
           { label: t('common.actions.edit'), icon: 'pi pi-pencil', visible: (!trashMode && canWrite('lines')), command: () => editLine(data) },
           { label: t('common.actions.delete'), icon: 'pi pi-trash', visible: (!trashMode && canDelete('lines')), danger: true, command: () => deleteLine(data.id) },
           { label: t('common.actions.restore'), icon: 'pi pi-undo', visible: (trashMode && canWrite('lines')), command: () => restoreLine(data.id) },
@@ -99,7 +104,6 @@ import RowActionsMenu from '@/components/base/RowActionsMenu.vue'
 import BaseDialog from '@/components/base/BaseDialog.vue'
 import BaseConfirmDialog from '@/components/base/BaseConfirmDialog.vue'
 import LineForm from '@/components/forms/LineForm.vue'
-import { parseServerDate } from '../composables/useDateFormatter'
 import Button from 'primevue/button'
 import Dropdown from 'primevue/dropdown'
 
@@ -135,8 +139,7 @@ const columns = computed(() => {
     { field: 'line_type', header: t('lines.fields.type'), sortable: true },
     { field: 'site_name', header: t('common.fields.site'), sortable: true },
     { field: 'area_name', header: t('lines.fields.area'), sortable: true },
-    { field: 'asset_count', header: t('lines.fields.assets'), sortable: true },
-    { field: 'created_at', header: t('common.fields.createdAt'), sortable: true }
+    { field: 'asset_count', header: t('lines.fields.assets'), sortable: true }
   ]
   if (canWrite('lines') || canDelete('lines') || !trashMode.value) {
     cols.push({ field: 'actions', header: t('common.strings.actions'), sortable: false })
@@ -144,12 +147,11 @@ const columns = computed(() => {
   return cols
 })
 
-// Rows of the table: the search box filters them, and the date is shown as 06-11-2026 instead of the raw timestamp
+// Rows of the table: the search box filters them
 const lineRows = computed(() => {
   const search = (filters.value.global?.value || '').toString().trim().toLowerCase()
   return lines.value
     .filter(l => !search || ['name', 'code', 'line_type', 'site_name', 'area_name'].some(k => l[k] && String(l[k]).toLowerCase().includes(search)))
-    .map(l => ({ ...l, created_at: l.created_at ? parseServerDate(l.created_at).toLocaleDateString('en-GB').replaceAll('/', '-') : '' }))
 })
 
 onMounted(async () => {
@@ -272,6 +274,12 @@ function updateFilter(newFilters) {
 
 <style scoped>
 .lines-page { padding: 0; }
+.asset-count-link {
+  color: var(--primary-color, #2563eb);
+  font-weight: 600;
+  text-decoration: none;
+}
+.asset-count-link:hover { text-decoration: underline; }
 .page-header {
   display: flex;
   justify-content: space-between;
