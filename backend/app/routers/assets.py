@@ -111,7 +111,7 @@ def _apply_asset_filters(
     query, db, tenant_id, *, status_id=None, site_id=None, area_id=None, location_id=None,
     asset_type_id=None, global_search=None, business_criticality=None,
     risk_score_min=None, risk_score_max=None, has_critical_vulns=None,
-    manufacturer_id=None, supplier_id=None, contact_id=None, line_id=None,
+    manufacturer_id=None, supplier_id=None, contact_id=None, line_id=None, network_status=None,
 ):
     """Filters shared by the asset list and the asset export, so an export of a filtered
     view always contains exactly the assets the list shows."""
@@ -121,9 +121,8 @@ def _apply_asset_filters(
     if status_id:
         query = query.filter(Asset.status_id == status_id)
     if site_id:
-        # a plant includes the assets of its units
-        from app.services import site_tree
-        query = query.filter(Asset.site_id.in_(site_tree.subtree_ids(db, tenant_id, site_id)))
+        # exact site only: the assets of its unit sites are not included
+        query = query.filter(Asset.site_id == site_id)
     if line_id:
         query = query.filter(Asset.line_id == line_id)
     if area_id:
@@ -144,6 +143,23 @@ def _apply_asset_filters(
         from app.models.asset import asset_contacts
         query = query.filter(Asset.id.in_(
             db.query(asset_contacts.c.asset_id).filter(asset_contacts.c.contact_id == contact_id)))
+    if network_status:
+        # derived from the interfaces, with the same rule as Asset.network_status
+        from sqlalchemy import exists, func as sa_func
+        from app.models.asset_interface import AssetInterface
+        has_iface = exists().where(AssetInterface.asset_id == Asset.id)
+        has_ip = exists().where(AssetInterface.asset_id == Asset.id,
+                                sa_func.length(sa_func.trim(sa_func.coalesce(AssetInterface.ip_address, ""))) > 0)
+        wanted = {v.strip() for v in network_status.split(",") if v.strip()}
+        conditions = []
+        if "on_network" in wanted:
+            conditions.append(has_ip)
+        if "not_on_network" in wanted:
+            conditions.append(has_iface & ~has_ip)
+        if "standalone" in wanted:
+            conditions.append(~has_iface)
+        if conditions:
+            query = query.filter(or_(*conditions))
     if business_criticality:
         # Supporta valori multipli separati da virgola (es: "critical,high")
         criticality_values = [v.strip().lower() for v in business_criticality.split(',') if v.strip()]
@@ -263,6 +279,7 @@ def list_assets(
     manufacturer_id: Optional[uuid.UUID] = None,
     supplier_id: Optional[uuid.UUID] = None,
     contact_id: Optional[uuid.UUID] = None,
+    network_status: Optional[str] = Query(None, description="on_network, not_on_network or standalone (comma separated)"),
     global_search: Optional[str] = None,
     business_criticality: Optional[str] = None,
     risk_score_min: Optional[float] = None,
@@ -317,7 +334,7 @@ def list_assets(
         asset_type_id=asset_type_id, global_search=global_search,
         business_criticality=business_criticality, risk_score_min=risk_score_min,
         risk_score_max=risk_score_max, has_critical_vulns=has_critical_vulns,
-        manufacturer_id=manufacturer_id, supplier_id=supplier_id, contact_id=contact_id,
+        manufacturer_id=manufacturer_id, supplier_id=supplier_id, contact_id=contact_id, network_status=network_status,
     )
 
     # PERFORMANCE: Usa count ottimizzato con func.count()
@@ -394,6 +411,7 @@ def export_assets(
     manufacturer_id: Optional[uuid.UUID] = None,
     supplier_id: Optional[uuid.UUID] = None,
     contact_id: Optional[uuid.UUID] = None,
+    network_status: Optional[str] = Query(None, description="on_network, not_on_network or standalone (comma separated)"),
     global_search: Optional[str] = None,
     business_criticality: Optional[str] = None,
     risk_score_min: Optional[float] = None,
@@ -428,7 +446,7 @@ def export_assets(
         asset_type_id=asset_type_id, global_search=global_search,
         business_criticality=business_criticality, risk_score_min=risk_score_min,
         risk_score_max=risk_score_max, has_critical_vulns=has_critical_vulns,
-        manufacturer_id=manufacturer_id, supplier_id=supplier_id, contact_id=contact_id,
+        manufacturer_id=manufacturer_id, supplier_id=supplier_id, contact_id=contact_id, network_status=network_status,
     )
     assets = _apply_asset_sort(query, sort_by, sort_order).all()
 

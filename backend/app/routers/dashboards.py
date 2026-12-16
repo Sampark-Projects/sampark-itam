@@ -28,7 +28,7 @@ def clean_float_values(data):
 router = APIRouter(
     prefix="/dashboard",
     tags=["dashboard"],
-    dependencies=[Depends(require_section_access("utility"))],
+    dependencies=[Depends(require_section_access("assets"))],
 )
 
 
@@ -69,8 +69,21 @@ def get_dashboard_stats(
         )
         .scalar()
     )
+    # On Network / Not on Network / Standalone, with the rule of Asset.network_status. Live (not cached) so
+    # a user limited to some plants counts only the assets they can see.
+    from sqlalchemy import case, exists
+    from app.models.asset_interface import AssetInterface
+    has_iface = exists().where(AssetInterface.asset_id == Asset.id)
+    has_ip = exists().where(AssetInterface.asset_id == Asset.id,
+                            func.length(func.trim(func.coalesce(AssetInterface.ip_address, ""))) > 0)
+    net = db.query(
+        func.count(case((has_ip, Asset.id))),
+        func.count(case((has_iface & ~has_ip, Asset.id))),
+        func.count(case((~has_iface, Asset.id))),
+    ).filter(Asset.tenant_id == current_user.tenant_id, Asset.deleted_at.is_(None)).one()
     return {
         **stats,
+        "network_status_counts": {"on_network": net[0] or 0, "not_on_network": net[1] or 0, "standalone": net[2] or 0},
         "total_sites": total_sites or 0,
         "total_asset_types": total_asset_types or 0,
         "newly_added_assets": newly_added_assets or 0,

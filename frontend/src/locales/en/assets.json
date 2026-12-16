@@ -119,6 +119,11 @@
     "addProtocol": "Add Protocol",
     "protocolPlaceholder": "Select supported protocols"
   },
+  "networkStatus": {
+    "on_network": "On Network",
+    "standalone": "Standalone",
+    "not_on_network": "Not on Network"
+  },
   "strings": {
     "totalAssets": "Total assets",
     "filterbyStatus": "Filter by status",
@@ -135,6 +140,8 @@
     "ownersLabel": "Owners / contacts",
     "ownersPlaceholder": "Search and select contacts",
     "filterbyContact": "Filter by owner / contact",
+    "filterbyNetwork": "Filter by network",
+    "networkFilterLabel": "Network",
     "contactFilterLabel": "Owner",
     "advancedFilters": "Advanced filters",
     "networkInterfacesSummary": "Network interfaces ({count})",

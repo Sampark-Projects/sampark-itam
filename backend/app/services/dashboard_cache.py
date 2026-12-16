@@ -24,9 +24,19 @@ class DashboardCache:
         self._summary_ttl = 120  # seconds
         self._lock = threading.Lock()
     
+    @staticmethod
+    def _scope() -> str:
+        """Identifies the sites the current request may see ("" = every site), so a user limited to some
+        sites never gets numbers cached for another scope."""
+        from app.services import plant_scope
+        ids = plant_scope.allowed_site_ids()
+        if ids is None:
+            return ""
+        return hashlib.md5(",".join(sorted(str(i) for i in ids)).encode()).hexdigest()[:12]
+
     def _get_cache_key(self, tenant_id: str) -> str:
-        """Genera una chiave di cache unica per il tenant"""
-        return f"dashboard_stats_{tenant_id}"
+        """Genera una chiave di cache unica per il tenant (e per l'ambito di siti dell'utente)"""
+        return f"dashboard_stats_{tenant_id}|{self._scope()}"
     
     def _is_cache_valid(self, cache_entry: Dict[str, Any]) -> bool:
         """Verifica se la cache è ancora valida"""
@@ -71,7 +81,7 @@ class DashboardCache:
         The cache lives in this process: with several workers each one keeps its own copy, so a change can show up
         on the dashboard up to `ttl` seconds late there. Asset changes clear it at once (invalidate_cache).
         A failing compute() is not cached."""
-        key = (str(tenant_id), name)
+        key = (str(tenant_id), name, self._scope())
         now = time.monotonic()
         with self._lock:
             hit = self._summaries.get(key)
@@ -84,8 +94,9 @@ class DashboardCache:
 
     def invalidate_cache(self, tenant_id: str) -> None:
         """Invalida la cache per un tenant specifico"""
-        cache_key = self._get_cache_key(tenant_id)
-        if cache_key in self._cache:
+        # every site scope of the tenant
+        prefix = f"dashboard_stats_{tenant_id}|"
+        for cache_key in [k for k in self._cache if k.startswith(prefix)]:
             del self._cache[cache_key]
         with self._lock:
             for key in [k for k in self._summaries if k[0] == str(tenant_id)]:

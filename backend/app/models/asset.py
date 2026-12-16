@@ -213,6 +213,18 @@ class Asset(Base):
         "AssetInterface", back_populates="asset", cascade="all, delete-orphan"
     )
     security_zone = relationship("SecurityZone", back_populates="assets", foreign_keys=[security_zone_id])
+
+    @property
+    def network_status(self):
+        """Derived from the interfaces: no interface = standalone; an interface with an IP address = on_network;
+        interfaces but no IP address on any of them = not_on_network."""
+        interfaces = self.interfaces or []
+        if not interfaces:
+            return "standalone"
+        if any((i.ip_address or "").strip() for i in interfaces):
+            return "on_network"
+        return "not_on_network"
+
     # DEPRECATED: security_zone_id è mantenuto per retrocompatibilità
     # Usare zone_memberships per supportare multiple zone con ruoli diversi
     zone_memberships = relationship("AssetZoneMembership", back_populates="asset", cascade="all, delete-orphan")

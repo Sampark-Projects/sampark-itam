@@ -2,9 +2,9 @@
   "title": "Utenti",
   "fields": {
     "role": "Ruolo",
-    "plants": "Impianti",
-    "plantsPlaceholder": "Tutti gli impianti",
-    "plantsHint": "Lascia vuoto per accedere a tutti gli impianti. Altrimenti l'utente vede solo asset, siti, ubicazioni e aree degli impianti selezionati e delle loro unità.",
+    "plants": "Siti",
+    "plantsPlaceholder": "Tutti i siti",
+    "plantsHint": "Lascia vuoto per accedere a tutti i siti. Altrimenti l'utente vede solo asset, ubicazioni e aree dei siti selezionati e delle loro unità.",
     "status": "Stato",
     "lastLogin": "Ultimo Login",
     "resetPassword": "Reimposta Password",
