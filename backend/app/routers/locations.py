@@ -101,10 +101,11 @@ def create_location(
 def list_locations(
     skip: int = Query(0, ge=0),
     limit: int = Query(5000, ge=1),
+    site_id: Optional[uuid.UUID] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    locations = crud_locations.get_locations(db, current_user.tenant_id, skip, limit)
+    locations = crud_locations.get_locations(db, current_user.tenant_id, skip, limit, site_id=site_id)
     
     # Costruisci manualmente la risposta con il nome dell'area
     result = []
