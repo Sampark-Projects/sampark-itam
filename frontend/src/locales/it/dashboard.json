@@ -10,6 +10,11 @@
     "activeAssets": "Dispositivi Attivi",
     "inactiveAssets": "Dispositivi Inattivi"
   },
+  "network": {
+    "onNetworkSubtitle": "Ha un'interfaccia con indirizzo IP",
+    "standaloneSubtitle": "Nessuna interfaccia di rete",
+    "notOnNetworkSubtitle": "Interfacce senza indirizzo IP"
+  },
   "totals": {
     "totalAssets": "Totale dispositivi",
     "assetTypes": "Tipi di dispositivo",

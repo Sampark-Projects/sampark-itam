@@ -92,6 +92,16 @@
           <i class="pi pi-times ml-2" style="font-size: 0.75rem"></i>
         </span>
 
+        <!-- Network status Filter -->
+        <span
+          v-if="filters.network_status.value"
+          class="p-tag p-tag-info active-filter-tag"
+          @click="clearFilter('network_status')"
+        >
+          {{ $t('assets.strings.networkFilterLabel') }}: {{ $t('assets.networkStatus.' + filters.network_status.value) }}
+          <i class="pi pi-times ml-2" style="font-size: 0.75rem"></i>
+        </span>
+
         <!-- Supplier Filter -->
         <span
           v-if="filters.supplier_id.value"
@@ -399,6 +409,7 @@ const { filters, globalSearch, selectedColumns, filterData, getApiParams, clearF
   line_id: { value: null, matchMode: 'equals' },
   supplier_id: { value: null, matchMode: 'equals' },
   contact_id: { value: null, matchMode: 'equals' },
+  network_status: { value: null, matchMode: 'equals' },
   business_criticality: { value: null, matchMode: 'equals' },
   risk_score_min: { value: null, matchMode: 'gte' },
   risk_score_max: { value: null, matchMode: 'lte' },
@@ -578,6 +589,10 @@ function syncFiltersToUrl() {
     query.contact_id = filters.value.contact_id.value
   }
 
+  if (filters.value.network_status?.value) {
+    query.network_status = filters.value.network_status.value
+  }
+
   if (filters.value.business_criticality?.value) {
     // Se c'è un valore originale salvato (da URL con virgole), usalo
     // Altrimenti usa il valore del filtro
@@ -646,6 +661,7 @@ watch(
     filters.value.line_id?.value,
     filters.value.supplier_id?.value,
     filters.value.contact_id?.value,
+    filters.value.network_status?.value,
     filters.value.business_criticality?.value,
     filters.value.risk_score_min?.value,
     filters.value.risk_score_max?.value,
@@ -711,6 +727,11 @@ watch(
 
       if ((newQuery.contact_id || null) !== (filters.value.contact_id?.value || null)) {
         filters.value.contact_id.value = newQuery.contact_id || null
+        filtersChanged = true
+      }
+
+      if ((newQuery.network_status || null) !== (filters.value.network_status?.value || null)) {
+        filters.value.network_status.value = newQuery.network_status || null
         filtersChanged = true
       }
 
@@ -813,6 +834,9 @@ function initializeFiltersFromQuery() {
   }
   if (query.contact_id) {
     filters.value.contact_id.value = query.contact_id
+  }
+  if (query.network_status) {
+    filters.value.network_status.value = query.network_status
   }
 
   // Parse risk_score_min
@@ -1348,6 +1372,7 @@ const activeFiltersCount = computed(() => {
   if (filters.value.line_id?.value) count++
   if (filters.value.supplier_id?.value) count++
   if (filters.value.contact_id?.value) count++
+  if (filters.value.network_status?.value) count++
   if (filters.value.business_criticality?.value) count++
   if (filters.value.risk_score_min?.value !== null && filters.value.risk_score_min?.value !== undefined) count++
   if (filters.value.risk_score_max?.value !== null && filters.value.risk_score_max?.value !== undefined) count++
@@ -1425,6 +1450,7 @@ function clearAllFilters() {
   filters.value.line_id.value = null
   filters.value.supplier_id.value = null
   filters.value.contact_id.value = null
+  filters.value.network_status.value = null
   filters.value.business_criticality.value = null
   filters.value.risk_score_min.value = null
   filters.value.risk_score_max.value = null

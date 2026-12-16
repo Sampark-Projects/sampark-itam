@@ -33,6 +33,13 @@ class ConnectionDependencyAnalyzer:
             .filter(AssetConnection.tenant_id == tenant_id)
             .all()
         )
+        # A user limited to some sites counts only the connections between assets they can see (connections
+        # have no asset_id column, so the site scope does not cover them by itself).
+        from app.models.asset import Asset
+        from app.services import plant_scope
+        if plant_scope.allowed_site_ids() is not None:
+            visible = {r[0] for r in db.query(Asset.id).filter(Asset.tenant_id == tenant_id, Asset.deleted_at.is_(None)).all()}
+            connections = [c for c in connections if c[0] in visible and c[1] in visible]
         linked = {
             (dep, on) for dep, on in db.query(AssetDependency.dependent_asset_id, AssetDependency.dependency_asset_id)
             .filter(AssetDependency.tenant_id == tenant_id).all()

@@ -37,8 +37,8 @@ const props = defineProps({
   },
   severity: {
     type: String,
-    default: 'info', // info, warning, danger, success
-    validator: (value) => ['info', 'warning', 'danger', 'success'].includes(value)
+    default: 'info', // info, warning, danger, success, secondary
+    validator: (value) => ['info', 'warning', 'danger', 'success', 'secondary'].includes(value)
   },
   clickAction: {
     type: String,
@@ -166,6 +166,7 @@ const severityClass = computed(() => {
 .severity-success { --head-bg: #edf9f2; --head-icon: #23a26d; }
 .severity-warning { --head-bg: #fbf8e3; --head-icon: #d19a00; }
 .severity-danger  { --head-bg: #fdf0ec; --head-icon: #e5484d; }
+.severity-secondary { --head-bg: #f1f3f2; --head-icon: #6b7a71; }
 
 @media (max-width: 768px) {
   .card-value {

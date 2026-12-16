@@ -108,6 +108,11 @@
     "noteSaved": "Note salvate con successo",
     "noteSaveError": "Errore nel salvataggio delle note"
   },
+  "networkStatus": {
+    "on_network": "In rete",
+    "standalone": "Standalone",
+    "not_on_network": "Non in rete"
+  },
   "strings": {
     "totalAssets": "Totale dispositivi",
     "filterbyStatus": "Filtra per stato",
@@ -124,6 +129,8 @@
     "ownersLabel": "Responsabili / contatti",
     "ownersPlaceholder": "Cerca e seleziona i contatti",
     "filterbyContact": "Filtra per responsabile / contatto",
+    "filterbyNetwork": "Filtra per rete",
+    "networkFilterLabel": "Rete",
     "contactFilterLabel": "Responsabile",
     "advancedFilters": "Filtri avanzati",
     "networkInterfacesSummary": "Interfacce di Rete ({count})",

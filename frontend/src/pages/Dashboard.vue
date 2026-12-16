@@ -60,6 +60,37 @@
       />
     </div>
 
+    <!-- Devices by network connectivity (derived from interfaces and IPs) -->
+    <div class="dashboard-totals cards-grid">
+      <DashboardCard
+        :value="formatTotal(networkCounts.on_network)"
+        :loading="!loaded.stats"
+        :label="t('assets.networkStatus.on_network')"
+        :subtitle="t('dashboard.network.onNetworkSubtitle')"
+        icon="pi pi-sitemap"
+        severity="success"
+        click-action="/assets?network_status=on_network"
+      />
+      <DashboardCard
+        :value="formatTotal(networkCounts.standalone)"
+        :loading="!loaded.stats"
+        :label="t('assets.networkStatus.standalone')"
+        :subtitle="t('dashboard.network.standaloneSubtitle')"
+        icon="pi pi-desktop"
+        severity="secondary"
+        click-action="/assets?network_status=standalone"
+      />
+      <DashboardCard
+        :value="formatTotal(networkCounts.not_on_network)"
+        :loading="!loaded.stats"
+        :label="t('assets.networkStatus.not_on_network')"
+        :subtitle="t('dashboard.network.notOnNetworkSubtitle')"
+        icon="pi pi-ban"
+        severity="warning"
+        click-action="/assets?network_status=not_on_network"
+      />
+    </div>
+
     <!-- 1. EXPOSURE - "Dove sono esposto" -->
     <div class="dashboard-section">
       <SectionHeader
@@ -297,6 +328,7 @@ const complianceSummary = ref({
   sl_gap_summary: { zones_with_gap: 0, average_gap: 0, max_gap: 0 }
 })
 const totals = ref({ total_assets: 0, total_asset_types: 0, total_sites: 0, newly_added_assets: 0 })
+const networkCounts = ref({ on_network: 0, standalone: 0, not_on_network: 0 })
 
 // "Newly Added Assets" counts the assets created in the last 7 days
 const NEW_ASSETS_DAYS = 7
@@ -377,6 +409,7 @@ const loadDashboardData = () => {
         total_sites: data.total_sites || 0,
         newly_added_assets: data.newly_added_assets || 0
       }
+      networkCounts.value = { on_network: 0, standalone: 0, not_on_network: 0, ...(data.network_status_counts || {}) }
     }),
     fill('exposure', api.getExposureSummary(), data => { exposureData.value = data }),
     fill('reviews', api.getReviewsSummary(), data => { reviewsSummary.value = data }),

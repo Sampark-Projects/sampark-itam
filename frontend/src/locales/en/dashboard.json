@@ -10,6 +10,11 @@
     "activeAssets": "Active Assets",
     "inactiveAssets": "Inactive Assets"
   },
+  "network": {
+    "onNetworkSubtitle": "Has an interface with an IP address",
+    "standaloneSubtitle": "No network interface",
+    "notOnNetworkSubtitle": "Interfaces but no IP address"
+  },
   "totals": {
     "totalAssets": "Total Assets",
     "assetTypes": "Total Asset Types",

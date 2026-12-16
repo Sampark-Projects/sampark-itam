@@ -134,6 +134,7 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
     rack_face: Optional[str] = Field(None, description="front or rear")
     airflow: Optional[str] = None
     interfaces: Optional[List[AssetInterface]] = None
+    network_status: Optional[str] = Field(None, description="on_network, not_on_network or standalone, derived from the interfaces")
     manufacturer: Optional[ManufacturerSchema] = None
     site: Optional[Site] = None
     asset_type: Optional[AssetType] = None

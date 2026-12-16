@@ -56,6 +56,16 @@
         filter
         style="min-width: 150px"
       />
+      <Dropdown
+        id="filter_network_status"
+        v-model="filters.network_status.value"
+        :options="networkStatusOptions"
+        optionLabel="label"
+        optionValue="value"
+        :placeholder="t('assets.strings.filterbyNetwork')"
+        showClear
+        style="min-width: 150px"
+      />
       <Button 
         icon="pi pi-filter" 
         :label="showAdvanced ? t('common.actions.hide') : t('assets.strings.advancedFilters')"
@@ -199,6 +209,12 @@ const sortedManufacturers = computed(() => byName(props.manufacturers))
 // the Line filter only shows when the tenant has lines
 const sortedLines = computed(() => byName(props.lines))
 const sortedSuppliers = computed(() => byName(props.suppliers))
+// derived from the interfaces and their IP addresses (see Asset.network_status in the backend)
+const networkStatusOptions = computed(() => [
+  { value: 'on_network', label: t('assets.networkStatus.on_network') },
+  { value: 'standalone', label: t('assets.networkStatus.standalone') },
+  { value: 'not_on_network', label: t('assets.networkStatus.not_on_network') }
+])
 // contacts have first and last name instead of a name
 const sortedContacts = computed(() =>
   props.contacts

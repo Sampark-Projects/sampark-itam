@@ -9,6 +9,12 @@
           @click="$emit('back')"
         />
         <h1 class="asset-title">{{ asset.name }}</h1>
+        <Tag
+          v-if="asset.network_status"
+          :value="t('assets.networkStatus.' + asset.network_status)"
+          :severity="networkStatusSeverity"
+          class="network-status-tag"
+        />
       </div>
       <div class="asset-meta">
         <Tag v-if="asset.status?.name" :value="asset.status.name" :style="{ background: asset.status?.color || 'var(--sk-primary)', color: '#fff' }" />
@@ -107,6 +113,8 @@ const purdueLevelDisplay = computed(() => {
 })
 
 // Computed properties
+// on network: green, not on network: amber, standalone: neutral
+const networkStatusSeverity = computed(() => ({ on_network: 'success', not_on_network: 'warning' }[props.asset?.network_status] || 'secondary'))
 const hasFloorplan = computed(() => !!(props.asset?.location?.floorplan?.id))
 
 // Methods
