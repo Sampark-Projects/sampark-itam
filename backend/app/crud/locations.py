@@ -13,11 +13,13 @@ def get_location(db: Session, location_id: uuid.UUID) -> Optional[Location]:
     return db.query(Location).filter(Location.id == location_id).first()
 
 
-def get_locations(db: Session, tenant_id: uuid.UUID, skip: int = 0, limit: int = 100):
-    """List all locations of a tenant with pagination"""
+def get_locations(db: Session, tenant_id: uuid.UUID, skip: int = 0, limit: int = 100, site_id=None):
+    """List all locations of a tenant with pagination (only those of one site when site_id is given)"""
+    q = db.query(Location).filter(Location.tenant_id == tenant_id, Location.deleted_at.is_(None))
+    if site_id:
+        q = q.filter(Location.site_id == site_id)
     return (
-        db.query(Location)
-        .filter(Location.tenant_id == tenant_id, Location.deleted_at.is_(None))
+        q
         .options(joinedload(Location.floorplan), joinedload(Location.site), joinedload(Location.area))
         # a fixed order: without one a page of the list can skip or repeat rows (new imports went missing)
         .order_by(Location.name, Location.id)

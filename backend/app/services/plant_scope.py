@@ -63,6 +63,7 @@ def _apply_scope(state):
     from app.models.site import Site
     from app.models.location import Location
     from app.models.area import Area
+    from app.models.line import Line
 
     visible_assets = select(Asset.id).where(Asset.site_id.in_(ids)).scalar_subquery()
     options = [
@@ -70,6 +71,7 @@ def _apply_scope(state):
         with_loader_criteria(Site, Site.id.in_(ids), include_aliases=True),
         with_loader_criteria(Location, Location.site_id.in_(ids), include_aliases=True),
         with_loader_criteria(Area, Area.site_id.in_(ids), include_aliases=True),
+        with_loader_criteria(Line, Line.site_id.in_(ids), include_aliases=True),
     ]
     for model in _models_with_asset_id():
         options.append(with_loader_criteria(model, model.asset_id.in_(visible_assets), include_aliases=True))
