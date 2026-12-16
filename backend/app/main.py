@@ -157,6 +157,7 @@ from app.routers import suppliers
 from app.routers import manufacturers
 from app.routers import locations
 from app.routers import areas
+from app.routers import lines
 from app.routers import assets
 from app.routers import asset_photos
 from app.routers import asset_documents
@@ -260,6 +261,7 @@ app.include_router(suppliers.router, tags=["suppliers"])
 app.include_router(manufacturers.router, tags=["manufacturers"])
 app.include_router(locations.router, tags=["locations"])
 app.include_router(areas.router, tags=["areas"])
+app.include_router(lines.router, tags=["lines"])
 app.include_router(assets.router, tags=["assets"])
 app.include_router(asset_reviews.router, tags=["asset_reviews"])
 app.include_router(notifications.router, tags=["notifications"])

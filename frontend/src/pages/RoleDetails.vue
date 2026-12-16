@@ -163,6 +163,7 @@ const sections = [
   { key: 'assets', label: t('roles.sections.assets'), category: 'inventory' },
   { key: 'sites', label: t('roles.sections.sites'), category: 'inventory' },
   { key: 'areas', label: t('roles.sections.areas'), category: 'inventory' },
+  { key: 'lines', label: t('roles.sections.lines'), category: 'inventory' },
   { key: 'locations', label: t('roles.sections.locations'), category: 'inventory' },
   { key: 'suppliers', label: t('roles.sections.suppliers'), category: 'inventory' },
   { key: 'contacts', label: t('roles.sections.contacts'), category: 'inventory' },

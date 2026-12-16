@@ -1,0 +1,32 @@
+{
+  "title": "Lines",
+  "description": "A line is a group of assets that work together as one production or process flow. Using lines is optional.",
+  "messages": {
+    "fetchError": "Error loading lines",
+    "created": "Line created successfully",
+    "createError": "Error creating line",
+    "updated": "Line updated successfully",
+    "updateError": "Error updating line",
+    "deleted": "Line moved to trash",
+    "deleteError": "Error deleting line",
+    "restored": "Line restored successfully",
+    "restoreError": "Error restoring line",
+    "hardDeleted": "Line permanently deleted. Its assets were kept and no longer have a line.",
+    "hardDeleteError": "Error permanently deleting line"
+  },
+  "fields": {
+    "name": "Line name",
+    "type": "Line type",
+    "area": "Area",
+    "assets": "Assets"
+  },
+  "placeholders": {
+    "type": "e.g. Assembly, Machining, Packaging",
+    "noArea": "No area"
+  },
+  "validation": {
+    "name": "Name is required",
+    "code": "Code is required",
+    "site": "Site is required"
+  }
+}

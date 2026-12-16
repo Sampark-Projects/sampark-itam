@@ -225,6 +225,18 @@ def validate_parent_asset(
         current = db.query(Asset.parent_asset_id).filter(Asset.id == current).scalar()
 
 
+def validate_line(db: Session, tenant_id: uuid.UUID, line_id: Optional[uuid.UUID]) -> None:
+    """An asset can only point to a live line of its own tenant (no line is always fine)."""
+    if line_id is None:
+        return
+    from app.models.line import Line
+    found = db.query(Line.id).filter(
+        Line.id == line_id, Line.tenant_id == tenant_id, Line.deleted_at == None
+    ).first()
+    if not found:
+        raise ErrorCodeException(status_code=400, error_code=ErrorCode.LINE_NOT_FOUND)
+
+
 import re as _re
 
 # An asset type is a controller type when its name has one of these words (PLC, Safety PLC, Robot Controller, DCS, RTU, Industrial PC ...)
@@ -362,6 +374,7 @@ def create_asset(db: Session, asset_in: AssetCreate, tenant_id: uuid.UUID) -> As
     # the description is the note written in the rich-text editor: keep its formatting
     data = sanitize_rich_text_fields(data, ["description"])
     validate_parent_asset(db, tenant_id, data.get("parent_asset_id"))
+    validate_line(db, tenant_id, data.get("line_id"))
     validate_controller_asset(db, tenant_id, data.get("controller_asset_id"), data.get("site_id"))
     check_url_fields(db, data.get("asset_type_id"), data.get("custom_fields"))
     from app.services.workflow_service import check_manual_status_change
@@ -418,6 +431,8 @@ def update_asset(
         ["notes"],
     )
     update_data = sanitize_rich_text_fields(update_data, ["description"])
+    if "line_id" in update_data:
+        validate_line(db, tenant_id, update_data["line_id"])
     if "parent_asset_id" in update_data:
         validate_parent_asset(db, tenant_id, update_data["parent_asset_id"], asset_id=db_asset.id)
     if "controller_asset_id" in update_data or ("site_id" in update_data and db_asset.controller_asset_id):

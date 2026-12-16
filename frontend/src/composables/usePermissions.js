@@ -92,6 +92,7 @@ export function usePermissions() {
     const allSections = [
       // Sezioni esistenti
       'users', 'roles', 'assets', 'locations', 'sites', 'areas',
+      'lines',
       'suppliers', 'manufacturers', 'contacts', 'audit_logs',
       'asset_types', 'asset_statuses', 'asset_documents', 'asset_photos',
       'locations_floormap', 'utility', 'reset_user_password',

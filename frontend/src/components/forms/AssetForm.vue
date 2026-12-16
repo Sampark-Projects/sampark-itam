@@ -172,6 +172,7 @@ const {
   name: '',
   site_id: null,
   location_id: null,
+  line_id: null,
   manufacturer_id: null,
   asset_type_id: null,
   status_id: null,

@@ -292,6 +292,7 @@ const permissionSections = {
   assets: { levels: [...createStandardLevels(), { value: 4, label: t('roles.permissions.bulk'), description: t('roles.permissions.bulkDescription') }], category: 'inventory' },
   sites: { levels: createStandardLevels(), category: 'inventory' },
   areas: { levels: createStandardLevels(), category: 'inventory' },
+  lines: { levels: createStandardLevels(), category: 'inventory' },
   locations: { levels: createStandardLevels(), category: 'inventory' },
   suppliers: { levels: createStandardLevels(), category: 'inventory' },
   contacts: { levels: createStandardLevels(), category: 'inventory' },

@@ -407,7 +407,15 @@ const loadSavedColumns = () => {
   try {
     const saved = localStorage.getItem(`${props.storageKey}_columns`)
     if (saved) {
-      selectedColumns.value = JSON.parse(saved)
+      const savedColumns = JSON.parse(saved)
+      // columns added to the table after the selection was saved are shown, not silently hidden:
+      // `_known` lists the columns that existed when it was saved (columns flagged addedLater did not exist before)
+      const knownRaw = localStorage.getItem(`${props.storageKey}_columns_known`)
+      const known = new Set(knownRaw ? JSON.parse(knownRaw) : props.columns.filter(c => !c.addedLater).map(c => c.field))
+      const have = new Set(savedColumns.map(c => c.field))
+      const added = props.columns.filter(c => !known.has(c.field) && !have.has(c.field))
+      // an empty saved list means "all columns"
+      selectedColumns.value = savedColumns.length ? [...savedColumns, ...added] : [...props.columns]
     } else {
       // Se non c’è nulla salvato, seleziona tutte
       selectedColumns.value = [...props.columns];
@@ -423,6 +431,7 @@ watch(selectedColumns, (newColumns) => {
   if (props.storageKey) {
     try {
       localStorage.setItem(`${props.storageKey}_columns`, JSON.stringify(newColumns))
+      localStorage.setItem(`${props.storageKey}_columns_known`, JSON.stringify(props.columns.map(c => c.field)))
     } catch (error) {
       console.warn('Error saving columns:', error)
     }

@@ -18,6 +18,7 @@
         </span>
         <span class="chip"><i class="pi pi-building"></i>{{ asset.site?.name || t('common.strings.na') }}</span>
         <span class="chip" v-if="asset.area_name"><i class="pi pi-map-marker"></i>{{ asset.area_name }}</span>
+        <span class="chip" v-if="asset.line_name"><i class="pi pi-share-alt"></i>{{ asset.line_name }}</span>
         <CriticalityBadge
           v-if="asset.business_criticality"
           :value="asset.business_criticality"

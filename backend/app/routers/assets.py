@@ -111,7 +111,7 @@ def _apply_asset_filters(
     query, db, tenant_id, *, status_id=None, site_id=None, area_id=None, location_id=None,
     asset_type_id=None, global_search=None, business_criticality=None,
     risk_score_min=None, risk_score_max=None, has_critical_vulns=None,
-    manufacturer_id=None, supplier_id=None, contact_id=None,
+    manufacturer_id=None, supplier_id=None, contact_id=None, line_id=None,
 ):
     """Filters shared by the asset list and the asset export, so an export of a filtered
     view always contains exactly the assets the list shows."""
@@ -124,6 +124,8 @@ def _apply_asset_filters(
         # a plant includes the assets of its units
         from app.services import site_tree
         query = query.filter(Asset.site_id.in_(site_tree.subtree_ids(db, tenant_id, site_id)))
+    if line_id:
+        query = query.filter(Asset.line_id == line_id)
     if area_id:
         query = query.filter(Asset.area_id == area_id)
     if location_id:
@@ -194,6 +196,7 @@ def _apply_asset_sort(query, sort_by, sort_order):
     from app.models.asset_status import AssetStatus
     from app.models.asset_type import AssetType
     from app.models.manufacturer import Manufacturer
+    from app.models.line import Line
 
     own_columns = {
         "name": Asset.name, "tag": Asset.tag, "model": Asset.model,
@@ -203,6 +206,7 @@ def _apply_asset_sort(query, sort_by, sort_order):
     joined_columns = {
         "site.name": (Site, Asset.site_id, Site.name),
         "area_name": (Area, Asset.area_id, Area.name),
+        "line_name": (Line, Asset.line_id, Line.name),
         "location.name": (Location, Asset.location_id, Location.name),
         "status.name": (AssetStatus, Asset.status_id, AssetStatus.name),
         "manufacturer.name": (Manufacturer, Asset.manufacturer_id, Manufacturer.name),
@@ -253,6 +257,7 @@ def list_assets(
     status_id: Optional[uuid.UUID] = None,
     site_id: Optional[uuid.UUID] = None,
     area_id: Optional[uuid.UUID] = None,
+    line_id: Optional[uuid.UUID] = None,
     location_id: Optional[uuid.UUID] = None,
     asset_type_id: Optional[uuid.UUID] = None,
     manufacturer_id: Optional[uuid.UUID] = None,
@@ -297,6 +302,7 @@ def list_assets(
             selectinload(Asset.manufacturer),
             selectinload(Asset.asset_type),
             selectinload(Asset.area),  # PERFORMANCE: Carica area qui per evitare N+1
+            selectinload(Asset.line),
             # Serialized by the Asset schema: one batched query each instead of one per asset
             selectinload(Asset.documents),
             selectinload(Asset.photos),
@@ -307,7 +313,7 @@ def list_assets(
 
     query = _apply_asset_filters(
         query, db, current_user.tenant_id,
-        status_id=status_id, site_id=site_id, area_id=area_id, location_id=location_id,
+        status_id=status_id, site_id=site_id, area_id=area_id, location_id=location_id, line_id=line_id,
         asset_type_id=asset_type_id, global_search=global_search,
         business_criticality=business_criticality, risk_score_min=risk_score_min,
         risk_score_max=risk_score_max, has_critical_vulns=has_critical_vulns,
@@ -341,6 +347,9 @@ def list_assets(
             if asset.area:
                 asset_dict["area_name"] = asset.area.name
                 asset_dict["area_code"] = asset.area.code
+            if asset.line:
+                asset_dict["line_name"] = asset.line.name
+                asset_dict["line_code"] = asset.line.code
             
             # Assicurati che le interfacce siano incluse (potrebbero non essere serializzate automaticamente)
             if asset.interfaces:
@@ -379,6 +388,7 @@ def export_assets(
     status_id: Optional[uuid.UUID] = None,
     site_id: Optional[uuid.UUID] = None,
     area_id: Optional[uuid.UUID] = None,
+    line_id: Optional[uuid.UUID] = None,
     location_id: Optional[uuid.UUID] = None,
     asset_type_id: Optional[uuid.UUID] = None,
     manufacturer_id: Optional[uuid.UUID] = None,
@@ -408,12 +418,13 @@ def export_assets(
             selectinload(Asset.manufacturer),
             selectinload(Asset.asset_type),
             selectinload(Asset.area),
+            selectinload(Asset.line),
         )
         .filter(Asset.tenant_id == current_user.tenant_id, Asset.deleted_at == None)
     )
     query = _apply_asset_filters(
         query, db, current_user.tenant_id,
-        status_id=status_id, site_id=site_id, area_id=area_id, location_id=location_id,
+        status_id=status_id, site_id=site_id, area_id=area_id, location_id=location_id, line_id=line_id,
         asset_type_id=asset_type_id, global_search=global_search,
         business_criticality=business_criticality, risk_score_min=risk_score_min,
         risk_score_max=risk_score_max, has_critical_vulns=has_critical_vulns,
@@ -548,6 +559,7 @@ def get_assets_for_network_map(
             joinedload(Asset.manufacturer),
             joinedload(Asset.asset_type),
             selectinload(Asset.area),
+            selectinload(Asset.line),
         )
         .filter(Asset.tenant_id == current_user.tenant_id, Asset.deleted_at == None)
         .order_by(Asset.id)  # stable order so skip/limit never overlap
@@ -620,6 +632,9 @@ def get_assets_for_network_map(
         if asset.area:
             asset_dict["area_name"] = asset.area.name
             asset_dict["area_code"] = asset.area.code
+        if asset.line:
+            asset_dict["line_name"] = asset.line.name
+            asset_dict["line_code"] = asset.line.code
 
         result.append(asset_dict)
     
@@ -1632,6 +1647,13 @@ def get_asset(
             # Assegna direttamente i campi dell'area all'asset
             asset.area_name = area.name
             asset.area_code = area.code
+
+    if asset.line_id:
+        from app.models.line import Line
+        line = db.query(Line).filter(Line.id == asset.line_id).first()
+        if line:
+            asset.line_name = line.name
+            asset.line_code = line.code
 
     # DCIM: the names of the rack and the device type (two small queries, only when the asset has them)
     if asset.rack_id:
