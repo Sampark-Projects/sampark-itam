@@ -1,5 +1,6 @@
 import uuid
-from typing import List
+from pydantic import BaseModel
+from typing import List, Optional
 from datetime import datetime
 import csv
 from fastapi import UploadFile, File, Body
@@ -100,10 +101,11 @@ def create_location(
 def list_locations(
     skip: int = Query(0, ge=0),
     limit: int = Query(5000, ge=1),
+    site_id: Optional[uuid.UUID] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    locations = crud_locations.get_locations(db, current_user.tenant_id, skip, limit)
+    locations = crud_locations.get_locations(db, current_user.tenant_id, skip, limit, site_id=site_id)
     
     # Costruisci manualmente la risposta con il nome dell'area
     result = []
@@ -144,6 +146,9 @@ def update_location(
         )
     # Update only provided fields
     update_data = location.model_dump(exclude_unset=True)
+    if "site_id" in update_data and update_data["site_id"] is None:
+        # the site is required: an empty one is a clear 422, not a database error
+        raise HTTPException(status_code=422, detail="The site is required")
     if update_data.get("code"):
         _check_code_free(db, current_user.tenant_id, update_data["code"], except_id=db_location.id)
     for key, value in update_data.items():
@@ -290,10 +295,25 @@ def hard_delete_location(
     db.commit()
 
 
+class ExportIds(BaseModel):
+    ids: List[uuid.UUID]
+
+
+@router.post("/export")
+def export_locations_filtered(
+    body: ExportIds,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Same CSV, for the records the list shows (the ids travel in the body: a long list does not fit a URL)."""
+    return export_locations_csv(current_user=current_user, db=db, ids=body.ids)
+
+
 @router.get("/export")
 def export_locations_csv(
-    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+    ids: Optional[List[uuid.UUID]] = Query(None),
 ):
+    """CSV of every record, or only the records in `ids` (the ones the list shows with its filters)."""
     locations = (
         db.query(Location)
         .filter(
@@ -302,6 +322,9 @@ def export_locations_csv(
         )
         .all()
     )
+    if ids:
+        wanted = set(ids)
+        locations = [r for r in locations if r.id in wanted]
     site_map = {
         s.id: s.code
         for s in db.query(Site)

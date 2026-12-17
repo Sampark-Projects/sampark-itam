@@ -47,6 +47,57 @@ def _rel_dict(obj, *fields):
     return data
 
 
+# every other field of the asset that the sheet shows in its "details" blocks: (group, key)
+_DETAIL_FIELDS = [
+    ("lifecycle", "safety_relevance"), ("lifecycle", "requisition_number"), ("lifecycle", "purchase_order_number"),
+    ("lifecycle", "purchase_date"), ("lifecycle", "purchase_cost"), ("lifecycle", "cost_currency"),
+    ("lifecycle", "expected_delivery_date"), ("lifecycle", "received_date"), ("lifecycle", "commissioned_date"),
+    ("lifecycle", "acceptance_date"), ("lifecycle", "acceptance_signed_by"), ("lifecycle", "warranty_expiry_date"),
+    ("lifecycle", "amc_expiry_date"), ("lifecycle", "support_expiry_date"), ("lifecycle", "licence_expiry_date"),
+    ("lifecycle", "plant_owner"), ("lifecycle", "amc_partner"), ("lifecycle", "disposal_method"),
+    ("lifecycle", "disposal_date"), ("lifecycle", "disposal_reference"), ("lifecycle", "archived_at"),
+    ("lifecycle", "order_mismatch_note"),
+    ("security", "security_level_target"), ("security", "security_level_achieved"),
+    ("security", "isa62443_compliance_status"), ("security", "isa62443_last_assessment"),
+    ("review", "last_review_date"), ("review", "next_review_date"), ("review", "review_status"),
+    ("review", "review_interval_months"), ("review", "review_notes"),
+    ("placement", "rack_position"), ("placement", "rack_face"), ("placement", "airflow"), ("placement", "map_x"), ("placement", "map_y"),
+]
+
+
+def _more_details(db: Session, asset: Asset) -> Dict[str, Any]:
+    """Fields, vulnerabilities and maintenance that the first version of the sheet left out."""
+    from app.models.change_maintenance import MaintenanceRecord
+    from app.models import DcimRack
+
+    groups: Dict[str, Dict[str, Any]] = {}
+    for group, key in _DETAIL_FIELDS:
+        groups.setdefault(group, {})[key] = getattr(asset, key, None)
+    rack = db.query(DcimRack.name).filter(DcimRack.id == asset.rack_id).scalar() if asset.rack_id else None
+    groups.setdefault("placement", {})["rack"] = rack
+    groups["general"] = {
+        "parent_asset": _rel_name(asset.parent),
+        "controller_asset": _rel_name(asset.controller),
+        "update_status": asset.update_status,
+    }
+    vulns = []
+    for av in (asset.vulnerabilities or []):
+        v = av.vulnerability
+        if not v:
+            continue
+        vulns.append({
+            "cve_id": v.cve_id, "title": v.title, "severity": v.severity, "cvss": v.cvss_v3_score,
+            "status": av.status, "patched_date": av.patched_date,
+        })
+    maint = []
+    for m in (db.query(MaintenanceRecord).filter(MaintenanceRecord.asset_id == asset.id).order_by(MaintenanceRecord.created_at.desc()).limit(50).all()):
+        maint.append({
+            "kind": m.kind, "status": m.status, "title": m.title, "due_date": m.due_date, "performed_on": m.performed_on,
+            "performed_by": m.performed_by, "vendor": m.vendor, "cost": f"{m.cost_amount} {m.cost_currency or ''}".strip() if m.cost_amount is not None else None,
+        })
+    return {"detail_groups": groups, "vulnerabilities": vulns, "maintenance": maint}
+
+
 def asset_to_print_dict(
     db: Session,
     asset: Asset,
@@ -85,6 +136,7 @@ def asset_to_print_dict(
         )
 
     return {
+        **_more_details(db, asset),
         "id": asset.id,
         "tenant_id": asset.tenant_id,
         "name": asset.name,

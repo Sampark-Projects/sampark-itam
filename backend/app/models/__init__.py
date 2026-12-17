@@ -3,6 +3,7 @@ from .tenant import Tenant
 from .user import User
 from .site import Site
 from .area import Area
+from .line import Line
 from .asset_type import AssetType
 from .asset_tag_rule import AssetTagRule
 from .lifecycle import LifecycleAlertSettings, AssetExpiryAlertSent, VendorLifecycleEntry, AssetCostEntry

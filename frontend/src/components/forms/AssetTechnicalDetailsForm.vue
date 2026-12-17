@@ -25,6 +25,13 @@
 
         <div class="col-12 md:col-6">
           <div class="p-field">
+            <label for="model">{{ t('assets.fields.model') }}</label>
+            <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.fields.model') })" id="model" v-model="form.model" class="w-full" maxlength="100" />
+          </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <div class="p-field">
             <label for="firmware_version">{{ t('assets.fields.firmwareVersion') }}</label>
             <InputText :placeholder="t('common.placeholders.enter', { field: t('assets.fields.firmwareVersion') })" id="firmware_version" v-model="form.firmware_version" class="w-full" />
           </div>
@@ -46,7 +53,7 @@
             />
             <div class="mt-2 flex align-items-center">
               <InputText id="new_protocol" v-model="newProtocol" :placeholder="t('assets.actions.addProtocol')" @keyup.enter="addProtocol" class="mr-2" style="width:200px" />
-              <Button label="+" @click="addProtocol" size="small" />
+              <Button type="button" icon="pi pi-plus" :label="t('common.actions.add')" @click="addProtocol" size="small" class="add-protocol-btn" />
             </div>
             <small class="text-gray-600">
               {{ t('assets.strings.protocolsNote') }}
@@ -169,6 +176,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.add-protocol-btn { width: auto !important; flex: 0 0 auto; gap: 0.35rem; }
 .tag-hint {
   display: block;
   margin-top: 0.25rem;

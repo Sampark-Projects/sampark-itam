@@ -22,6 +22,7 @@
     </div>
 
       <BaseDataTable
+      :totalLabel="$t('common.messages.totalAreas')"
         :data="areaRows"
         :loading="loading"
         :columns="columns"

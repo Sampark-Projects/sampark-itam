@@ -67,7 +67,8 @@ import { usePermissions } from '../../../composables/usePermissions'
 import { apiErrorText } from '../../../utils/money'
 
 // kind: prefixes, ip-addresses or vlans (the names of the API); exportParams: filters of the export (vrf_id, global_table)
-const props = defineProps({ kind: { type: String, required: true }, exportParams: { type: Object, default: () => ({}) } })
+// exportIds: async function of the page that returns the ids of the records its filters show (null = no filter, export all)
+const props = defineProps({ kind: { type: String, required: true }, exportParams: { type: Object, default: () => ({}) }, exportIds: { type: Function, default: null } })
 const emit = defineEmits(['imported', 'error'])
 const { t } = useI18n()
 const { canBulkOperate } = usePermissions()
@@ -102,7 +103,8 @@ function onFile(event) { file.value = event.target.files?.[0] || null; changed()
 async function download() {
   exporting.value = true
   try {
-    const res = await api.exportIpamCsv(props.kind, props.exportParams)
+    const ids = props.exportIds ? await props.exportIds() : null
+    const res = await api.exportIpamCsv(props.kind, props.exportParams, ids)
     const url = URL.createObjectURL(new Blob([res.data], { type: 'text/csv' }))
     const link = document.createElement('a')
     link.href = url

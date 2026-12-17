@@ -232,6 +232,16 @@ def _apply_group(row: IpamFhrpGroup, values: dict) -> None:
         row.auth_key_encrypted = encrypt_secret(key) if key else None
 
 
+def _check_group_unique(db: Session, tenant_id, values: dict, exclude_id=None) -> None:
+    """One group per protocol and group id: a second VRRP 10 could not be told from the first."""
+    query = db.query(IpamFhrpGroup.id).filter(
+        IpamFhrpGroup.tenant_id == tenant_id, IpamFhrpGroup.protocol == values["protocol"], IpamFhrpGroup.group_id == values["group_id"])
+    if exclude_id is not None:
+        query = query.filter(IpamFhrpGroup.id != exclude_id)
+    if query.first():
+        raise bad(f"An FHRP group with protocol {values['protocol']} and group ID {values['group_id']} already exists", 409)
+
+
 @router.get("/fhrp-groups")
 def list_fhrp_groups(
     search: Optional[str] = Query(None, max_length=100), protocol: Optional[str] = Query(None, max_length=20),
@@ -262,6 +272,7 @@ def list_fhrp_groups(
 @router.post("/fhrp-groups")
 def create_fhrp_group(data: FhrpGroupIn, audit: AuditContext = Depends(), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     values = _group_values(data)
+    _check_group_unique(db, current_user.tenant_id, values)
     row = IpamFhrpGroup(tenant_id=current_user.tenant_id, created_by=current_user.id, **{k: v for k, v in values.items() if k != "_key"})
     _apply_group(row, {"_key": values["_key"]})
     db.add(row)
@@ -294,6 +305,9 @@ def update_fhrp_group(group_id: uuid.UUID, data: FhrpGroupIn, audit: AuditContex
                       current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     row = get_owned(db, IpamFhrpGroup, current_user.tenant_id, group_id, "FHRP group")
     values = _group_values(data)
+    if (values["protocol"], values["group_id"]) != (row.protocol, row.group_id):
+        # only a changed protocol / group id is checked, so an older duplicate can still be edited
+        _check_group_unique(db, current_user.tenant_id, values, exclude_id=row.id)
     old = snapshot(row, GROUP_FIELDS)
     _apply_group(row, values)
     db.commit()

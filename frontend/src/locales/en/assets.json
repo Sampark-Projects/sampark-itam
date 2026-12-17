@@ -34,6 +34,8 @@
     "firmwareVersion": "Firmware Version",
     "firmware": "Firmware",
     "manufacturer": "Manufacturer",
+    "line": "Line",
+    "supplier": "Supplier",
     "assetType": "Asset Type",
     "type": "Type",
     "status": "Status",
@@ -117,6 +119,11 @@
     "addProtocol": "Add Protocol",
     "protocolPlaceholder": "Select supported protocols"
   },
+  "networkStatus": {
+    "on_network": "On Network",
+    "standalone": "Standalone",
+    "not_on_network": "Not on Network"
+  },
   "strings": {
     "totalAssets": "Total assets",
     "filterbyStatus": "Filter by status",
@@ -127,7 +134,15 @@
     "exportFilteredHint": "Export the {count} assets matching the current filters",
     "filterbyLocation": "Filter by location",
     "filterbyManufacturer": "Filter by manufacturer",
+    "filterbyLine": "Filter by line",
     "filterbySupplier": "Filter by supplier",
+    "owners": "Owners",
+    "ownersLabel": "Owners / contacts",
+    "ownersPlaceholder": "Search and select contacts",
+    "filterbyContact": "Filter by owner / contact",
+    "filterbyNetwork": "Filter by network",
+    "networkFilterLabel": "Network",
+    "contactFilterLabel": "Owner",
     "advancedFilters": "Advanced filters",
     "networkInterfacesSummary": "Network interfaces ({count})",
     "networkConnection": "Network Connection",
@@ -517,6 +532,7 @@
   "notes": {
     "title": "Note",
     "addNote": "Add note",
+    "cannotBeEmpty": "Note cannot be empty",
     "noNotes": "No notes associated",
     "removeNote": "Remove note",
     "newNote": "New note",

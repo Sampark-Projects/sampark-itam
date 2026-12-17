@@ -32,6 +32,7 @@
     </div>
 
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalRoles')"
       :data="filteredRoles"
       :loading="loading"
       :columns="columnOptions"

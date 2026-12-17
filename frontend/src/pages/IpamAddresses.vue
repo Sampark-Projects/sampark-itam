@@ -7,7 +7,7 @@
     <div class="page-header">
       <h1>{{ t('ipam.addresses.title') }}</h1>
       <div class="flex gap-2">
-        <IpamCsvTools kind="ip-addresses" @imported="onImported" @error="text => message = { severity: 'error', text }" />
+        <IpamCsvTools kind="ip-addresses" :export-ids="exportIds" @imported="onImported" @error="text => message = { severity: 'error', text }" />
         <Button v-if="canBulkOperate('ipam')" :label="t('ipam.addresses.importButton')" icon="pi pi-download" outlined @click="importOpen = true" />
         <Button v-if="canWrite('ipam')" :label="t('ipam.addresses.new')" icon="pi pi-plus" severity="success" @click="openForm(null)" />
       </div>
@@ -26,6 +26,7 @@
       <Dropdown v-model="assigned" :options="assignedOptions" optionLabel="label" optionValue="value" showClear :placeholder="t('ipam.addresses.anyAssignment')" class="filter" @change="reload" />
     </div>
 
+    <div class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2"><i class="pi pi-info-circle"></i>{{ $t('common.messages.totalAddresses') }} <strong>{{ total }}</strong></div>
     <DataTable :value="items" :loading="loading" dataKey="id" lazy paginator :rows="rows" :first="first" :totalRecords="total"
                :rowsPerPageOptions="[25, 50, 100]" @page="onPage">
       <template #empty>{{ t('common.messages.noData') }}</template>
@@ -78,6 +79,7 @@ import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import api from '@/api/api'
+import { filteredIds } from '../utils/exportIds'
 import IpamAddressForm from '../components/forms/IpamAddressForm.vue'
 import IpamCsvTools from '../components/features/ipam/IpamCsvTools.vue'
 import IpamInterfaceImport from '../components/features/ipam/IpamInterfaceImport.vue'
@@ -108,6 +110,10 @@ const formOpen = ref(false)
 const editing = ref(null)
 
 let request = 0
+// ids of the addresses the filters show: the export covers exactly those
+const exportIds = () => filteredIds(api.getIpamAddresses, { search: search.value.trim() || undefined, within: within.value.trim() || undefined, vrf_id: vrf.value || undefined, status: status.value || undefined, assigned: assigned.value !== null ? assigned.value : undefined },
+  !!(search.value.trim() || within.value.trim() || vrf.value || status.value || assigned.value !== null))
+
 async function load() {
   const mine = ++request
   loading.value = true

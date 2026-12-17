@@ -37,6 +37,7 @@
     </div>
     
     <BaseDataTable
+      :totalLabel="$t('common.messages.totalLocations')"
       :data="filteredLocations"
       :loading="loading"
       :columns="columnOptions"
@@ -79,17 +80,6 @@
         />
       </template>
 
-      <template #actions>
-        <Button 
-          v-if="!trashMode && canWrite('locations')"
-          :label="t('common.actions.bulkEdit')" 
-          icon="pi pi-pencil" 
-          severity="warning"
-          :disabled="!selectedLocations.length" 
-          @click="openBulkEditDialog" 
-        />
-      </template>
-      
       <template #body-actions="{ data }">
         <RowActionsMenu :items="[
           { label: t('common.actions.view'), icon: 'pi pi-eye', visible: !trashMode, command: () => viewLocation(data.id) },
@@ -124,56 +114,6 @@
         :floorplan="editingLocation.floorplan"
         @uploaded="fetchLocations"
       />
-    </BaseDialog>
-
-    <BaseDialog
-      v-model:visible="showBulkDialog"
-      :title="t('common.actions.bulkEdit')"
-      :showFooter="false"
-      @close="closeBulkDialog"
-    >
-      <div class="bulk-edit-form">
-        <div class="mb-4">
-          <p class="text-sm text-gray-600">
-            {{ t('common.actions.bulkEditInfo', { count: selectedLocations.length }) }}
-          </p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('common.fields.site') }}</label>
-            <Dropdown
-              v-model="bulkData.site_id"
-              :options="siteOptions"
-              option-label="name"
-              option-value="id"
-              :placeholder="t('common.strings.select')"
-              class="w-full"
-            />
-          </div>
-          
-          <div class="field">
-            <label class="block text-sm font-medium mb-2">{{ t('locations.fields.area') }}</label>
-            <InputText
-              v-model="bulkData.area"
-              :placeholder="t('locations.fields.area')"
-              class="w-full"
-            />
-          </div>
-        </div>
-        
-        <div class="flex justify-end gap-2 mt-6">
-          <Button 
-            :label="t('common.actions.cancel')" 
-            severity="secondary"
-            @click="closeBulkDialog" 
-          />
-          <Button 
-            :label="t('common.actions.save')" 
-            @click="saveBulkEdit" 
-          />
-        </div>
-      </div>
     </BaseDialog>
 
     <LocationImportDialog
@@ -346,13 +286,6 @@ const trashMode = ref(false)
 
 // Import/Export
 
-// Bulk edit
-const showBulkDialog = ref(false)
-const bulkData = ref({
-  site_id: null,
-  area: ''
-})
-
 // Floorplan
 const showFloorplanDialog = ref(false)
 const showImportDialog = ref(false)
@@ -481,41 +414,6 @@ function openEditDialog(location) {
   // Load all areas when opening edit dialog
   fetchAreas()
   openEdit(t('common.actions.edit'), location)
-}
-
-function openBulkEditDialog() {
-  bulkData.value = {
-    site_id: null,
-    area: ''
-  }
-  showBulkDialog.value = true
-}
-
-function closeBulkDialog() {
-  showBulkDialog.value = false
-  selectedLocations.value = []
-}
-
-async function saveBulkEdit() {
-  const updates = {}
-  if (bulkData.value.site_id !== null) updates.site_id = bulkData.value.site_id
-  if (bulkData.value.area !== '') updates.area = bulkData.value.area
-  
-  if (Object.keys(updates).length === 0) {
-    closeBulkDialog()
-    return
-  }
-  
-  await execute(async () => {
-    for (const location of selectedLocations.value) {
-      await api.updateLocation(location.id, updates)
-    }
-    closeBulkDialog()
-    await fetchLocations()
-  }, {
-    successMessage: t('common.messages.bulkUpdated'),
-    errorContext: t('common.messages.bulkError')
-  })
 }
 
 async function saveLocation(data) {
@@ -661,7 +559,7 @@ async function handleEmptyTrash() {
 // Export CSV
 async function exportCsv() {
   try {
-    const response = await api.exportLocationsCsv();
+    const response = await api.exportLocationsCsv(filteredLocations.value.length < locations.value.length ? filteredLocations.value.map(r => r.id) : undefined);
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');

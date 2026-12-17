@@ -69,6 +69,7 @@ const menuSections = computed(() => {
   const inventoryItems = []
   if (canRead('sites')) inventoryItems.push({ label: t('menu.navigation.sites'), icon: 'pi-building', to: '/sites' })
   if (canRead('areas')) inventoryItems.push({ label: t('menu.navigation.areas'), icon: 'pi-sitemap', to: '/areas' })
+  if (canRead('lines')) inventoryItems.push({ label: t('menu.navigation.lines'), icon: 'pi-share-alt', to: '/lines' })
   if (canRead('locations')) inventoryItems.push({ label: t('menu.navigation.locations'), icon: 'pi-map', to: '/locations' })
   if (canRead('suppliers')) inventoryItems.push({ label: t('menu.navigation.suppliers'), icon: 'pi-briefcase', to: '/suppliers' })
   if (canRead('manufacturers')) inventoryItems.push({ label: t('menu.navigation.manufacturers'), icon: 'pi-cog', to: '/manufacturers' })

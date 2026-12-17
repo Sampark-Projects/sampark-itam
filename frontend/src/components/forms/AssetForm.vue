@@ -19,6 +19,9 @@
         :assetStatusOptions="assetStatusOptions"
       />
 
+      <!-- Owners: contacts linked to the asset -->
+      <AssetOwnersField :form="form" />
+
       <!-- Fields defined on the asset type -->
       <AssetTypeFieldsForm
         :form="form"
@@ -92,6 +95,7 @@ import Card from 'primevue/card'
 import AssetInterfacesForm from './AssetInterfacesForm.vue'
 import AssetFreeIpSelect from './AssetFreeIpSelect.vue'
 import AssetBasicInfoForm from './AssetBasicInfoForm.vue'
+import AssetOwnersField from './AssetOwnersField.vue'
 import AssetLocationForm from './AssetLocationForm.vue'
 import AssetTechnicalDetailsForm from './AssetTechnicalDetailsForm.vue'
 import AssetSecurityForm from './AssetSecurityForm.vue'
@@ -168,12 +172,14 @@ const {
   name: '',
   site_id: null,
   location_id: null,
+  line_id: null,
   manufacturer_id: null,
   asset_type_id: null,
   status_id: null,
   security_zone_id: null,
   tag: '',
   serial_number: '',
+  model: '',
   ip_address: '',
   vlan: '',
   logical_port: '',
@@ -217,6 +223,7 @@ const {
   description: '',
   interfaces: props.asset?.interfaces ? [...props.asset.interfaces] : [],
   ipam_ip_address_id: null, // a free IPAM address for a new asset
+  contact_ids: [], // contacts (owners) linked to the asset
   protocols: []
 })
 
@@ -247,6 +254,7 @@ watch(() => props.asset, (newAsset) => {
       purchase_cost: newAsset.purchase_cost ?? null,
       business_criticality: newAsset.business_criticality ?? 'low',
       description: typeof newAsset.description === 'string' ? newAsset.description : '',
+      contact_ids: (newAsset.contacts || []).map(c => c.id),
       protocols: newAsset.protocols || []
     };
     setForm(formData);

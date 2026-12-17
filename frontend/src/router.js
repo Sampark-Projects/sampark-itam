@@ -14,6 +14,7 @@ import AssetTypes from './pages/AssetTypes.vue'
 import AssetTypeDetail from './pages/AssetTypeDetail.vue'
 import Sites from './pages/Sites.vue'
 import Areas from './pages/Areas.vue'
+import Lines from './pages/Lines.vue'
 import Users from './pages/Users.vue'
 import Utility from './pages/Utility.vue'
 import AssetStatuses from './pages/AssetStatuses.vue'
@@ -82,6 +83,7 @@ const routes = [
   { path: '/sites', name: 'Sites', component: Sites, meta: { requiresAuth: true } },
   { path: '/sites/:id', name: 'SiteDetail', component: SiteDetail, meta: { requiresAuth: true } },
   { path: '/areas', name: 'Areas', component: Areas, meta: { requiresAuth: true } },
+  { path: '/lines', name: 'Lines', component: Lines, meta: { requiresAuth: true } },
   { path: '/suppliers', name: 'Suppliers', component: Suppliers, meta: { requiresAuth: true } },
   { path: '/suppliers/:id', name: 'SupplierDetail', component: SupplierDetail, meta: { requiresAuth: true } },
   { path: '/manufacturers', name: 'Manufacturers', component: Manufacturers, meta: { requiresAuth: true } },

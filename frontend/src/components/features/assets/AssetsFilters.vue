@@ -34,25 +34,36 @@
         style="min-width: 150px"
       />
       <Dropdown
-        id="filter_manufacturer"
-        v-model="filters.manufacturer_id.value"
-        :options="sortedManufacturers"
+        v-if="sortedLines.length"
+        id="filter_line"
+        v-model="filters.line_id.value"
+        :options="sortedLines"
         optionLabel="name"
         optionValue="id"
-        :placeholder="t('assets.strings.filterbyManufacturer')"
+        :placeholder="t('assets.strings.filterbyLine')"
         showClear
         filter
         style="min-width: 150px"
       />
       <Dropdown
-        id="filter_supplier"
-        v-model="filters.supplier_id.value"
-        :options="sortedSuppliers"
-        optionLabel="name"
+        id="filter_contact"
+        v-model="filters.contact_id.value"
+        :options="sortedContacts"
+        optionLabel="fullName"
         optionValue="id"
-        :placeholder="t('assets.strings.filterbySupplier')"
+        :placeholder="t('assets.strings.filterbyContact')"
         showClear
         filter
+        style="min-width: 150px"
+      />
+      <Dropdown
+        id="filter_network_status"
+        v-model="filters.network_status.value"
+        :options="networkStatusOptions"
+        optionLabel="label"
+        optionValue="value"
+        :placeholder="t('assets.strings.filterbyNetwork')"
+        showClear
         style="min-width: 150px"
       />
       <Button 
@@ -69,6 +80,34 @@
     <!-- Filtri avanzati (espandibili) -->
     <div v-show="showAdvanced" class="filters-advanced">
       <div class="advanced-filters-content">
+        <div class="filter-group">
+          <label for="filter_manufacturer">{{ t('assets.fields.manufacturer') }}</label>
+          <Dropdown
+            id="filter_manufacturer"
+            v-model="filters.manufacturer_id.value"
+            :options="sortedManufacturers"
+            optionLabel="name"
+            optionValue="id"
+            :placeholder="t('assets.strings.filterbyManufacturer')"
+            showClear
+            filter
+            style="min-width: 200px"
+          />
+        </div>
+        <div class="filter-group">
+          <label for="filter_supplier">{{ t('assets.fields.supplier') }}</label>
+          <Dropdown
+            id="filter_supplier"
+            v-model="filters.supplier_id.value"
+            :options="sortedSuppliers"
+            optionLabel="name"
+            optionValue="id"
+            :placeholder="t('assets.strings.filterbySupplier')"
+            showClear
+            filter
+            style="min-width: 200px"
+          />
+        </div>
         <div class="filter-group">
           <label for="filter_location">{{ t('locations.fields.name') }}</label>
           <Dropdown
@@ -154,7 +193,9 @@ const props = defineProps({
   assetTypes: { type: Array, default: () => [] },
   locations: { type: Array, default: () => [] },
   manufacturers: { type: Array, default: () => [] },
-  suppliers: { type: Array, default: () => [] }
+  lines: { type: Array, default: () => [] },
+  suppliers: { type: Array, default: () => [] },
+  contacts: { type: Array, default: () => [] }
 })
 
 const { t } = useI18n()
@@ -165,7 +206,20 @@ const showAdvanced = ref(false)
 const byName = (list) =>
   [...list].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }))
 const sortedManufacturers = computed(() => byName(props.manufacturers))
+// the Line filter only shows when the tenant has lines
+const sortedLines = computed(() => byName(props.lines))
 const sortedSuppliers = computed(() => byName(props.suppliers))
+// derived from the interfaces and their IP addresses (see Asset.network_status in the backend)
+const networkStatusOptions = computed(() => [
+  { value: 'on_network', label: t('assets.networkStatus.on_network') },
+  { value: 'standalone', label: t('assets.networkStatus.standalone') },
+  { value: 'not_on_network', label: t('assets.networkStatus.not_on_network') }
+])
+// contacts have first and last name instead of a name
+const sortedContacts = computed(() =>
+  props.contacts
+    .map(c => ({ id: c.id, fullName: `${c.first_name || ''} ${c.last_name || ''}`.trim() }))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, undefined, { sensitivity: 'base' })))
 
 // Mostra i filtri avanzati se il filtro has_critical_vulns è attivo
 import { watch } from 'vue'
@@ -173,6 +227,10 @@ watch(() => props.filters.has_critical_vulns?.value, (newValue) => {
   if (newValue) {
     showAdvanced.value = true
   }
+}, { immediate: true })
+// the manufacturer and supplier filters live in the advanced panel: open it when one is active (e.g. from a link)
+watch(() => [props.filters.manufacturer_id?.value, props.filters.supplier_id?.value], ([m, sp]) => {
+  if (m || sp) showAdvanced.value = true
 }, { immediate: true })
 
 const businessCriticalityOptions = [

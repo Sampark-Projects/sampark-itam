@@ -9,6 +9,12 @@
           @click="$emit('back')"
         />
         <h1 class="asset-title">{{ asset.name }}</h1>
+        <Tag
+          v-if="asset.network_status"
+          :value="t('assets.networkStatus.' + asset.network_status)"
+          :severity="networkStatusSeverity"
+          class="network-status-tag"
+        />
       </div>
       <div class="asset-meta">
         <Tag v-if="asset.status?.name" :value="asset.status.name" :style="{ background: asset.status?.color || 'var(--sk-primary)', color: '#fff' }" />
@@ -18,6 +24,7 @@
         </span>
         <span class="chip"><i class="pi pi-building"></i>{{ asset.site?.name || t('common.strings.na') }}</span>
         <span class="chip" v-if="asset.area_name"><i class="pi pi-map-marker"></i>{{ asset.area_name }}</span>
+        <span class="chip" v-if="asset.line_name"><i class="pi pi-share-alt"></i>{{ asset.line_name }}</span>
         <CriticalityBadge
           v-if="asset.business_criticality"
           :value="asset.business_criticality"
@@ -106,6 +113,8 @@ const purdueLevelDisplay = computed(() => {
 })
 
 // Computed properties
+// on network: green, not on network: amber, standalone: neutral
+const networkStatusSeverity = computed(() => ({ on_network: 'success', not_on_network: 'warning' }[props.asset?.network_status] || 'secondary'))
 const hasFloorplan = computed(() => !!(props.asset?.location?.floorplan?.id))
 
 // Methods

@@ -14,7 +14,7 @@ from app.crud.asset_interface import (
 )
 from app.schemas.asset_interface import AssetInterfaceCreate, AssetInterfaceUpdate
 from uuid import UUID
-from app.utils import sanitize_text_fields
+from app.utils import sanitize_text_fields, sanitize_rich_text_fields
 from app.errors.exceptions import ErrorCodeException
 from app.errors.error_codes import ErrorCode
 from app.services import tag_rules
@@ -225,6 +225,18 @@ def validate_parent_asset(
         current = db.query(Asset.parent_asset_id).filter(Asset.id == current).scalar()
 
 
+def validate_line(db: Session, tenant_id: uuid.UUID, line_id: Optional[uuid.UUID]) -> None:
+    """An asset can only point to a live line of its own tenant (no line is always fine)."""
+    if line_id is None:
+        return
+    from app.models.line import Line
+    found = db.query(Line.id).filter(
+        Line.id == line_id, Line.tenant_id == tenant_id, Line.deleted_at == None
+    ).first()
+    if not found:
+        raise ErrorCodeException(status_code=400, error_code=ErrorCode.LINE_NOT_FOUND)
+
+
 import re as _re
 
 # An asset type is a controller type when its name has one of these words (PLC, Safety PLC, Robot Controller, DCS, RTU, Industrial PC ...)
@@ -311,6 +323,34 @@ def check_url_fields(db: Session, asset_type_id, custom_fields: Optional[dict], 
             custom_fields[key] = cleaned
 
 
+def sync_asset_contacts(db: Session, asset_id: uuid.UUID, tenant_id: uuid.UUID, contact_ids: List[uuid.UUID]) -> None:
+    """Make the contacts of an asset exactly contact_ids: contacts already linked keep their role,
+    new ones are linked as owner, the others are unlinked. Contacts of other tenants are ignored."""
+    from app.models.asset import asset_contacts
+    from app.models.contact import Contact
+    from sqlalchemy import delete, insert
+    valid = {
+        c.id for c in db.query(Contact.id).filter(
+            Contact.id.in_(contact_ids), Contact.tenant_id == tenant_id, Contact.deleted_at == None
+        )
+    }
+    existing = {
+        row.contact_id: row.role
+        for row in db.execute(
+            asset_contacts.select().where(asset_contacts.c.asset_id == asset_id)
+        )
+    }
+    db.execute(delete(asset_contacts).where(asset_contacts.c.asset_id == asset_id))
+    rows = [
+        {"asset_id": asset_id, "contact_id": cid, "role": existing.get(cid, "owner")}
+        for cid in valid
+    ]
+    if rows:
+        db.execute(insert(asset_contacts).values(rows))
+    db.commit()
+    db.expire_all()
+
+
 def create_asset(db: Session, asset_in: AssetCreate, tenant_id: uuid.UUID) -> Asset:
     """Create a new asset"""
     data = sanitize_text_fields(
@@ -326,11 +366,15 @@ def create_asset(db: Session, asset_in: AssetCreate, tenant_id: uuid.UUID) -> As
                 "photos",
                 "documents",
                 "contacts",
+                "contact_ids",
             }
         ),
-        ["description", "notes"],
+        ["notes"],
     )
+    # the description is the note written in the rich-text editor: keep its formatting
+    data = sanitize_rich_text_fields(data, ["description"])
     validate_parent_asset(db, tenant_id, data.get("parent_asset_id"))
+    validate_line(db, tenant_id, data.get("line_id"))
     validate_controller_asset(db, tenant_id, data.get("controller_asset_id"), data.get("site_id"))
     check_url_fields(db, data.get("asset_type_id"), data.get("custom_fields"))
     from app.services.workflow_service import check_manual_status_change
@@ -349,6 +393,8 @@ def create_asset(db: Session, asset_in: AssetCreate, tenant_id: uuid.UUID) -> As
     dcim_service.link_device_type(db, db_asset)
     _commit_asset(db)
     db.refresh(db_asset)
+    if asset_in.contact_ids:
+        sync_asset_contacts(db, db_asset.id, tenant_id, asset_in.contact_ids)
     # Handle interfaces
     if hasattr(asset_in, "interfaces") and asset_in.interfaces:
         for iface_data in asset_in.interfaces:
@@ -381,9 +427,12 @@ def update_asset(
         "photos",
     }
     update_data = sanitize_text_fields(
-        asset_in.model_dump(exclude_unset=True, exclude={"interfaces", "ipam_ip_address_id", *RELATIONSHIP_FIELDS}),
-        ["description", "notes"],
+        asset_in.model_dump(exclude_unset=True, exclude={"interfaces", "ipam_ip_address_id", "contact_ids", *RELATIONSHIP_FIELDS}),
+        ["notes"],
     )
+    update_data = sanitize_rich_text_fields(update_data, ["description"])
+    if "line_id" in update_data:
+        validate_line(db, tenant_id, update_data["line_id"])
     if "parent_asset_id" in update_data:
         validate_parent_asset(db, tenant_id, update_data["parent_asset_id"], asset_id=db_asset.id)
     if "controller_asset_id" in update_data or ("site_id" in update_data and db_asset.controller_asset_id):
@@ -427,6 +476,8 @@ def update_asset(
             raise
     _commit_asset(db)
     db.refresh(db_asset)
+    if asset_in.contact_ids is not None:
+        sync_asset_contacts(db, db_asset.id, tenant_id, asset_in.contact_ids)
     # Handle interfaces
     if hasattr(asset_in, "interfaces"):
         # Delete interfaces not present anymore

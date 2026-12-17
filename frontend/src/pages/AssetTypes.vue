@@ -181,6 +181,12 @@
     </Dialog>
     <TagRulesDialog v-model:visible="showTagRules" :can-write="canWrite('asset_types')" />
     <AssetTypeImportDialog :visible="showImportDialog" @close="showImportDialog = false" @imported="onImported" />
+    <BaseConfirmDialog
+      v-model:showConfirmDialog="showConfirmDialog"
+      :confirmData="confirmData"
+      @execute="executeConfirmedAction"
+      @close="closeConfirmDialog"
+    />
   </div>
 </template>
 
@@ -195,6 +201,8 @@ import api from '../api/api'
 import AssetTypeForm from '../components/forms/AssetTypeForm.vue'
 import TagRulesDialog from '../components/forms/TagRulesDialog.vue'
 import AssetTypeImportDialog from '../components/dialogs/AssetTypeImportDialog.vue'
+import BaseConfirmDialog from '../components/base/BaseConfirmDialog.vue'
+import { useConfirm } from '../composables/useConfirm'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
@@ -392,15 +400,24 @@ async function updateAssetType(data) {
   }
 }
 
-async function deleteAssetType(id) {
-  if (!confirm(t('assetTypes.deleteConfirm'))) return
-  try {
-    await api.deleteAssetType(id)
-    toast.add({ severity: 'success', summary: t('common.messages.deleted'), detail: t('assetTypes.messages.deleted'), life: 3000 })
-    fetchAssetTypes()
-  } catch (err) {
-    toast.add({ severity: 'error', summary: t('common.messages.deleteError'), detail: t('assetTypes.messages.deleteError'), life: 3000 })
-  }
+// the confirmation is an in-app popup, not the browser's own alert box
+const { showConfirmDialog, confirmData, confirmDelete, executeConfirmedAction, closeConfirmDialog } = useConfirm()
+
+function deleteAssetType(id) {
+  confirmDelete(
+    t('common.messages.deleteConfirm'),
+    t('common.messages.deleteWarning'),
+    async () => {
+      try {
+        await api.deleteAssetType(id)
+        toast.add({ severity: 'success', summary: t('common.messages.deleted'), detail: t('assetTypes.messages.deleted'), life: 3000 })
+        fetchAssetTypes()
+      } catch (err) {
+        toast.add({ severity: 'error', summary: t('common.messages.deleteError'), detail: t('assetTypes.messages.deleteError'), life: 3000 })
+      }
+    },
+    {}
+  )
 }
 
 </script>

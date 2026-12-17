@@ -26,6 +26,8 @@
     "firmwareVersion": "Versione Firmware",
     "firmware": "Firmware",
     "manufacturer": "Produttore",
+    "line": "Linea",
+    "supplier": "Fornitore",
     "assetType": "Tipo di Dispositivo",
     "type": "Tipo",
     "status": "Stato",
@@ -106,6 +108,11 @@
     "noteSaved": "Note salvate con successo",
     "noteSaveError": "Errore nel salvataggio delle note"
   },
+  "networkStatus": {
+    "on_network": "In rete",
+    "standalone": "Standalone",
+    "not_on_network": "Non in rete"
+  },
   "strings": {
     "totalAssets": "Totale dispositivi",
     "filterbyStatus": "Filtra per stato",
@@ -116,7 +123,15 @@
     "exportFilteredHint": "Esporta i {count} dispositivi che corrispondono ai filtri attuali",
     "filterbyLocation": "Filtra per posizione",
     "filterbyManufacturer": "Filtra per produttore",
+    "filterbyLine": "Filtra per linea",
     "filterbySupplier": "Filtra per fornitore",
+    "owners": "Responsabili",
+    "ownersLabel": "Responsabili / contatti",
+    "ownersPlaceholder": "Cerca e seleziona i contatti",
+    "filterbyContact": "Filtra per responsabile / contatto",
+    "filterbyNetwork": "Filtra per rete",
+    "networkFilterLabel": "Rete",
+    "contactFilterLabel": "Responsabile",
     "advancedFilters": "Filtri avanzati",
     "networkInterfacesSummary": "Interfacce di Rete ({count})",
     "networkConnection": "Connessione di Rete",
@@ -506,6 +521,7 @@
   "notes": {
     "title": "Note",
     "addNote": "Aggiungi nota",
+    "cannotBeEmpty": "La nota non può essere vuota",
     "noNotes": "Nessuna nota associata",
     "removeNote": "Rimuova nota",
     "newNote": "Nuova nota",

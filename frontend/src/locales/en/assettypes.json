@@ -53,7 +53,7 @@
         "purdueFormat": "purdue_level: 0, 1, 1.5, 2, 3 or 4",
         "keyFormat": "field_key: lower-case letters, digits and _, starting with a letter",
         "typeFormat": "field_type: text, number, date, select, boolean or url; field_required: yes or no",
-        "optionsFormat": "field_options (select fields): choices separated by |",
+        "optionsFormat": "field_options (select fields): choices separated by {'|'}",
         "rowsNote": "One row per field: repeat the type name on every row of its fields. A row without a field_key is a type with no fields.",
         "existingNote": "A type that already exists is updated: the fields in the file are added or changed (a field's type cannot change) and the other fields are kept.",
         "blankNote": "A blank cell never clears a stored value. A type with a wrong row is left out whole.",

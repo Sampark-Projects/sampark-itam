@@ -28,7 +28,9 @@ import enSuppliers from './en/suppliers.json'
 import itSites from './it/sites.json'
 import enSites from './en/sites.json'
 import itAreas from './it/areas.json'
+import itLines from './it/lines.json'
 import enAreas from './en/areas.json'
+import enLines from './en/lines.json'
 import itLocations from './it/locations.json'
 import enLocations from './en/locations.json'
 import itPcap from './it/pcap.json'
@@ -130,6 +132,7 @@ const messages = {
     suppliers: itSuppliers,
     sites: itSites,
     areas: itAreas,
+    lines: itLines,
     locations: itLocations,
     pcap: itPcap,
     setup: itSetup,
@@ -177,6 +180,7 @@ const messages = {
     suppliers: enSuppliers,
     sites: enSites,
     areas: enAreas,
+    lines: enLines,
     locations: enLocations,
     pcap: enPcap,
     setup: enSetup,

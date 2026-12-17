@@ -16,6 +16,11 @@
       </div>
     </Teleport>
 
+    <div v-if="totalLabel" class="flex align-items-center justify-content-end gap-2 text-sm text-600 mb-2">
+      <i class="pi pi-info-circle"></i>
+      {{ totalLabel }} <strong>{{ totalCount }}</strong>
+    </div>
+
     <DataTable
       :value="dataWithOriginal"
       :filters="{}"
@@ -120,6 +125,12 @@
           <template #body="slotProps" v-else-if="col.field === 'is_active'">
             <slot name="body-is_active" :data="slotProps.data.__original || slotProps.data" />
           </template>
+          <template #body="slotProps" v-else-if="col.field === 'timestamp' && $slots['body-timestamp']">
+            <slot name="body-timestamp" :data="slotProps.data.__original || slotProps.data" />
+          </template>
+          <template #body="slotProps" v-else-if="col.field === 'owned_assets_count'">
+            <slot name="body-owned_assets_count" :data="slotProps.data.__original || slotProps.data" /></template><template #body="slotProps" v-else-if="col.field === 'asset_count' && $slots['body-asset_count']"><slot name="body-asset_count" :data="slotProps.data.__original || slotProps.data" />
+          </template>
           <template #body="slotProps" v-else-if="col.bodyTemplate">
             <component 
               :is="col.bodyTemplate" 
@@ -167,6 +178,11 @@ const { t } = useI18n()
 
 // Props
 const props = defineProps({
+  // e.g. "Total sites": shown next to the search box with the number of rows
+  totalLabel: {
+    type: String,
+    default: ''
+  },
   data: {
     type: Array,
     default: () => []
@@ -357,6 +373,9 @@ const dataWithOriginal = computed(() => {
   return props.data.map(row => ({ ...row, __original: row }))
 })
 
+// Number shown in the "Total ..." label: server total when lazy, else the rows given
+const totalCount = computed(() => (props.lazy ? props.totalRecords : props.data.length))
+
 // Methods
 const exportCsv = () => {
   if (tableRef.value) {
@@ -388,7 +407,15 @@ const loadSavedColumns = () => {
   try {
     const saved = localStorage.getItem(`${props.storageKey}_columns`)
     if (saved) {
-      selectedColumns.value = JSON.parse(saved)
+      const savedColumns = JSON.parse(saved)
+      // columns added to the table after the selection was saved are shown, not silently hidden:
+      // `_known` lists the columns that existed when it was saved (columns flagged addedLater did not exist before)
+      const knownRaw = localStorage.getItem(`${props.storageKey}_columns_known`)
+      const known = new Set(knownRaw ? JSON.parse(knownRaw) : props.columns.filter(c => !c.addedLater).map(c => c.field))
+      const have = new Set(savedColumns.map(c => c.field))
+      const added = props.columns.filter(c => !known.has(c.field) && !have.has(c.field))
+      // an empty saved list means "all columns"
+      selectedColumns.value = savedColumns.length ? [...savedColumns, ...added] : [...props.columns]
     } else {
       // Se non c’è nulla salvato, seleziona tutte
       selectedColumns.value = [...props.columns];
@@ -404,6 +431,7 @@ watch(selectedColumns, (newColumns) => {
   if (props.storageKey) {
     try {
       localStorage.setItem(`${props.storageKey}_columns`, JSON.stringify(newColumns))
+      localStorage.setItem(`${props.storageKey}_columns_known`, JSON.stringify(props.columns.map(c => c.field)))
     } catch (error) {
       console.warn('Error saving columns:', error)
     }

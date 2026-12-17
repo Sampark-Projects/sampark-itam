@@ -1,0 +1,32 @@
+{
+  "title": "Linee",
+  "description": "Una linea è un gruppo di asset che lavorano insieme come un unico flusso di produzione o di processo. L'uso delle linee è facoltativo.",
+  "messages": {
+    "fetchError": "Errore nel caricamento delle linee",
+    "created": "Linea creata con successo",
+    "createError": "Errore nella creazione della linea",
+    "updated": "Linea aggiornata con successo",
+    "updateError": "Errore nell'aggiornamento della linea",
+    "deleted": "Linea spostata nel cestino",
+    "deleteError": "Errore nell'eliminazione della linea",
+    "restored": "Linea ripristinata con successo",
+    "restoreError": "Errore nel ripristino della linea",
+    "hardDeleted": "Linea eliminata definitivamente. Gli asset sono stati mantenuti e non hanno più una linea.",
+    "hardDeleteError": "Errore nell'eliminazione definitiva della linea"
+  },
+  "fields": {
+    "name": "Nome linea",
+    "type": "Tipo di linea",
+    "area": "Area",
+    "assets": "Asset"
+  },
+  "placeholders": {
+    "type": "es. Assemblaggio, Lavorazione, Imballaggio",
+    "noArea": "Nessuna area"
+  },
+  "validation": {
+    "name": "Il nome è obbligatorio",
+    "code": "Il codice è obbligatorio",
+    "site": "Il sito è obbligatorio"
+  }
+}

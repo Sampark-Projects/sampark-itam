@@ -2,7 +2,7 @@
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime
 import uuid
-from typing import Optional
+from typing import List, Optional
 from .role import RoleRead
 from .tenant import Tenant
 from .tenant_features import TenantFeaturesRead
@@ -14,6 +14,7 @@ class UserCreate(BaseModel):
     password: str = Field(..., min_length=8, max_length=255, description="Password (minimum 8 characters, 12+ recommended with complexity requirements)")
     role_id: uuid.UUID
     is_active: Optional[bool] = True
+    site_ids: Optional[List[uuid.UUID]] = None  # plants the user may see; empty or missing = all
     password_change_required: Optional[bool] = False  # If True, allows weak password (user must change on first login)
 
 
@@ -22,6 +23,7 @@ class UserUpdate(BaseModel):
     name: Optional[str] = None
     role_id: Optional[uuid.UUID] = None
     is_active: Optional[bool] = None
+    site_ids: Optional[List[uuid.UUID]] = None
 
 
 class UserRead(BaseModel):
@@ -35,6 +37,7 @@ class UserRead(BaseModel):
     tenant: Optional[Tenant] = None
     is_active: bool
     notifications_enabled: bool = True
+    site_ids: List[uuid.UUID] = []
     created_at: datetime
     last_login: Optional[datetime] = None
     password_change_required: Optional[bool] = False

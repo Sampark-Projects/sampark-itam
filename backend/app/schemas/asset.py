@@ -109,6 +109,7 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID]
     location_id: Optional[uuid.UUID]
     area_id: Optional[uuid.UUID]
+    line_id: Optional[uuid.UUID] = None
     name: str = Field(..., max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")
@@ -133,12 +134,15 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
     rack_face: Optional[str] = Field(None, description="front or rear")
     airflow: Optional[str] = None
     interfaces: Optional[List[AssetInterface]] = None
+    network_status: Optional[str] = Field(None, description="on_network, not_on_network or standalone, derived from the interfaces")
     manufacturer: Optional[ManufacturerSchema] = None
     site: Optional[Site] = None
     asset_type: Optional[AssetType] = None
     location: Optional[LocationRead] = None
     area_name: Optional[str] = None
     area_code: Optional[str] = None
+    line_name: Optional[str] = None
+    line_code: Optional[str] = None
     status: Optional[AssetStatusSchema] = None
 
     # Risk Scoring fields
@@ -172,6 +176,8 @@ class AssetBase(AssetRiskFieldsMixin, AssetLifecycleFields):
 
 
 class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
+    # contacts linked to the asset (owners); when sent, the asset keeps exactly these
+    contact_ids: Optional[List[uuid.UUID]] = None
     name: Optional[str] = Field(None, max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")
@@ -197,6 +203,7 @@ class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID] = None
     location_id: Optional[uuid.UUID] = None
     area_id: Optional[uuid.UUID] = None
+    line_id: Optional[uuid.UUID] = None
     status_id: Optional[uuid.UUID] = None
     security_zone_id: Optional[uuid.UUID] = None
 
@@ -212,6 +219,7 @@ class AssetUpdate(AssetRiskFieldsMixin, AssetLifecycleFields):
 
 
 class AssetCreate(AssetRiskFieldsMixin, AssetLifecycleFields):
+    contact_ids: Optional[List[uuid.UUID]] = None
     name: str = Field(..., max_length=255, description="Asset name")
     tag: Optional[str] = Field(None, max_length=100, description="Asset tag")
     serial_number: Optional[str] = Field(None, max_length=100, description="Serial number")
@@ -234,6 +242,7 @@ class AssetCreate(AssetRiskFieldsMixin, AssetLifecycleFields):
     asset_type_id: Optional[uuid.UUID] = None
     location_id: Optional[uuid.UUID] = None
     area_id: Optional[uuid.UUID] = None
+    line_id: Optional[uuid.UUID] = None
     map_x: Optional[float] = None
     map_y: Optional[float] = None
     status_id: Optional[uuid.UUID] = None
@@ -257,6 +266,14 @@ class AssetRead(AssetBase):
     device_type_u_height: Optional[float] = None
     contacts: List[Contact] = []
     protocols: Optional[List[str]] = []
+
+    @field_validator("protocols", mode="before")
+    @classmethod
+    def _protocols_as_list(cls, v):
+        # some rows hold {} (or an object) instead of a list: read it as a list so one bad row cannot break the asset list
+        if isinstance(v, dict):
+            return [str(k) for k in v.keys()]
+        return v
 
     model_config = ConfigDict(from_attributes=True)
 
