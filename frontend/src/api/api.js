@@ -90,6 +90,10 @@ export default {
   getAssets(params = {}) {
     return api.get('/assets', { params })
   },
+  // light data for the network map: one row per asset and the links between them
+  getNetworkMap(params = {}) {
+    return api.get('/assets/network-map', { params })
+  },
   getAssetsForNetworkMap() {
     return api.get('/assets/for-network-map')
   },

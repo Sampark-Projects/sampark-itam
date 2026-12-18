@@ -23,202 +23,114 @@
       </div>
     </div>
 
-    <!-- Inventory totals: assets, asset types, sites -->
-    <div class="dashboard-totals cards-grid">
-      <DashboardCard
-        :value="formatTotal(totals.total_assets)"
-        :loading="!loaded.stats"
-        :label="t('dashboard.totals.totalAssets')"
-        icon="pi pi-box"
-        severity="info"
-        click-action="/assets"
-      />
-      <DashboardCard
-        :value="formatTotal(totals.total_asset_types)"
-        :loading="!loaded.stats"
-        :label="t('dashboard.totals.assetTypes')"
-        icon="pi pi-tags"
-        severity="info"
-        click-action="/asset-types"
-      />
-      <DashboardCard
-        :value="formatTotal(totals.total_sites)"
-        :loading="!loaded.stats"
-        :label="t('dashboard.totals.totalSites')"
-        icon="pi pi-building"
-        severity="info"
-        click-action="/sites"
-      />
-      <DashboardCard
-        :value="formatTotal(totals.newly_added_assets)"
-        :loading="!loaded.stats"
-        :label="t('dashboard.change.newlyAddedAssets')"
-        :subtitle="t('dashboard.change.addedInLast', { days: NEW_ASSETS_DAYS })"
-        icon="pi pi-plus-circle"
-        severity="info"
-        click-action="/assets?sort=created_at&order=desc"
-      />
-    </div>
-
-    <!-- Devices by network connectivity (derived from interfaces and IPs) -->
-    <div class="dashboard-totals cards-grid">
-      <DashboardCard
-        :value="formatTotal(networkCounts.on_network)"
-        :loading="!loaded.stats"
-        :label="t('assets.networkStatus.on_network')"
-        :subtitle="t('dashboard.network.onNetworkSubtitle')"
-        icon="pi pi-sitemap"
-        severity="success"
-        click-action="/assets?network_status=on_network"
-      />
-      <DashboardCard
-        :value="formatTotal(networkCounts.standalone)"
-        :loading="!loaded.stats"
-        :label="t('assets.networkStatus.standalone')"
-        :subtitle="t('dashboard.network.standaloneSubtitle')"
-        icon="pi pi-desktop"
-        severity="secondary"
-        click-action="/assets?network_status=standalone"
-      />
-      <DashboardCard
-        :value="formatTotal(networkCounts.not_on_network)"
-        :loading="!loaded.stats"
-        :label="t('assets.networkStatus.not_on_network')"
-        :subtitle="t('dashboard.network.notOnNetworkSubtitle')"
-        icon="pi pi-ban"
-        severity="warning"
-        click-action="/assets?network_status=not_on_network"
-      />
-    </div>
-
-    <!-- 1. EXPOSURE - "Dove sono esposto" -->
-    <div class="dashboard-section">
-      <SectionHeader
-        :title="t('dashboard.exposure.title')"
-        :description="t('dashboard.exposure.description')"
-        icon="pi pi-exclamation-triangle"
-      />
-      <div class="cards-grid">
-        <DashboardCard
-          :value="exposureData.overall_exposure_score || 0"
-        :loading="!loaded.exposure"
-          :label="t('dashboard.exposure.overallExposure')"
-          :subtitle="t('dashboard.exposure.overallExposureSubtitle')"
-          icon="pi pi-shield"
-          :severity="getExposureSeverity(exposureData.overall_exposure_score)"
-          click-action="/assets"
-        />
-        <DashboardCard
-          :value="exposureData.assets_at_risk || 0"
-        :loading="!loaded.exposure"
-          :label="t('dashboard.exposure.assetsAtRisk')"
-          :subtitle="t('dashboard.exposure.assetsAtRiskSubtitle')"
-          icon="pi pi-exclamation-triangle"
-          severity="warning"
-          click-action="/assets?risk_score_min=5"
-        />
-        <DashboardCard
-          :value="exposureData.critical_assets || 0"
-        :loading="!loaded.exposure"
-          :label="t('dashboard.exposure.criticalAssets')"
-          :subtitle="t('dashboard.exposure.criticalAssetsSubtitle')"
-          icon="pi pi-exclamation-circle"
-          severity="danger"
-          click-action="/assets?business_criticality=critical,high"
-        />
-        <DashboardCard
-          :value="exposureData.assets_with_critical_vulns || 0"
-        :loading="!loaded.exposure"
-          :label="t('dashboard.exposure.assetsWithCriticalVulns')"
-          :subtitle="t('dashboard.exposure.assetsWithCriticalVulnsSubtitle')"
-          icon="pi pi-exclamation-triangle"
-          severity="danger"
-          click-action="/assets?has_critical_vulns=true"
-        />
-      </div>
-    </div>
-
-    <!-- 2. ATTENTION - "Cosa devo guardare oggi" -->
-    <div class="dashboard-section">
-      <SectionHeader
-        :title="t('dashboard.attention.title')"
-        :description="t('dashboard.attention.description')"
-        icon="pi pi-bell"
-      />
-      <div class="cards-grid">
-        <DashboardCard
-          :value="reviewsSummary.overdue_count || 0"
-        :loading="!loaded.reviews"
-          :label="t('dashboard.attention.reviewsOverdue')"
-          :subtitle="t('dashboard.attention.reviewsOverdueSubtitle')"
-          icon="pi pi-calendar-times"
-          :severity="reviewsSummary.overdue_count > 0 ? 'warning' : 'success'"
-          click-action="/asset-reviews?status=overdue"
-        />
-        <DashboardCard
-          v-if="isIec62443Enabled"
-          :value="(complianceSummary.non_compliant_zones || 0) + (complianceSummary.partial_compliant_zones || 0)"
-        :loading="!loaded.compliance"
-          :label="t('dashboard.attention.complianceGaps')"
-          :subtitle="t('dashboard.attention.complianceGapsSubtitle')"
-          icon="pi pi-times-circle"
-          :severity="(complianceSummary.non_compliant_zones || 0) + (complianceSummary.partial_compliant_zones || 0) > 0 ? 'warning' : 'success'"
-          click-action="/compliance"
-        />
-        <DashboardCard
-          :value="dependenciesSummary.missing_dependencies_count || 0"
-        :loading="!loaded.deps"
-          :label="t('dashboard.attention.missingDependencies')"
-          :subtitle="t('dashboard.attention.missingDependenciesSubtitle')"
-          icon="pi pi-sitemap"
-          :severity="dependenciesSummary.missing_dependencies_count > 0 ? 'warning' : 'success'"
-          click-action="/assets"
-        />
-        <DashboardCard
-          v-if="isIec62443Enabled"
-          :value="evidenceMissing || 0"
-        :loading="!loaded.evidence"
-          :label="t('dashboard.attention.evidenceMissing')"
-          :subtitle="t('dashboard.attention.evidenceMissingSubtitle')"
-          icon="pi pi-file"
-          :severity="evidenceMissing > 0 ? 'warning' : 'success'"
-          click-action="/compliance"
-        />
-      </div>
-    </div>
-
-    <!-- 3. CHANGE - "Cosa è cambiato di recente" -->
-    <div class="dashboard-section">
-      <SectionHeader
-        :title="t('dashboard.change.title')"
-        :description="t('dashboard.change.description')"
-        icon="pi pi-clock"
-      />
-      <div class="change-section">
-        <div class="change-card">
-          <div class="change-card-header">
-            <h3>{{ t('dashboard.change.recentChanges') }}</h3>
-            <p class="change-card-subtitle">{{ t('dashboard.change.recentChangesSubtitle') }}</p>
+    <!-- Top: summary rail (inventory, network) + risk cards, asset types and today's attention list -->
+    <div class="db-top">
+      <div class="db-rail">
+        <div class="db-card">
+          <h3 class="db-card-title">{{ t('dashboard.inventory.title') }}</h3>
+          <router-link to="/assets" class="db-row db-link">
+            <span><i class="pi pi-box db-ic-info"></i>{{ t('dashboard.totals.totalAssets') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_assets) }}</template></b>
+          </router-link>
+          <router-link to="/asset-types" class="db-row db-link">
+            <span><i class="pi pi-tags db-ic-info"></i>{{ t('dashboard.totals.assetTypes') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_asset_types) }}</template></b>
+          </router-link>
+          <router-link to="/sites" class="db-row db-link">
+            <span><i class="pi pi-building db-ic-info"></i>{{ t('dashboard.totals.totalSites') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_sites) }}</template></b>
+          </router-link>
+          <router-link to="/assets?sort=created_at&order=desc" class="db-row db-link">
+            <span><i class="pi pi-plus-circle db-ic-info"></i>{{ t('dashboard.inventory.newInDays', { days: NEW_ASSETS_DAYS }) }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.newly_added_assets) }}</template></b>
+          </router-link>
+        </div>
+        <div class="db-card db-grow">
+          <h3 class="db-card-title">{{ t('dashboard.network.title') }} <small v-if="loaded.stats">{{ t('dashboard.network.devices', { count: networkTotal }) }}</small></h3>
+          <div class="db-stack">
+            <div v-for="n in networkRows" :key="n.key" :style="{ width: networkTotal ? (n.count / networkTotal * 100) + '%' : 0, background: n.color }"></div>
           </div>
-          <RecentChangesList
-            :changes="recentChanges"
-            :loading="loadingRecentChanges"
+          <router-link v-for="n in networkRows" :key="n.key" :to="'/assets?network_status=' + n.key" class="db-row db-link">
+            <span><i class="db-dot" :style="{ background: n.color }"></i>{{ t('assets.networkStatus.' + n.key) }}</span>
+            <span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span>
+            <span v-else class="db-tag" :class="'db-tag-' + n.tone">{{ n.count }}</span>
+          </router-link>
+        </div>
+      </div>
+
+      <div class="db-main">
+        <div class="db-kpis">
+          <DashboardCard
+            :value="exposureData.overall_exposure_score || 0"
+            :loading="!loaded.exposure"
+            :label="t('dashboard.exposure.overallExposure')"
+            :subtitle="t('dashboard.exposure.overallExposureSubtitle')"
+            icon="pi pi-shield"
+            :severity="getExposureSeverity(exposureData.overall_exposure_score)"
+            click-action="/assets"
           />
+          <DashboardCard
+            :value="exposureData.assets_at_risk || 0"
+            :loading="!loaded.exposure"
+            :label="t('dashboard.exposure.assetsAtRisk')"
+            :subtitle="t('dashboard.exposure.assetsAtRiskSubtitle')"
+            icon="pi pi-exclamation-triangle"
+            severity="warning"
+            click-action="/assets?risk_score_min=5"
+          />
+          <DashboardCard
+            :value="exposureData.critical_assets || 0"
+            :loading="!loaded.exposure"
+            :label="t('dashboard.exposure.criticalAssets')"
+            :subtitle="t('dashboard.exposure.criticalAssetsSubtitle')"
+            icon="pi pi-exclamation-circle"
+            severity="danger"
+            click-action="/assets?business_criticality=critical,high"
+          />
+          <DashboardCard
+            :value="exposureData.assets_with_critical_vulns || 0"
+            :loading="!loaded.exposure"
+            :label="t('dashboard.exposure.assetsWithCriticalVulns')"
+            :subtitle="t('dashboard.exposure.assetsWithCriticalVulnsSubtitle')"
+            icon="pi pi-shield"
+            severity="danger"
+            click-action="/assets?has_critical_vulns=true"
+          />
+        </div>
+        <div class="db-pair">
+          <div class="db-card db-flex">
+            <h3 class="db-card-title"><span><i class="pi pi-tags db-ic-brand"></i>{{ t('dashboard.types.title') }}</span><small v-if="loaded.stats">{{ t('dashboard.types.top', { count: topTypes.length }) }}</small></h3>
+            <div v-if="!loaded.stats" class="db-spread" aria-busy="true">
+              <div v-for="i in 5" :key="i" class="db-bar-row"><span class="db-shimmer db-shimmer-label"></span><span class="db-shimmer db-shimmer-bar"></span></div>
+            </div>
+            <div v-else class="db-spread">
+              <router-link v-for="ty in topTypes" :key="ty.type_id" :to="'/assets?asset_type_id=' + ty.type_id" class="db-bar-row">
+                <span class="db-bar-label">{{ ty.name }}</span>
+                <span class="db-bar"><span :style="{ width: (ty.asset_count / topTypeMax * 100) + '%' }"></span></span>
+                <b>{{ ty.asset_count }}</b>
+              </router-link>
+              <div v-if="loaded.stats && !topTypes.length" class="db-empty">{{ t('dashboard.types.empty') }}</div>
+            </div>
+          </div>
+          <div class="db-card db-flex">
+            <h3 class="db-card-title"><span><i class="pi pi-bell db-ic-warn"></i>{{ t('dashboard.attention.title') }}</span><small>{{ t('dashboard.attention.description') }}</small></h3>
+            <div class="db-spread">
+              <router-link v-for="a in attentionRows" :key="a.key" :to="a.to" class="db-row db-link db-att">
+                <span class="db-att-label">
+                  <span class="db-att-ic" :class="a.value > 0 ? 'warn' : 'ok'"><i :class="'pi ' + a.icon"></i></span>
+                  <span><b>{{ a.label }}</b><small>{{ a.subtitle }}</small></span>
+                </span>
+                <span class="db-tag" :class="a.value > 0 ? 'db-tag-a' : 'db-tag-g'">{{ a.value }}</span>
+              </router-link>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 4. POSTURE - "Sono difendibile?" -->
-    <div v-if="isIec62443Enabled" class="dashboard-section">
-      <SectionHeader
-        :title="t('dashboard.posture.title')"
-        :description="t('dashboard.posture.description')"
-        icon="pi pi-check-circle"
-      />
-      <div class="cards-grid">
+    <!-- Am I defensible? (IEC 62443 module only), full width -->
+    <div v-if="isIec62443Enabled" class="db-card">
+      <h3 class="db-card-title"><span><i class="pi pi-verified db-ic-brand"></i>{{ t('dashboard.posture.title') }}</span><small>{{ t('dashboard.posture.description') }}</small></h3>
+      <div class="db-kpis">
         <DashboardCard
           :value="getPostureScore()"
-        :loading="!loaded.compliance"
+          :loading="!loaded.compliance"
           :label="t('dashboard.posture.securityPosture')"
           :subtitle="t('dashboard.posture.securityPostureSubtitle')"
           icon="pi pi-shield"
@@ -227,7 +139,7 @@
         />
         <DashboardCard
           :value="`${complianceSummary.coverage_percentage || 0}%`"
-        :loading="!loaded.compliance"
+          :loading="!loaded.compliance"
           :label="t('dashboard.posture.iec62443Coverage')"
           :subtitle="t('dashboard.posture.iec62443CoverageSubtitle')"
           icon="pi pi-percentage"
@@ -236,7 +148,7 @@
         />
         <DashboardCard
           :value="complianceSummary.non_compliant_zones || 0"
-        :loading="!loaded.compliance"
+          :loading="!loaded.compliance"
           :label="t('dashboard.posture.nonCompliantZones')"
           :subtitle="t('dashboard.posture.nonCompliantZonesSubtitle')"
           icon="pi pi-times-circle"
@@ -245,7 +157,7 @@
         />
         <DashboardCard
           :value="complianceSummary.sl_gap_summary?.zones_with_gap || 0"
-        :loading="!loaded.compliance"
+          :loading="!loaded.compliance"
           :label="t('dashboard.posture.slGapSummary')"
           :subtitle="t('dashboard.posture.slGapSummarySubtitle')"
           icon="pi pi-chart-line"
@@ -255,35 +167,18 @@
       </div>
     </div>
 
-    <!-- Action Center (solo se ci sono problemi) -->
-    <div v-if="hasIssues" class="action-center">
-      <div class="action-center-card">
-        <div class="action-center-header">
-          <i class="pi pi-bell"></i>
-          <h3>{{ t('dashboard.alerts') }}</h3>
-        </div>
-        <div class="action-center-content">
-          <div v-if="exposureData.assets_at_risk > 0" class="alert-badge warning">
-            {{ exposureData.assets_at_risk }} {{ t('dashboard.exposure.assetsAtRisk') }}
-          </div>
-          <div v-if="exposureData.critical_assets > 0" class="alert-badge danger">
-            {{ exposureData.critical_assets }} {{ t('dashboard.exposure.criticalAssets') }}
-          </div>
-          <div v-if="reviewsSummary.overdue_count > 0" class="alert-badge warning">
-            {{ reviewsSummary.overdue_count }} {{ t('dashboard.attention.reviewsOverdue') }}
-          </div>
-          <div v-if="exposureData.assets_with_critical_vulns > 0" class="alert-badge danger">
-            {{ exposureData.assets_with_critical_vulns }} {{ t('dashboard.exposure.assetsWithCriticalVulns') }}
-          </div>
-        </div>
+    <!-- Recent changes (from the left edge) + alerts -->
+    <div class="db-bottom">
+      <div class="db-card db-recent">
+        <h3 class="db-card-title"><span><i class="pi pi-history db-ic-brand"></i>{{ t('dashboard.change.recentChanges') }}</span><small>{{ t('dashboard.change.recentChangesSubtitle') }}</small></h3>
+        <RecentChangesList :changes="recentChanges" :loading="loadingRecentChanges" />
       </div>
-    </div>
-    <div v-else class="action-center">
-      <div class="action-center-card success">
-        <div class="action-center-content">
-          <i class="pi pi-check-circle"></i>
-          <span>{{ t('dashboard.messages.allSystemsOperational') }}</span>
-        </div>
+      <div class="db-card">
+        <h3 class="db-card-title"><span><i class="pi pi-bell db-ic-danger"></i>{{ t('dashboard.alerts') }}</span><small v-if="alertRows.length">{{ t('dashboard.alertsOpen', { count: alertRows.length }) }}</small></h3>
+        <router-link v-for="a in alertRows" :key="a.key" :to="a.to" class="db-alert" :class="a.tone">
+          <i :class="'pi ' + a.icon"></i><b>{{ a.text }}</b>
+        </router-link>
+        <div v-if="!alertRows.length" class="db-alert ok"><i class="pi pi-check-circle"></i><b>{{ t('dashboard.messages.allSystemsOperational') }}</b></div>
       </div>
     </div>
   </div>
@@ -297,7 +192,6 @@ import { useToast } from 'primevue/usetoast'
 import { useTenantFeatures } from '../composables/useTenantFeatures'
 import Button from 'primevue/button'
 import DashboardCard from '../components/dashboard/DashboardCard.vue'
-import SectionHeader from '../components/dashboard/SectionHeader.vue'
 import RecentChangesList from '../components/dashboard/RecentChangesList.vue'
 import api from '../api/api'
 import { getRiskSeverity } from '../composables/useRiskLabels'
@@ -329,6 +223,29 @@ const complianceSummary = ref({
 })
 const totals = ref({ total_assets: 0, total_asset_types: 0, total_sites: 0, newly_added_assets: 0 })
 const networkCounts = ref({ on_network: 0, standalone: 0, not_on_network: 0 })
+const typeStats = ref([])
+// colours match the network tags on the asset detail page
+const networkRows = computed(() => [
+  { key: 'on_network', count: networkCounts.value.on_network || 0, color: '#23a26d', tone: 'g' },
+  { key: 'standalone', count: networkCounts.value.standalone || 0, color: '#8a978f', tone: 'y' },
+  { key: 'not_on_network', count: networkCounts.value.not_on_network || 0, color: '#d19a00', tone: 'a' }
+])
+const networkTotal = computed(() => networkRows.value.reduce((sum, n) => sum + n.count, 0))
+// the eight asset types with the most assets
+const topTypes = computed(() => [...typeStats.value].filter(ty => ty.asset_count > 0).sort((a, b) => b.asset_count - a.asset_count).slice(0, 8))
+const topTypeMax = computed(() => Math.max(1, ...topTypes.value.map(ty => ty.asset_count)))
+const attentionRows = computed(() => [
+  { key: 'reviews', icon: 'pi-calendar-times', label: t('dashboard.attention.reviewsOverdue'), subtitle: t('dashboard.attention.reviewsOverdueSubtitle'), value: reviewsSummary.value.overdue_count || 0, to: '/asset-reviews?status=overdue' },
+  isIec62443Enabled.value && { key: 'gaps', icon: 'pi-times-circle', label: t('dashboard.attention.complianceGaps'), subtitle: t('dashboard.attention.complianceGapsSubtitle'), value: (complianceSummary.value.non_compliant_zones || 0) + (complianceSummary.value.partial_compliant_zones || 0), to: '/compliance' },
+  { key: 'deps', icon: 'pi-share-alt', label: t('dashboard.attention.missingDependencies'), subtitle: t('dashboard.attention.missingDependenciesSubtitle'), value: dependenciesSummary.value.missing_dependencies_count || 0, to: '/assets' },
+  isIec62443Enabled.value && { key: 'evidence', icon: 'pi-file', label: t('dashboard.attention.evidenceMissing'), subtitle: t('dashboard.attention.evidenceMissingSubtitle'), value: evidenceMissing.value || 0, to: '/compliance' }
+].filter(Boolean))
+const alertRows = computed(() => [
+  { key: 'risk', tone: 'warn', icon: 'pi-exclamation-triangle', value: exposureData.value.assets_at_risk, label: t('dashboard.exposure.assetsAtRisk'), to: '/assets?risk_score_min=5' },
+  { key: 'critical', tone: 'danger', icon: 'pi-exclamation-circle', value: exposureData.value.critical_assets, label: t('dashboard.exposure.criticalAssets'), to: '/assets?business_criticality=critical,high' },
+  { key: 'reviews', tone: 'warn', icon: 'pi-calendar-times', value: reviewsSummary.value.overdue_count, label: t('dashboard.attention.reviewsOverdue'), to: '/asset-reviews?status=overdue' },
+  { key: 'vulns', tone: 'danger', icon: 'pi-shield', value: exposureData.value.assets_with_critical_vulns, label: t('dashboard.exposure.assetsWithCriticalVulns'), to: '/assets?has_critical_vulns=true' }
+].filter(a => a.value > 0).map(a => ({ ...a, text: a.value + ' ' + a.label })))
 
 // "Newly Added Assets" counts the assets created in the last 7 days
 const NEW_ASSETS_DAYS = 7
@@ -410,6 +327,7 @@ const loadDashboardData = () => {
         newly_added_assets: data.newly_added_assets || 0
       }
       networkCounts.value = { on_network: 0, standalone: 0, not_on_network: 0, ...(data.network_status_counts || {}) }
+      typeStats.value = data.type_stats || []
     }),
     fill('exposure', api.getExposureSummary(), data => { exposureData.value = data }),
     fill('reviews', api.getReviewsSummary(), data => { reviewsSummary.value = data }),
@@ -436,6 +354,49 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.db-top { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1rem; align-items: stretch; margin-bottom: 1rem; }
+.db-rail { display: grid; grid-template-rows: auto 1fr; gap: 1rem; }
+.db-main { display: grid; grid-template-rows: auto 1fr; gap: 1rem; min-width: 0; }
+.db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.db-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+.db-bottom { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-top: 1rem; }
+/* same shimmer as the value of a KPI card while it loads */
+.db-shimmer { display: inline-block; width: 2.4rem; height: 1.2rem; border-radius: 6px; background: linear-gradient(90deg, #e8eeea 25%, #f4f7f5 50%, #e8eeea 75%); background-size: 200% 100%; animation: db-shimmer 1.2s ease-in-out infinite; }
+.db-shimmer-label { width: 6rem; height: 0.9rem; }
+.db-shimmer-bar { width: 100%; height: 0.6rem; }
+@keyframes db-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.db-card { background: #fff; border: 1px solid #e3e9e5; border-radius: 12px; padding: 1rem 1.1rem; min-width: 0; }
+.db-flex { display: flex; flex-direction: column; }
+.db-spread { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.db-card-title { margin: 0 0 0.75rem; font-size: 0.95rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; color: #1f2a24; }
+.db-card-title > span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.db-card-title small { font-weight: 400; color: #6b7a71; font-size: 0.78rem; }
+.db-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #eef2ef; color: #33413a; text-decoration: none; }
+.db-row:last-child { border-bottom: 0; }
+.db-row > span:first-child { display: inline-flex; align-items: center; gap: 0.5rem; }
+.db-link:hover { background: #f6f9f7; }
+.db-big { font-size: 1.15rem; }
+.db-ic-info { color: #5b5bd6; } .db-ic-brand { color: var(--sk-primary); } .db-ic-warn { color: #d19a00; } .db-ic-danger { color: #e5484d; }
+.db-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.db-stack { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: #eef2ef; margin-bottom: 0.4rem; }
+.db-tag { border-radius: 6px; padding: 1px 8px; font-size: 0.78rem; font-weight: 600; }
+.db-tag-g { background: #edf9f2; color: #1b7a52; } .db-tag-a { background: #fbf3d6; color: #8a6300; } .db-tag-y { background: #eef0ef; color: #55615a; }
+.db-bar-row { display: grid; grid-template-columns: 130px 1fr 28px; gap: 0.6rem; align-items: center; color: #33413a; text-decoration: none; font-size: 0.85rem; }
+.db-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-bar { height: 8px; background: #eef2ef; border-radius: 5px; overflow: hidden; }
+.db-bar > span { display: block; height: 100%; background: var(--sk-primary); border-radius: 5px; }
+.db-bar-row b { text-align: right; }
+.db-att-label { display: inline-flex; align-items: center; gap: 0.7rem; }
+.db-att-label small { display: block; color: #6b7a71; font-size: 0.74rem; font-weight: 400; }
+.db-att-ic { width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; }
+.db-att-ic.ok { background: #edf9f2; color: #23a26d; } .db-att-ic.warn { background: #fbf8e3; color: #d19a00; }
+.db-alert { display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.8rem; border-radius: 8px; margin-bottom: 0.5rem; text-decoration: none; }
+.db-alert.warn { background: #fbf3d6; color: #8a6300; } .db-alert.danger { background: #fdecea; color: #c23b3f; } .db-alert.ok { background: #edf9f2; color: #1b7a52; }
+/* the dashboard shows 5 recent changes before scrolling, so the card has no empty space under the list */
+.db-recent :deep(.changes-scroll) { max-height: 12rem; }
+.db-empty { color: #6b7a71; text-align: center; }
+@media (max-width: 1100px) { .db-top, .db-bottom { grid-template-columns: 1fr; } .db-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .db-pair, .db-kpis { grid-template-columns: 1fr; } }
 .dashboard {
   padding: 0;
 }

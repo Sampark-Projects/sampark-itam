@@ -13,7 +13,9 @@
   "network": {
     "onNetworkSubtitle": "Has an interface with an IP address",
     "standaloneSubtitle": "No network interface",
-    "notOnNetworkSubtitle": "Interfaces but no IP address"
+    "notOnNetworkSubtitle": "Interfaces but no IP address",
+    "title": "Network",
+    "devices": "{count} devices"
   },
   "totals": {
     "totalAssets": "Total Assets",
@@ -104,5 +106,15 @@
   },
   "recentActivity": "Recent Activity",
   "quickActions": "Quick Actions",
-  "alerts": "Alerts"
+  "alerts": "Alerts",
+  "inventory": {
+    "title": "Inventory",
+    "newInDays": "New ({days} days)"
+  },
+  "types": {
+    "title": "Assets by type",
+    "top": "Top {count}",
+    "empty": "No assets yet"
+  },
+  "alertsOpen": "{count} open"
 }

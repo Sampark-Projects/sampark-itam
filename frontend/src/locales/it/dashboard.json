@@ -13,7 +13,9 @@
   "network": {
     "onNetworkSubtitle": "Ha un'interfaccia con indirizzo IP",
     "standaloneSubtitle": "Nessuna interfaccia di rete",
-    "notOnNetworkSubtitle": "Interfacce senza indirizzo IP"
+    "notOnNetworkSubtitle": "Interfacce senza indirizzo IP",
+    "title": "Rete",
+    "devices": "{count} dispositivi"
   },
   "totals": {
     "totalAssets": "Totale dispositivi",
@@ -104,5 +106,15 @@
   },
   "recentActivity": "Attività Recente",
   "quickActions": "Azioni Rapide",
-  "alerts": "Avvisi"
+  "alerts": "Avvisi",
+  "inventory": {
+    "title": "Inventario",
+    "newInDays": "Nuovi ({days} giorni)"
+  },
+  "types": {
+    "title": "Dispositivi per tipo",
+    "top": "Primi {count}",
+    "empty": "Nessun dispositivo"
+  },
+  "alertsOpen": "{count} aperti"
 }
