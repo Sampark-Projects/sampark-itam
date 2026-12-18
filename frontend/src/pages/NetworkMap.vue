@@ -117,7 +117,7 @@
         <div class="nm-tools">
           <button type="button" :title="t('networkmap.strings.zoomIn')" @click="zoom(0.8)"><i class="pi pi-plus"></i></button>
           <button type="button" :title="t('networkmap.strings.zoomOut')" @click="zoom(1.25)"><i class="pi pi-minus"></i></button>
-          <button type="button" :title="t('networkmap.strings.fitToScreen')" @click="fit"><i class="pi pi-arrows-alt"></i></button>
+          <button type="button" :title="t('networkmap.strings.fitToScreen')" @click="fitAll"><i class="pi pi-arrows-alt"></i></button>
         </div>
         <div class="nm-legend">
           <span><i class="nm-box" style="border-color:#22c55e"></i>{{ t('assets.networkStatus.on_network') }}</span>
@@ -228,6 +228,7 @@ const view = reactive({ x: 0, y: 0, w: 1400, h: 800 })
 const clip = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '')
 const riskTone = r => (r >= 7 ? 'r' : r >= 5 ? 'a' : 'g')
 
+let fitAllAfterLoad = false
 async function load() {
   loading.value = true
   selected.value = null
@@ -243,7 +244,10 @@ async function load() {
   } finally {
     loading.value = false
     await nextTick()
-    fit()
+    // a saved view that changed the site wants every node in view, a plain load the default zoom
+    if (fitAllAfterLoad) fitAll()
+    else fit()
+    fitAllAfterLoad = false
   }
 }
 
@@ -491,8 +495,10 @@ function applySavedView() {
   groupBy.value = v.groupBy || 'network'
   typeFilter.value = v.typeFilter || []
   hiddenStatuses.value = (v.hiddenStatuses || []).filter(k => k !== 'standalone')
-  if ((v.siteId || null) !== (siteId.value || null)) siteId.value = v.siteId || null
-  else nextTick(fit)
+  if ((v.siteId || null) !== (siteId.value || null)) {
+    fitAllAfterLoad = true
+    siteId.value = v.siteId || null
+  } else nextTick(fitAll)
 }
 function deleteSavedView(name) {
   savedViews.value = savedViews.value.filter(v => v.name !== name)
@@ -501,17 +507,33 @@ function deleteSavedView(name) {
 }
 
 // ---- view: fit, zoom, pan ----
+const canvasRatio = () => (canvasEl.value ? canvasEl.value.clientHeight / Math.max(1, canvasEl.value.clientWidth) : 0.6)
+// Default: the map fills the width and starts at the top; a tall map scrolls with the wheel.
 function fit() {
-  const el = canvasEl.value
-  const ratio = el ? el.clientHeight / Math.max(1, el.clientWidth) : 0.6
-  const w = layout.value.width
-  // room under the tree for the legend
-  const h = layout.value.height + 60
   view.x = 0
   view.y = 0
-  // fit the width and start at the top; a tall map scrolls with the mouse wheel
-  view.w = w
-  view.h = w * ratio
+  view.w = layout.value.width
+  view.h = view.w * canvasRatio()
+}
+// Every node at once: fit both width and height, centred (after choosing a filter or a saved view).
+function fitAll() {
+  const ratio = canvasRatio()
+  const w = layout.value.width
+  const h = layout.value.height + 60
+  view.w = Math.max(w, h / ratio)
+  view.h = view.w * ratio
+  view.x = (w - view.w) / 2
+  view.y = 0
+}
+// The panel opening or closing changes the canvas width: keep the zoom the user has and
+// make sure the selected card is still on screen.
+function refitForPanel() {
+  const ratio = canvasRatio()
+  view.h = view.w * ratio
+  const card = layout.value.cards.find(c => c.assetId === selected.value)
+  if (!card) return
+  if (card.y < view.y || card.y + TH > view.y + view.h) view.y = Math.max(-40, card.y + TH / 2 - view.h / 2)
+  if (card.x < view.x || card.x + TW > view.x + view.w) view.x = card.x + TW / 2 - view.w / 2
 }
 function zoom(factor, cx, cy) {
   const px = cx ?? view.x + view.w / 2
@@ -592,9 +614,9 @@ watch(groupBy, (v) => {
   selected.value = null
   nextTick(fit)
 })
-watch([typeFilter, hiddenStatuses], () => nextTick(fit))
-// the panel takes width from the map: fit again when it opens or closes
-watch(() => !!selected.value, () => nextTick(fit))
+watch([typeFilter, hiddenStatuses], () => nextTick(fitAll))
+// the panel takes width from the map when it opens or closes
+watch(() => !!selected.value, () => nextTick(refitForPanel))
 
 onMounted(async () => {
   try {
