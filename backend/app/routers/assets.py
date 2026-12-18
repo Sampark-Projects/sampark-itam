@@ -555,6 +555,119 @@ def get_assets_by_location(
     return assets
 
 
+def _subnet_of(ip, mask):
+    """The network an address belongs to, as text (192.168.20.0/24). An IPv4 address without a
+    mask is taken as /24, the usual plant cell; anything that does not parse gives None."""
+    import ipaddress
+    if not ip:
+        return None
+    try:
+        addr = ip.strip().split("/")[0]
+        m = (mask or "").strip()
+        if "/" in ip:
+            m = ip.split("/")[1]
+        if not m:
+            m = "24" if ipaddress.ip_address(addr).version == 4 else "64"
+        return str(ipaddress.ip_interface(f"{addr}/{m}").network)
+    except ValueError:
+        return None
+
+
+def _asset_place(asset):
+    """Plant, unit, line and location of an asset for the topology. A site with a parent is a
+    unit of that plant; a site without one is the plant itself."""
+    site = asset.site
+    plant, unit = (site, None)
+    if site is not None and site.parent is not None:
+        plant, unit = site.parent, site
+    ref = lambda o: {"id": str(o.id), "name": o.name} if o is not None else None
+    return {"plant": ref(plant), "unit": ref(unit), "line": ref(asset.line), "location": ref(asset.location)}
+
+
+def effective_purdue_level(asset):
+    """The level the network map draws an asset at, and where it comes from.
+    An asset level above 0 is the asset's own; 0 is the column default, so the asset type's
+    level is used instead; with neither the level is unknown (None)."""
+    own = asset.purdue_level
+    if own is not None and own > 0:
+        return float(own), "asset"
+    type_level = asset.asset_type.purdue_level if asset.asset_type else None
+    if type_level is not None:
+        return float(type_level), "type"
+    return None, "none"
+
+
+@router.get("/network-map")
+def get_network_map(
+    site_id: Optional[uuid.UUID] = Query(None, description="One site (a plant includes its units); none = all sites"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Only what the network map draws: a light row per asset and the links between them.
+    Details of one asset are loaded when it is opened."""
+    from sqlalchemy.orm import selectinload
+    from app.models.asset_connection import AssetConnection
+    from app.models.site import Site
+
+    query = (
+        db.query(Asset)
+        .options(
+            # the site's parent names the plant of a unit: load it with the sites, not per asset
+            selectinload(Asset.asset_type), selectinload(Asset.interfaces),
+            selectinload(Asset.site).selectinload(Site.parent), selectinload(Asset.line), selectinload(Asset.location),
+        )
+        .filter(Asset.tenant_id == current_user.tenant_id, Asset.deleted_at.is_(None))
+    )
+    if site_id:
+        from app.services import site_tree
+        query = query.filter(Asset.site_id.in_(site_tree.subtree_ids(db, current_user.tenant_id, site_id)))
+
+    nodes = []
+    for a in query.all():
+        level, level_source = effective_purdue_level(a)
+        with_ip = next((i for i in (a.interfaces or []) if (i.ip_address or "").strip()), None)
+        first = with_ip or ((a.interfaces or [None])[0])
+        nodes.append({
+            "id": str(a.id),
+            "name": a.name,
+            "type": a.asset_type.name if a.asset_type else None,
+            "level": level,
+            "level_source": level_source,
+            "network_status": a.network_status,
+            "risk_score": a.risk_score,
+            "business_criticality": a.business_criticality,
+            "ip": with_ip.ip_address if with_ip else None,
+            "vlan": first.vlan if first else None,
+            "subnet": _subnet_of(with_ip.ip_address, with_ip.subnet_mask) if with_ip else None,
+            "interface_count": len(a.interfaces or []),
+            # where it sits: plant, unit (a site under a plant), line, location
+            **_asset_place(a),
+            "interfaces": [
+                {
+                    "id": str(i.id), "name": i.name, "type": i.port_type or i.type,
+                    "ip": i.ip_address, "subnet_mask": i.subnet_mask, "gateway": i.default_gateway,
+                    "mac": i.mac_address, "vlan": i.vlan, "enabled": i.enabled,
+                    "subnet": _subnet_of(i.ip_address, i.subnet_mask),
+                }
+                for i in (a.interfaces or [])
+            ],
+        })
+
+    ids = {n["id"] for n in nodes}
+    links = []
+    for c in db.query(AssetConnection).filter(AssetConnection.tenant_id == current_user.tenant_id):
+        a_id, b_id = str(c.parent_asset_id), str(c.child_asset_id)
+        if a_id in ids and b_id in ids:
+            links.append({
+                "id": str(c.id), "source": a_id, "target": b_id,
+                "type": c.connection_type, "protocol": c.protocol,
+                "port_source": c.port_parent, "port_target": c.port_child,
+                "cable_type": c.cable_type,
+            })
+
+    return {"assets": nodes, "links": links}
+
+
 @router.get("/for-network-map")
 def get_assets_for_network_map(
     current_user: User = Depends(get_current_user),

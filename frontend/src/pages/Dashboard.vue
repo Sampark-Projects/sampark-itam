@@ -29,26 +29,27 @@
         <div class="db-card">
           <h3 class="db-card-title">{{ t('dashboard.inventory.title') }}</h3>
           <router-link to="/assets" class="db-row db-link">
-            <span><i class="pi pi-box db-ic-info"></i>{{ t('dashboard.totals.totalAssets') }}</span><b class="db-big">{{ formatTotal(totals.total_assets) }}</b>
+            <span><i class="pi pi-box db-ic-info"></i>{{ t('dashboard.totals.totalAssets') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_assets) }}</template></b>
           </router-link>
           <router-link to="/asset-types" class="db-row db-link">
-            <span><i class="pi pi-tags db-ic-info"></i>{{ t('dashboard.totals.assetTypes') }}</span><b class="db-big">{{ formatTotal(totals.total_asset_types) }}</b>
+            <span><i class="pi pi-tags db-ic-info"></i>{{ t('dashboard.totals.assetTypes') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_asset_types) }}</template></b>
           </router-link>
           <router-link to="/sites" class="db-row db-link">
-            <span><i class="pi pi-building db-ic-info"></i>{{ t('dashboard.totals.totalSites') }}</span><b class="db-big">{{ formatTotal(totals.total_sites) }}</b>
+            <span><i class="pi pi-building db-ic-info"></i>{{ t('dashboard.totals.totalSites') }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.total_sites) }}</template></b>
           </router-link>
           <router-link to="/assets?sort=created_at&order=desc" class="db-row db-link">
-            <span><i class="pi pi-plus-circle db-ic-info"></i>{{ t('dashboard.inventory.newInDays', { days: NEW_ASSETS_DAYS }) }}</span><b class="db-big">{{ formatTotal(totals.newly_added_assets) }}</b>
+            <span><i class="pi pi-plus-circle db-ic-info"></i>{{ t('dashboard.inventory.newInDays', { days: NEW_ASSETS_DAYS }) }}</span><b class="db-big"><span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span><template v-else>{{ formatTotal(totals.newly_added_assets) }}</template></b>
           </router-link>
         </div>
         <div class="db-card db-grow">
-          <h3 class="db-card-title">{{ t('dashboard.network.title') }} <small>{{ t('dashboard.network.devices', { count: networkTotal }) }}</small></h3>
+          <h3 class="db-card-title">{{ t('dashboard.network.title') }} <small v-if="loaded.stats">{{ t('dashboard.network.devices', { count: networkTotal }) }}</small></h3>
           <div class="db-stack">
             <div v-for="n in networkRows" :key="n.key" :style="{ width: networkTotal ? (n.count / networkTotal * 100) + '%' : 0, background: n.color }"></div>
           </div>
           <router-link v-for="n in networkRows" :key="n.key" :to="'/assets?network_status=' + n.key" class="db-row db-link">
             <span><i class="db-dot" :style="{ background: n.color }"></i>{{ t('assets.networkStatus.' + n.key) }}</span>
-            <span class="db-tag" :class="'db-tag-' + n.tone">{{ n.count }}</span>
+            <span v-if="!loaded.stats" class="db-shimmer" aria-busy="true"></span>
+            <span v-else class="db-tag" :class="'db-tag-' + n.tone">{{ n.count }}</span>
           </router-link>
         </div>
       </div>
@@ -94,8 +95,11 @@
         </div>
         <div class="db-pair">
           <div class="db-card db-flex">
-            <h3 class="db-card-title"><span><i class="pi pi-tags db-ic-brand"></i>{{ t('dashboard.types.title') }}</span><small>{{ t('dashboard.types.top', { count: topTypes.length }) }}</small></h3>
-            <div class="db-spread">
+            <h3 class="db-card-title"><span><i class="pi pi-tags db-ic-brand"></i>{{ t('dashboard.types.title') }}</span><small v-if="loaded.stats">{{ t('dashboard.types.top', { count: topTypes.length }) }}</small></h3>
+            <div v-if="!loaded.stats" class="db-spread" aria-busy="true">
+              <div v-for="i in 5" :key="i" class="db-bar-row"><span class="db-shimmer db-shimmer-label"></span><span class="db-shimmer db-shimmer-bar"></span></div>
+            </div>
+            <div v-else class="db-spread">
               <router-link v-for="ty in topTypes" :key="ty.type_id" :to="'/assets?asset_type_id=' + ty.type_id" class="db-bar-row">
                 <span class="db-bar-label">{{ ty.name }}</span>
                 <span class="db-bar"><span :style="{ width: (ty.asset_count / topTypeMax * 100) + '%' }"></span></span>
@@ -356,6 +360,11 @@ onMounted(async () => {
 .db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .db-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
 .db-bottom { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-top: 1rem; }
+/* same shimmer as the value of a KPI card while it loads */
+.db-shimmer { display: inline-block; width: 2.4rem; height: 1.2rem; border-radius: 6px; background: linear-gradient(90deg, #e8eeea 25%, #f4f7f5 50%, #e8eeea 75%); background-size: 200% 100%; animation: db-shimmer 1.2s ease-in-out infinite; }
+.db-shimmer-label { width: 6rem; height: 0.9rem; }
+.db-shimmer-bar { width: 100%; height: 0.6rem; }
+@keyframes db-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .db-card { background: #fff; border: 1px solid #e3e9e5; border-radius: 12px; padding: 1rem 1.1rem; min-width: 0; }
 .db-flex { display: flex; flex-direction: column; }
 .db-spread { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
