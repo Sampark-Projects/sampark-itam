@@ -56,7 +56,7 @@ def get_role_hierarchy(
     perm=Depends(require_permission("roles", 1)),
 ):
     """Get role hierarchy (parent and children)"""
-    hierarchy = crud_roles.get_role_hierarchy(db, role_id)
+    hierarchy = crud_roles.get_role_hierarchy(db, role_id, current_user.tenant_id)
     if not hierarchy:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.ROLE_NOT_FOUND)
     return hierarchy
@@ -91,7 +91,7 @@ def create_role(
 
     # Validate parent role hierarchy if specified
     if role_in.parent_role_id:
-        if not crud_roles.validate_role_hierarchy(db, role_id=None, parent_role_id=role_in.parent_role_id):
+        if not crud_roles.validate_role_hierarchy(db, role_id=None, parent_role_id=role_in.parent_role_id, tenant_id=current_user.tenant_id):
             raise ErrorCodeException(
                 status_code=400, error_code=ErrorCode.INVALID_ROLE_HIERARCHY
             )
@@ -122,7 +122,7 @@ def update_role(
 
     # Validate parent role hierarchy if specified
     if role_in.parent_role_id:
-        if not crud_roles.validate_role_hierarchy(db, role_id, role_in.parent_role_id):
+        if not crud_roles.validate_role_hierarchy(db, role_id, role_in.parent_role_id, current_user.tenant_id):
             raise ErrorCodeException(
                 status_code=400, error_code=ErrorCode.INVALID_ROLE_HIERARCHY
             )

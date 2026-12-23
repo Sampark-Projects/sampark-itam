@@ -102,6 +102,12 @@ def update_notifications_preference(
     return current_user
 
 
+def _check_role_in_tenant(db, role_id, tenant_id):
+    """A user gets their role's permissions, so the role must belong to the same tenant."""
+    if role_id and not db.query(Role.id).filter(Role.id == role_id, Role.tenant_id == tenant_id).first():
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.ROLE_NOT_FOUND)
+
+
 @router.post("", response_model=UserRead)
 @audit_log_action("create", "User", model_class=User)
 def create_user(
@@ -111,6 +117,8 @@ def create_user(
     current_user: User = Depends(get_current_user),
 ):
     from app.schemas.validators import validate_password_strength
+
+    _check_role_in_tenant(db, user.role_id, current_user.tenant_id)
     
     try:
         # Validate password strength
@@ -475,6 +483,7 @@ def update_user(
     db_user = crud_users.get_user(db, user_id, current_user.tenant_id)
     if not db_user:
         raise ErrorCodeException(status_code=404, error_code=ErrorCode.USER_NOT_FOUND)
+    _check_role_in_tenant(db, user.role_id, current_user.tenant_id)
     return crud_users.update_user(db, db_user, user)
 
 

@@ -238,7 +238,8 @@ def list_vulnerabilities(
         manufacturer=manufacturer, source=source, search=search,
         published_from=published_from, published_to=published_to,
         cvss_min=cvss_min, cvss_max=cvss_max,
-        sort_field=sort_field, sort_order=sort_order
+        sort_field=sort_field, sort_order=sort_order,
+        tenant_id=current_user.tenant_id
     )
     return result
 
@@ -253,13 +254,16 @@ def get_vulnerability_stats(
     from sqlalchemy import func
     from app.models.vulnerability import AssetVulnerability, Vulnerability
     
+    # everything below counts only vulnerabilities that affect this tenant's assets
+    mine = crud_vulns.linked_to_tenant(current_user.tenant_id)
+
     # Total vulnerabilities
-    total_vulns = db.query(Vulnerability).count()
+    total_vulns = db.query(Vulnerability).filter(mine).count()
     
     # By severity
     by_severity = {}
     for severity in ["critical", "high", "medium", "low"]:
-        count = db.query(Vulnerability).filter(Vulnerability.severity == severity).count()
+        count = db.query(Vulnerability).filter(mine, Vulnerability.severity == severity).count()
         by_severity[severity] = count
     
     # By status (for tenant)
@@ -292,7 +296,7 @@ def get_vulnerability_stats(
     from datetime import datetime, timedelta
     recent_date = datetime.now() - timedelta(days=7)
     recent_vulns = db.query(Vulnerability).filter(
-        Vulnerability.published_date >= recent_date
+        mine, Vulnerability.published_date >= recent_date
     ).count()
     
     # By manufacturer (for tenant's affected assets)
@@ -344,7 +348,10 @@ def get_vulnerability(
     perm=Depends(require_permission("vulnerabilities", 1)),
 ):
     """Get a single vulnerability by ID"""
-    vulnerability = crud_vulns.get_vulnerability(db, vulnerability_id)
+    vulnerability = db.query(Vulnerability).filter(
+        Vulnerability.id == vulnerability_id,
+        crud_vulns.linked_to_tenant(current_user.tenant_id)
+    ).first()
     if not vulnerability:
         raise ErrorCodeException(
             status_code=404,
@@ -365,9 +372,9 @@ def create_vulnerability(
     """Create a new vulnerability"""
     new_vulnerability = crud_vulns.create_vulnerability(db, vulnerability)
     
-    # Auto-match vulnerabilità a tutti gli asset in background
+    # Match only the creating tenant's assets, in the background
     from app.services.vulnerability_auto_match import VulnerabilityAutoMatcher
-    VulnerabilityAutoMatcher.match_vulnerability_async(new_vulnerability.id, None)  # None = all tenants
+    VulnerabilityAutoMatcher.match_vulnerability_async(new_vulnerability.id, current_user.tenant_id)
     
     return new_vulnerability
 

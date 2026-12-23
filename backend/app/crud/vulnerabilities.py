@@ -33,6 +33,14 @@ def get_vulnerability_by_cve(
     return db.query(Vulnerability).filter(Vulnerability.cve_id == cve_id).first()
 
 
+def linked_to_tenant(tenant_id):
+    """Catalogue entries that affect this tenant's assets. The CVE catalogue is shared by all
+    tenants, so this is what "the tenant's vulnerabilities" means."""
+    return Vulnerability.id.in_(
+        sa.select(AssetVulnerability.vulnerability_id).where(AssetVulnerability.tenant_id == tenant_id)
+    )
+
+
 def get_vulnerabilities(
     db: Session,
     skip: int = 0,
@@ -47,7 +55,8 @@ def get_vulnerabilities(
     cvss_min: Optional[float] = None,
     cvss_max: Optional[float] = None,
     sort_field: Optional[str] = None,
-    sort_order: Optional[str] = "desc"
+    sort_order: Optional[str] = "desc",
+    tenant_id: Optional[uuid.UUID] = None
 ) -> Dict[str, Any]:
     """Get list of vulnerabilities with optional filters and affected assets count
     
@@ -55,6 +64,9 @@ def get_vulnerabilities(
     """
     # Base query for filtering and counting
     base_query = db.query(Vulnerability)
+    # tenant_id limits the list to what affects that tenant; without it (auto-matching) the whole catalogue is read
+    if tenant_id:
+        base_query = base_query.filter(linked_to_tenant(tenant_id))
     
     if cve_id:
         base_query = base_query.filter(Vulnerability.cve_id.ilike(f"%{cve_id}%"))
@@ -155,8 +167,15 @@ def get_vulnerabilities(
         Vulnerability,
         func.count(AssetVulnerability.id).label('affected_assets_count')
     ).outerjoin(
-        AssetVulnerability, Vulnerability.id == AssetVulnerability.vulnerability_id
+        AssetVulnerability,
+        and_(
+            Vulnerability.id == AssetVulnerability.vulnerability_id,
+            # count only this tenant's affected assets
+            AssetVulnerability.tenant_id == tenant_id if tenant_id else sa.true(),
+        )
     )
+    if tenant_id:
+        query = query.filter(linked_to_tenant(tenant_id))
     
     # Apply same filters
     if cve_id:
