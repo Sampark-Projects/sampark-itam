@@ -100,14 +100,15 @@ def list_roles_with_effective_permissions(db: Session, skip: int = 0, limit: int
     return result
 
 
-def get_role_hierarchy(db: Session, role_id: uuid.UUID) -> Optional[Dict[str, Any]]:
+def get_role_hierarchy(db: Session, role_id: uuid.UUID, tenant_id: uuid.UUID) -> Optional[Dict[str, Any]]:
     """Get role hierarchy (parent and children)"""
     role = get_role(db, role_id)
-    if not role:
+    if not role or role.tenant_id != tenant_id:
         return None
+    parent = role.parent_role if role.parent_role and role.parent_role.tenant_id == tenant_id else None
     
     # Get children roles
-    children = db.query(Role).filter(Role.parent_role_id == role_id).all()
+    children = db.query(Role).filter(Role.parent_role_id == role_id, Role.tenant_id == tenant_id).all()
     
     return {
         "role": {
@@ -116,10 +117,10 @@ def get_role_hierarchy(db: Session, role_id: uuid.UUID) -> Optional[Dict[str, An
             "description": role.description
         },
         "parent": {
-            "id": role.parent_role.id,
-            "name": role.parent_role.name,
-            "description": role.parent_role.description
-        } if role.parent_role else None,
+            "id": parent.id,
+            "name": parent.name,
+            "description": parent.description
+        } if parent else None,
         "children": [
             {
                 "id": child.id,
@@ -168,9 +169,12 @@ def get_available_parent_roles(db: Session, exclude_role_id: Optional[uuid.UUID]
     return query.all()
 
 
-def validate_role_hierarchy(db: Session, role_id: Optional[uuid.UUID], parent_role_id: uuid.UUID) -> bool:
-    """Validate that setting parent_role_id doesn't create circular references"""
+def validate_role_hierarchy(db: Session, role_id: Optional[uuid.UUID], parent_role_id: uuid.UUID, tenant_id: uuid.UUID) -> bool:
+    """Validate that the parent is a role of this tenant and creates no circular reference"""
     if role_id and role_id == parent_role_id:
+        return False
+    # a role inherits its parent's permissions, so the parent may never belong to another tenant
+    if not db.query(Role.id).filter(Role.id == parent_role_id, Role.tenant_id == tenant_id).first():
         return False
     
     # Check if the new parent is a descendant of this role

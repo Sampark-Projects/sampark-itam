@@ -149,6 +149,6 @@ def activate_api_key(
 def cleanup_expired_api_keys(
     current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    """Clean up all expired API Keys"""
-    count = crud_api_keys.cleanup_expired_api_keys(db)
+    """Clean up this tenant's expired API Keys"""
+    count = crud_api_keys.cleanup_expired_api_keys(db, current_user.tenant_id)
     return {"message": f"Cleanup completed", "deactivated_count": count}

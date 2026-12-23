@@ -90,6 +90,13 @@ def get_sso_config(
     return sso_config
 
 
+def _check_default_role(db, role_id, tenant_id):
+    """Users created by SSO get this role, so it must belong to the same tenant."""
+    from app.models import Role
+    if role_id and not db.query(Role.id).filter(Role.id == role_id, Role.tenant_id == tenant_id).first():
+        raise ErrorCodeException(status_code=404, error_code=ErrorCode.ROLE_NOT_FOUND)
+
+
 @router.post("/config", response_model=TenantSSOConfigRead, status_code=201)
 @audit_log_action("create", "TenantSSOConfig")
 def create_sso_config(
@@ -99,6 +106,7 @@ def create_sso_config(
     perm=Depends(require_permission("sso", 2)),
 ):
     """Create SSO configuration for current tenant"""
+    _check_default_role(db, sso_config.default_role_id, current_user.tenant_id)
     
     try:
         db_sso_config = crud_sso.create_sso_config(
@@ -122,6 +130,7 @@ def update_sso_config(
     perm=Depends(require_permission("sso", 2)),
 ):
     """Update SSO configuration for current tenant"""
+    _check_default_role(db, sso_config_update.default_role_id, current_user.tenant_id)
     
     db_sso_config = crud_sso.update_sso_config(
         db, current_user.tenant_id, sso_config_update
@@ -465,7 +474,7 @@ def get_user_auth_methods(
             error_code=ErrorCode.ACCESS_DENIED
         )
     
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id, User.tenant_id == current_user.tenant_id).first()
     if not user:
         raise ErrorCodeException(
             status_code=404,
